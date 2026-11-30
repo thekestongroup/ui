@@ -26,7 +26,9 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: 'light' },
+  // The accessibility tests (pnpm test:a11y) run once per mode, picked with
+  // VITE_THEME; Storybook itself starts light.
+  initialGlobals: { theme: import.meta.env.VITE_THEME ?? 'light' },
   decorators: [
     (story, context) => {
       document.documentElement.dataset.theme = String(context.globals.theme ?? 'light')
@@ -43,8 +45,15 @@ const preview: Preview = {
       },
     },
     a11y: {
-      // Show accessibility problems in the panel without failing anything.
-      test: 'todo',
+      // Accessibility problems fail the story's test (pnpm test:a11y, and CI
+      // on every pull request), and show in the panel.
+      test: 'error',
+      // WCAG doesn't require contrast for disabled controls (1.4.3, "part
+      // of an inactive user interface component"). Components mark disabled
+      // areas with data-disabled, so their faded text is skipped.
+      config: {
+        rules: [{ id: 'color-contrast', selector: '*:not([data-disabled], [data-disabled] *)' }],
+      },
     },
     options: {
       // Components are grouped like Nuxt UI's, in this order. Within a group

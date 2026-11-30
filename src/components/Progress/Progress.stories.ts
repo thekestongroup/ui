@@ -72,3 +72,21 @@ export const Stepping: Story = {
       </div>`,
   }),
 };
+
+/**
+ * Going back: with `segmentLabels`, each finished segment before the current
+ * one is a button ("Back to step 1: Name") that emits `select`. Steps ahead
+ * can't be picked. Slideover's multi-step form uses this.
+ */
+export const GoBack: Story = {
+  render: () => ({
+    components: { Progress, Button },
+    setup: () => ({ step: ref(3), names: ["Name", "Date of birth", "Contact", "Check and add"] }),
+    template: `
+      <div class="flex flex-col gap-3">
+        <Progress label="Add a student" segments :value="step" :max="4" :segment-labels="names" @select="step = $event + 1" />
+        <p class="text-sm">Step {{ step }}: {{ names[step - 1] }}</p>
+        <Button size="sm" class="self-start" :disabled="step === 4" @click="step++">Next</Button>
+      </div>`,
+  }),
+};

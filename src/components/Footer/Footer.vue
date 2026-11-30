@@ -3,6 +3,8 @@ import { useI18n } from 'vue-i18n'
 import { computed, type Component, type HTMLAttributes } from 'vue'
 import { cn } from '../../lib/cn'
 import Link from '../Link/Link.vue'
+import LanguageSwitcher from '../LanguageSwitcher/LanguageSwitcher.vue'
+import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher.vue'
 import { bareVersion, displayVersion, yearRange } from './footer'
 import { kestonFooterLinks } from './links'
 
@@ -26,7 +28,11 @@ export interface FooterLink {
  * apps), which follow, after a divider. The version comes from the app's package.json and the build
  * from its CI: in Vite, put them in with `define` (see the spec).
  *
- * Slots: nav (instead of the whole link list), end (after the copyright, e.g. a language switcher).
+ * On the right too: a Language dropdown (when the app has more than one
+ * language) and an Appearance dropdown (Light / Dark / Match device). Turn
+ * either off with `languageSwitcher` / `themeSwitcher`.
+ *
+ * Slots: nav (instead of the whole link list), end (after the copyright).
  */
 export interface FooterProps {
   /** The links on the left. Default: `kestonFooterLinks` (Help & support, Privacy Policy, Terms & Conditions). */
@@ -47,6 +53,10 @@ export interface FooterProps {
   year?: number
   /** The first year, to show a range such as 2024–2026. */
   since?: number
+  /** Show the Language dropdown. Default true; it only shows when the app has more than one language. */
+  languageSwitcher?: boolean
+  /** Show the Appearance dropdown (Light / Dark / Match device). Default true. */
+  themeSwitcher?: boolean
   class?: HTMLAttributes['class']
   /** Extra classes for the parts. */
   ui?: {
@@ -55,12 +65,15 @@ export interface FooterProps {
   }
 }
 
-const { t } = useI18n()
+const { t, availableLocales } = useI18n()
+const showLanguages = computed(() => props.languageSwitcher && availableLocales.length > 1)
 const props = withDefaults(defineProps<FooterProps>(), {
   links: () => kestonFooterLinks,
   moreLinks: () => [],
   linkComponent: undefined,
-  holder: 'The Keston Group'
+  holder: 'The Keston Group',
+  languageSwitcher: true,
+  themeSwitcher: true
 })
 
 defineSlots<{
@@ -102,7 +115,12 @@ function linkAttrs(link: FooterLink) {
       </slot>
     </nav>
 
-    <div :class="cn('flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end', ui?.meta)">
+    <div :class="cn('flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end', ui?.meta)">
+      <!-- Language and appearance: compact dropdowns, labelled for screen readers. -->
+      <div v-if="showLanguages || themeSwitcher" class="flex flex-wrap items-center gap-2">
+        <LanguageSwitcher v-if="showLanguages" hide-label class="w-44" />
+        <ThemeSwitcher v-if="themeSwitcher" hide-label class="w-44" />
+      </div>
       <p v-if="appName || version || build" class="flex flex-wrap items-baseline gap-x-1.5">
         <span v-if="appName" class="font-bold text-ink/80">{{ appName }}</span>
         <!-- Shows as "v1.4.2" but reads as "Version 1.4.2". -->

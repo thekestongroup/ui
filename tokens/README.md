@@ -49,3 +49,19 @@ selected = `pressed`, coloured fills darken (`brightness-90` / `80`), disabled =
 
 **Dark mode** is opt-in, set on `<html>`: `data-theme="light" | "dark" | "system"`.
 Each web colour holds both values with CSS `light-dark()`.
+
+## Chart series
+
+For charts only (bars, lines, dots). Take them in this order; never cycle. Text in charts uses ink.
+
+| Token | Light | Dark |
+|---|---|---|
+| `chart-1` (blue) | `#2A78D6` | `#3987E5` |
+| `chart-2` (orange) | `#EB6834` | `#D95926` |
+| `chart-3` (aqua) | `#1BAF7A` | `#199E70` |
+| `chart-4` (yellow) | `#EDA100` | `#C98500` |
+| `chart-5` (magenta) | `#E87BA4` | `#D55181` |
+| `chart-6` (green) | `#008300` | `#0CA30C` |
+| `chart-7` (violet) | `#6250D6` | `#9085E9` |
+| `chart-8` (red) | `#E34948` | `#E66767` |
+

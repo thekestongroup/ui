@@ -4,6 +4,9 @@
 // at the end of its group.
 
 export { cn } from './lib/cn'
+export { initTheme, useTheme } from './lib/theme'
+export type { ChartPoint, ChartSeries } from './lib/chart'
+export type { Theme } from './lib/theme'
 
 // Layout
 export { default as AppShell } from './components/AppShell/AppShell.vue'
@@ -42,6 +45,10 @@ export { default as Progress } from './components/Progress/Progress.vue'
 export type { ProgressProps } from './components/Progress/Progress.vue'
 export { default as ChangeIndicator } from './components/ChangeIndicator/ChangeIndicator.vue'
 export type { ChangeIndicatorProps } from './components/ChangeIndicator/ChangeIndicator.vue'
+export { default as Alert } from './components/Alert/Alert.vue'
+export type { AlertProps } from './components/Alert/Alert.vue'
+export { default as Collapsible } from './components/Collapsible/Collapsible.vue'
+export type { CollapsibleProps } from './components/Collapsible/Collapsible.vue'
 
 // Form
 export { default as FormField } from './components/FormField/FormField.vue'
@@ -74,8 +81,12 @@ export { default as CheckboxGroup } from './components/CheckboxGroup/CheckboxGro
 export type { CheckboxGroupProps, CheckboxOption, CheckboxGroupValue } from './components/CheckboxGroup/CheckboxGroup.vue'
 export { default as LanguageSwitcher } from './components/LanguageSwitcher/LanguageSwitcher.vue'
 export type { LanguageSwitcherProps } from './components/LanguageSwitcher/LanguageSwitcher.vue'
+export { default as ThemeSwitcher } from './components/ThemeSwitcher/ThemeSwitcher.vue'
+export type { ThemeSwitcherProps } from './components/ThemeSwitcher/ThemeSwitcher.vue'
 export { default as CardSelect } from './components/CardSelect/CardSelect.vue'
 export type { CardSelectProps } from './components/CardSelect/CardSelect.vue'
+export { default as FileUpload } from './components/FileUpload/FileUpload.vue'
+export type { FileUploadProps } from './components/FileUpload/FileUpload.vue'
 
 // Data
 export { default as Table } from './components/Table/Table.vue'
@@ -94,6 +105,10 @@ export { default as Age } from './components/Age/Age.vue'
 export type { AgeProps } from './components/Age/Age.vue'
 export { default as EmptyState } from './components/EmptyState/EmptyState.vue'
 export type { EmptyStateProps } from './components/EmptyState/EmptyState.vue'
+export { default as BarChart } from './components/BarChart/BarChart.vue'
+export type { BarChartProps } from './components/BarChart/BarChart.vue'
+export { default as LineChart } from './components/LineChart/LineChart.vue'
+export type { LineChartProps } from './components/LineChart/LineChart.vue'
 
 // Navigation
 export { default as Breadcrumb } from './components/Breadcrumb/Breadcrumb.vue'
@@ -105,6 +120,8 @@ export { default as Link } from './components/Link/Link.vue'
 export type { LinkProps } from './components/Link/Link.vue'
 export { default as Steps } from './components/Steps/Steps.vue'
 export type { StepsProps } from './components/Steps/Steps.vue'
+export { default as ActionList } from './components/ActionList/ActionList.vue'
+export type { ActionListItem, ActionListProps } from './components/ActionList/ActionList.vue'
 
 // Overlay
 export { default as Popover } from './components/Popover/Popover.vue'

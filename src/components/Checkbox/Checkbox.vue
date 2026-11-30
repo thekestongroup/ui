@@ -71,7 +71,7 @@ const box = [
 </script>
 
 <template>
-  <div :class="cn('flex flex-col gap-1.5 text-ink', disabled && 'opacity-40', props.class)">
+  <div :data-disabled="disabled || undefined" :class="cn('flex flex-col gap-1.5 text-ink', disabled && 'opacity-40', props.class)">
     <div class="flex items-start gap-2">
       <CheckboxRoot
         :id="controlId"

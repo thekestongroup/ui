@@ -237,6 +237,7 @@ const day = [
     :initial-focus="initialFocus"
     :week-starts-on="1"
     fixed-weeks
+    :data-disabled="disabled || undefined"
     :class="cn('w-fit text-ink', disabled && 'opacity-40', props.class)"
     @update:model-value="setValue"
     @update:placeholder="onPlaceholderChange"
@@ -263,7 +264,7 @@ const day = [
           v-if="view === 'days'"
           type="button"
           :class="headingButton"
-          :aria-label="t('ui.calendar.chooseMonth')"
+          :aria-label="t('ui.calendar.chooseMonth', { month: monthLongName })"
           :disabled="disabled"
           @click="showMonths"
         >
@@ -273,7 +274,7 @@ const day = [
           v-if="view !== 'years'"
           type="button"
           :class="headingButton"
-          :aria-label="t('ui.calendar.chooseYear')"
+          :aria-label="t('ui.calendar.chooseYear', { year: placeholder.year })"
           :disabled="disabled"
           @click="showYears"
         >

@@ -37,10 +37,12 @@ export const en = {
       nextYear: 'Next year',
       previousYears: 'Previous years',
       nextYears: 'Next years',
-      chooseMonth: 'Choose month',
-      chooseYear: 'Choose year'
+      // Start with what the button shows, so voice control ("click June") finds it.
+      chooseMonth: '{month}, choose month',
+      chooseYear: '{year}, choose year'
     },
     changeIndicator: { changed: 'Changed from {from} to {to}' },
+    chart: { category: 'Category', showTable: 'Show as table', hideTable: 'Hide table' },
     chip: { remove: 'Remove' },
     appLauncher: { label: 'Keston apps' },
     footer: {
@@ -75,7 +77,15 @@ export const en = {
       italic: 'Italic',
       underline: 'Underline'
     },
+    alert: { info: 'Information', success: 'Success', warning: 'Warning', error: 'Error', dismiss: 'Dismiss' },
+    fileUpload: {
+      chooseFile: 'Choose a file',
+      chooseFiles: 'Choose files',
+      dropFile: 'Drop a file here, or choose one.',
+      dropFiles: 'Drop files here, or choose them.'
+    },
     languageSwitcher: { label: 'Language' },
+    themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device' },
     notifications: {
       title: 'Notifications',
       region: 'Notification',
@@ -92,7 +102,7 @@ export const en = {
       actions: '{title} actions',
       moreActions: 'More actions'
     },
-    progress: { stepOf: 'Step {current} of {total}' },
+    progress: { stepOf: 'Step {current} of {total}', backTo: 'Back to step {current}: {name}' },
     select: {
       choose: 'Choose…',
       search: 'Search…',
@@ -113,7 +123,9 @@ export const en = {
       next: 'Next',
       finish: 'Finish',
       steps: 'Steps',
-      stepOf: 'Step {current} of {total}: {name}'
+      stepOf: 'Step {current} of {total}: {name}',
+      /** Shown under the title, e.g. "Step 1 of 3 – Name". */
+      stepHeading: 'Step {current} of {total} – {name}'
     },
     spinner: { loading: 'Loading' },
     statTile: { up: 'Up', down: 'Down', flat: 'No change' },

@@ -153,6 +153,29 @@
   }
 }
 
+@theme static {
+  /*
+   * Chart series, for BarChart and LineChart: eight hues in a fixed order,
+   * each stepped separately for light and dark. The order is what keeps
+   * neighbours apart for colour-blind readers (checked with the data-viz
+   * palette validator), so take them in order and never cycle: past eight
+   * series, group the rest as "Other". Marks only: chart text uses ink.
+   * Slots 3, 4 and 5 are under 3:1 on white in light mode, so every chart
+   * keeps its data table.
+   *
+   * `static`: the charts set these through inline styles, not classes, so
+   * Tailwind must output them even when no class uses them.
+   */
+  --color-chart-1: light-dark(#2a78d6, #3987e5); /* blue */
+  --color-chart-2: light-dark(#eb6834, #d95926); /* orange */
+  --color-chart-3: light-dark(#1baf7a, #199e70); /* aqua */
+  --color-chart-4: light-dark(#eda100, #c98500); /* yellow */
+  --color-chart-5: light-dark(#e87ba4, #d55181); /* magenta */
+  --color-chart-6: light-dark(#008300, #0ca30c); /* green */
+  --color-chart-7: light-dark(#6250d6, #9085e9); /* violet */
+  --color-chart-8: light-dark(#e34948, #e66767); /* red */
+}
+
 /*
  * Dark mode
  * ---------
