@@ -163,8 +163,10 @@ Full details on [Typography](/guide/typography).
   | Level | What | Size | How |
   |---|---|---|---|
   | `h1` | The page title | `text-2xl font-bold` | PageHeader's `title`. Never written by hand |
-  | `h2` | A card or section | `text-base font-bold` | Card's `title` (and `description`). Not an `<h2>` inside the Card |
-  | `h3` | A group inside a card | `text-sm font-bold` | Write it, or Card's `headingLevel="3"` for a card inside a card |
+  | `h2` | A heading over a group of cards ("Your requests") | `text-lg font-bold` | Written by hand above the cards, which then take `headingLevel="3"` |
+  | `h2` | A card (when not in a group) | `text-base font-bold` | Card's `title` (and `description`). Not an `<h2>` inside the Card |
+  | `h3` | A card in a group | `text-base font-bold` | Card's `title` with `headingLevel="3"` |
+  | `h3` / `h4` | A group inside a card | `text-sm font-bold` | Written by hand, one level below the card's |
   | Panel | A Slideover's title | `text-lg font-bold` | Slideover's `title` |
 
   The level follows the page's outline, not the look you want: if a heading should look bigger, it's probably a Card of its own.

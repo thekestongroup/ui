@@ -33,6 +33,8 @@ export interface FileUploadProps {
   size?: ButtonProps['size']
   /** Button status, e.g. `loading` while the chosen file uploads. */
   status?: ButtonProps['status']
+  /** Text beside the spinner while `status` is loading, e.g. "Uploading…". */
+  loadingText?: string
   class?: HTMLAttributes['class']
 }
 
@@ -129,7 +131,7 @@ function onDrop(event: DragEvent) {
         <p class="text-sm text-ink/65">{{ dropText }}</p>
       </slot>
     </template>
-    <Button :variant="variant" :size="size" :status="status" :disabled="disabled" @click="open">
+    <Button :variant="variant" :size="size" :status="status" :loading-text="loadingText" :disabled="disabled" @click="open">
       <template #leading><slot name="leading"><Upload /></slot></template>
       {{ buttonLabel }}
     </Button>
