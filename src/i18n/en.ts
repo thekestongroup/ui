@@ -113,7 +113,9 @@ export const en = {
       next: 'Next',
       finish: 'Finish',
       steps: 'Steps',
-      stepOf: 'Step {current} of {total}: {name}'
+      stepOf: 'Step {current} of {total}: {name}',
+      /** Shown under the title, e.g. "Step 1 of 3 – Name". */
+      stepHeading: 'Step {current} of {total} – {name}'
     },
     spinner: { loading: 'Loading' },
     statTile: { up: 'Up', down: 'Down', flat: 'No change' },

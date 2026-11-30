@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, nextTick, ref, useId, watch, type HTMLAttributes } from 'vue'
+import { computed, ref, useId, watch, type HTMLAttributes } from 'vue'
 import {
   DialogClose,
   DialogContent,
@@ -30,7 +30,9 @@ import Progress from '../Progress/Progress.vue'
  *
  * Multi-step forms: pass `steps` (one name per step) and show the current
  * step's fields in the body slot, which gets `{ step }`. The header shows a
- * segment per step and "Step 2 of 4: Contact details"; the footer gets
+ * segment per step, then the title with the step under it (e.g. "Turn on
+ * MFA" / "Step 2 of 3 – Enter the code"), which slides across as the step
+ * changes. The footer gets
  * Cancel / Previous and Next / Finish, unless you fill the footer slot.
  * Enter in a text field presses Next / Finish.
  */
@@ -149,17 +151,59 @@ const stepText = computed(() => (props.steps ? t('ui.slideover.stepOf', { curren
 const announcement = ref('')
 const body = ref<HTMLElement>()
 
+// Changing step: the step line under the title, the body's content and the
+// footer's buttons all slide and fade, one page after the other (mode out-in, so the old and new
+// never overlap). Forward (Next) slides left, back slides right; 16px, inside
+// the 24px padding, so nothing needs clipping. Fade only with reduced motion.
+const direction = ref<'forward' | 'back'>('forward')
+const stepTransition = computed(() => {
+  const ahead = direction.value === 'forward' ? 'translate-x-4' : '-translate-x-4'
+  const behind = direction.value === 'forward' ? '-translate-x-4' : 'translate-x-4'
+  return {
+    mode: 'out-in' as const,
+    enterActiveClass: 'transition duration-200 ease-out motion-reduce:transition-opacity',
+    enterFromClass: `opacity-0 motion-reduce:translate-x-0 ${ahead}`,
+    // pointer-events-none: a double-click can't press a button on its way out.
+    leaveActiveClass: 'pointer-events-none transition duration-150 ease-in motion-reduce:transition-opacity',
+    leaveToClass: `opacity-0 motion-reduce:translate-x-0 ${behind}`
+  }
+})
+
+// The new step's content only arrives once the old one has gone, so goTo
+// waits for it before moving focus into it.
+let stepEntered: (() => void) | undefined
+function onStepEnter() {
+  body.value?.scrollTo({ top: 0 })
+  stepEntered?.()
+  stepEntered = undefined
+}
+
+// The footer's buttons are replaced too. If one had focus (Next / Previous),
+// the new step's matching button gets it, so keyboard use carries on: Next →
+// Next or Finish, Previous → Previous or Cancel.
+let buttonToFocus: string | undefined
+function onFooterEnter(el: Element) {
+  if (!buttonToFocus) return
+  el.querySelector<HTMLElement>(`[data-step-button="${buttonToFocus}"]`)?.focus()
+  buttonToFocus = undefined
+}
+
 async function goTo(index: number) {
   // If focus is in this step's fields (e.g. Enter was pressed in one), they're
   // about to go: carry on in the new step's first control (or the panel, on
   // touch screens, so the keyboard doesn't pop up). Focus on Next / Previous
-  // stays where it is.
+  // moves to the new step's matching button (onFooterEnter).
   const focusInStep = !!body.value?.contains(document.activeElement)
+  const panel = body.value?.closest('[role=dialog]')
+  const focusedButton = document.activeElement?.closest<HTMLElement>('[data-step-button]')
+  buttonToFocus = focusedButton && panel?.contains(focusedButton) ? focusedButton.dataset.stepButton : undefined
   announcement.value = ''
+  direction.value = index < step.value ? 'back' : 'forward'
+  stepEntered?.()
+  const entered = new Promise<void>((resolve) => (stepEntered = resolve))
   step.value = index
-  // Start the new step from the top.
-  body.value?.scrollTo({ top: 0 })
-  await nextTick()
+  // The new step starts from the top (onStepEnter).
+  await entered
   const touch = window.matchMedia('(pointer: coarse)').matches
   const field = focusInStep && !touch ? body.value?.querySelector<HTMLElement>(stepControlSelector) : null
   if (field) {
@@ -295,10 +339,6 @@ const panel = [
             v-if="title || description || close || steps || $slots.header || $slots.title"
             :class="cn('flex flex-col gap-4 border-b border-ink/10 px-6 py-4', ui?.header)"
           >
-            <!-- The step sits above its progress bar. -->
-            <p v-if="steps" :id="stepLabelId" class="text-sm text-ink/65">
-              Step {{ step + 1 }} of {{ stepCount }}: <span class="text-ink">{{ steps[step] }}</span>
-            </p>
             <Progress v-if="steps" :label="title ?? t('ui.slideover.steps')" segments :value="step + 1" :max="stepCount" />
             <div class="flex items-start gap-4">
             <slot name="header" :close="closePanel">
@@ -306,6 +346,17 @@ const panel = [
                 <DialogTitle :class="title || $slots.title ? cn('text-lg', ui?.title) : 'sr-only'">
                   <slot name="title">{{ title }}</slot>
                 </DialogTitle>
+                <!--
+                  Steps: "Step 2 of 4 – Contact" under the title, sliding with
+                  the body (stepTransition). The line keeps its height (h-5)
+                  while it's briefly empty. Hidden from screen readers, which
+                  get "Step 2 of 4: …" instead.
+                -->
+                <div v-if="steps" class="h-5" aria-hidden="true">
+                  <Transition v-bind="stepTransition">
+                    <p :key="step" class="truncate text-sm text-ink/65">{{ t('ui.slideover.stepHeading', { current: step + 1, total: stepCount, name: steps[step] }) }}</p>
+                  </Transition>
+                </div>
                 <!-- The step is part of the description, so it's read out with
                      the title when the panel opens. -->
                 <DialogDescription
@@ -314,7 +365,7 @@ const panel = [
                   class="flex flex-col gap-1 text-sm text-ink/65"
                 >
                   <p v-if="description || $slots.description"><slot name="description">{{ description }}</slot></p>
-                  <p v-if="steps" class="sr-only">{{ stepText }}</p>
+                  <p v-if="steps" :id="stepLabelId" class="sr-only">{{ stepText }}</p>
                 </DialogDescription>
                 <p v-if="steps" aria-live="polite" class="sr-only">{{ announcement }}</p>
               </div>
@@ -336,7 +387,13 @@ const panel = [
             :class="cn('flex-1 overflow-y-auto px-6 py-4', ui?.body)"
             @keydown.enter="onBodyEnter"
           >
-            <slot name="body" :close="closePanel" :step="step" />
+            <!-- Steps: the content slides with the step line (stepTransition). -->
+            <Transition v-if="steps" v-bind="stepTransition" @enter="onStepEnter">
+              <div :key="step">
+                <slot name="body" :close="closePanel" :step="step" />
+              </div>
+            </Transition>
+            <slot v-else name="body" :close="closePanel" :step="step" />
           </div>
 
           <footer
@@ -344,21 +401,28 @@ const panel = [
             :class="cn('flex justify-end gap-2 border-t border-ink/10 px-6 py-4', ui?.footer)"
           >
             <slot name="footer" :close="closePanel">
-              <!-- Steps: Cancel or Previous on the left, Next or Finish on the right. -->
-              <!-- One button that turns from Previous into Cancel on the first
-                   step, so keyboard focus stays on it. -->
-              <Button
-                class="mr-auto"
-                :disabled="step > 0 && nextStatus === 'loading'"
-                @click="step === 0 ? closePanel() : goTo(step - 1)"
-              >
-                <template v-if="step > 0" #leading><ChevronLeft /></template>
-                {{ step === 0 ? t('ui.slideover.cancel') : t('ui.slideover.previous') }}
-              </Button>
-              <Button variant="primary" :status="nextStatus" @click="next">
-                {{ isLastStep ? (finishLabel ?? t('ui.slideover.finish')) : t('ui.slideover.next') }}
-                <template v-if="!isLastStep" #trailing><ChevronRight /></template>
-              </Button>
+              <!-- Steps: Cancel or Previous on the left, Next or Finish on the
+                   right. They slide with the step (stepTransition); the row
+                   keeps a button's height (min-h-9.5) while it's empty. -->
+              <div v-if="steps" class="flex min-h-9.5 flex-1">
+                <Transition v-bind="stepTransition" @enter="onFooterEnter">
+                  <div :key="step" class="flex flex-1 justify-end gap-2">
+                    <Button
+                      data-step-button="back"
+                      class="mr-auto"
+                      :disabled="step > 0 && nextStatus === 'loading'"
+                      @click="step === 0 ? closePanel() : goTo(step - 1)"
+                    >
+                      <template v-if="step > 0" #leading><ChevronLeft /></template>
+                      {{ step === 0 ? t('ui.slideover.cancel') : t('ui.slideover.previous') }}
+                    </Button>
+                    <Button data-step-button="next" variant="primary" :status="nextStatus" @click="next">
+                      {{ isLastStep ? (finishLabel ?? t('ui.slideover.finish')) : t('ui.slideover.next') }}
+                      <template v-if="!isLastStep" #trailing><ChevronRight /></template>
+                    </Button>
+                  </div>
+                </Transition>
+              </div>
             </slot>
           </footer>
         </slot>
