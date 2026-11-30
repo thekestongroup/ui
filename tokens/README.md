@@ -65,3 +65,13 @@ For charts only (bars, lines, dots). Take them in this order; never cycle. Text 
 | `chart-7` (violet) | `#6250D6` | `#9085E9` |
 | `chart-8` (red) | `#E34948` | `#E66767` |
 
+## Controls
+
+Basic buttons: always a step above whatever they sit on.
+
+| Token | Light | Dark |
+|---|---|---|
+| `control` | `#FFFFFF` | white at 6% over the surface beneath |
+| `control-hover` | white mixed 5% with ink | white at 10% |
+| `control-pressed` | white mixed 10% with ink | white at 14% |
+

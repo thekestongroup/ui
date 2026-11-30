@@ -164,16 +164,16 @@ const base = [
 // Hover / pressed only apply when the button is usable. The theme's state
 // colours (theme.css, "States") keep this the same as every other component:
 // - coloured fills (primary, danger) darken
-// - basic (surface fill) takes the solid surface-hover / -pressed colours,
-//   which lighten in dark mode rather than darken
+// - basic takes the control colours: a step above whatever it sits on (a
+//   card, a menu, the page), lightening in dark mode rather than darkening
 // - ghost has no fill, so it takes the see-through hover / pressed tints. Its
 //   border stays (transparent) so it lines up with the other variants.
 const interactive = 'not-disabled:not-aria-disabled:hover:brightness-90 not-disabled:not-aria-disabled:active:brightness-80'
-const surfaceInteractive = 'not-disabled:not-aria-disabled:hover:bg-surface-hover not-disabled:not-aria-disabled:active:bg-surface-pressed'
+const controlInteractive = 'not-disabled:not-aria-disabled:hover:bg-control-hover not-disabled:not-aria-disabled:active:bg-control-pressed'
 const ghostInteractive = 'not-disabled:not-aria-disabled:hover:bg-hover not-disabled:not-aria-disabled:active:bg-pressed'
 
 const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
-  basic: `bg-surface text-ink shadow-xs ${surfaceInteractive}`,
+  basic: `bg-control text-ink shadow-xs ${controlInteractive}`,
   primary: `bg-primary text-white ${interactive}`,
   ghost: `bg-transparent text-ink border-transparent ${ghostInteractive}`,
   danger: `bg-red text-white ${interactive}`
