@@ -1,5 +1,33 @@
 # @thekestongroup/ui
 
+## 0.16.0
+
+### Minor Changes
+
+- fc454ae: New components for things apps were building by hand.
+  
+  - **Alert**: a message that stays on the page (info, success, warning, error), as a card or a full-width banner under the Header.
+  - **Collapsible**: a section that opens and closes ("Advanced options").
+  - **FileUpload**: a button that opens the file picker, with `drop` for a drop area around it. Emits `select` with the files; filters dropped files by `accept`.
+  - **ActionList**: a list of things to pick one of and go to (accounts, organisations), with slots for an Avatar, Badges and a second action.
+  - **BarChart** and **LineChart**: charts with their numbers as a table, always there for screen readers and shown with "Show as table". New `chart-1` to `chart-8` colour tokens, checked for colour-blind separation in both modes.
+  - Rules guide: one heading size per level, and when to use the new components.
+- fc454ae: Theme choice, going back in steps, and accessibility checks.
+  
+  - **ThemeSwitcher**, `initTheme()` and `useTheme()`: Light, Dark or Match device, applied at once and remembered in the browser (other tabs follow). Call `initTheme()` in main.ts before mounting.
+  - **Footer** shows a Language dropdown (when the app has more than one language) and an Appearance dropdown. Turn them off with `languageSwitcher` / `themeSwitcher`.
+  - **Progress** `segmentLabels`: finished segments become "Back to step 1: Name" buttons that emit `select`. Slideover's steps use it, so you can press a finished step to go back.
+  - **Select**: the arrow no longer turns over when the Select sits inside something else that's open (e.g. the account menu).
+  - **Calendar**: the month and year buttons' names start with what they show ("June, choose month"), so voice control finds them (WCAG 2.5.3).
+  - **Tooltip** text is regular weight (Lato isn't shipped in medium).
+  - Disabled RadioGroup, CheckboxGroup, Checkbox, CardSelect and Calendar mark themselves `data-disabled`.
+  - Docs: a Rules page (which component to use and how to format things), updated Colours page, and dark mode in Getting started.
+  - Every story is checked with axe in light and dark mode (`pnpm test:a11y`), in CI on every pull request.
+
+### Patch Changes
+
+- fc454ae: Slideover steps: the "Step 2 of 4: …" line above the progress bar is gone; the header shows the segments, then the title with "Step 2 of 4 – Contact" under it. Changing step slides the step line, the page's content and the footer buttons together: the old page slides left and fades out, then the new one slides in from the right (the other way on Previous; a fade only with reduced motion). Focus on Next / Previous moves to the new step's matching button, and screen readers still hear "Step 2 of 4: …".
+
 ## 0.15.0
 
 ### Minor Changes
