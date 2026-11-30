@@ -32,6 +32,19 @@ import en from './locales/en.json'
 createApp(App).use(createKestonI18n({ messages: { en } })).mount('#app')
 ```
 
+## Turn on dark mode
+
+Keston UI's colours switch with `data-theme` on `<html>`: `light`, `dark` or `system` (follow the device). Let people choose, and remember it, with `initTheme` before mounting, and a ThemeSwitcher (the Footer has one built in, and it fits in the Header's account menu):
+
+```ts
+import { initTheme } from '@thekestongroup/ui'
+
+initTheme() // the saved choice, or follow the device
+createApp(App).use(createKestonI18n({ messages: { en } })).mount('#app')
+```
+
+Also put `data-theme="system"` on `<html>` in `index.html`, so the first paint matches the device before the script runs. Anything built from Keston's colour tokens works in both modes; see [Colours](/guide/colours).
+
 ## Use a component
 
 ```vue

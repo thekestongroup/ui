@@ -50,6 +50,7 @@ export default defineConfig({
           text: 'Guide',
           items: [
             { text: 'Getting started', link: '/guide/getting-started' },
+            { text: 'Rules', link: '/guide/rules' },
             { text: 'Colours', link: '/guide/colours' },
             { text: 'Typography', link: '/guide/typography' },
             { text: 'Languages', link: '/guide/languages' },

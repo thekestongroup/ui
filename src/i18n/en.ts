@@ -37,8 +37,9 @@ export const en = {
       nextYear: 'Next year',
       previousYears: 'Previous years',
       nextYears: 'Next years',
-      chooseMonth: 'Choose month',
-      chooseYear: 'Choose year'
+      // Start with what the button shows, so voice control ("click June") finds it.
+      chooseMonth: '{month}, choose month',
+      chooseYear: '{year}, choose year'
     },
     changeIndicator: { changed: 'Changed from {from} to {to}' },
     chip: { remove: 'Remove' },
@@ -76,6 +77,7 @@ export const en = {
       underline: 'Underline'
     },
     languageSwitcher: { label: 'Language' },
+    themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device' },
     notifications: {
       title: 'Notifications',
       region: 'Notification',
@@ -92,7 +94,7 @@ export const en = {
       actions: '{title} actions',
       moreActions: 'More actions'
     },
-    progress: { stepOf: 'Step {current} of {total}' },
+    progress: { stepOf: 'Step {current} of {total}', backTo: 'Back to step {current}: {name}' },
     select: {
       choose: 'Choose…',
       search: 'Search…',

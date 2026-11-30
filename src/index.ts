@@ -4,6 +4,8 @@
 // at the end of its group.
 
 export { cn } from './lib/cn'
+export { initTheme, useTheme } from './lib/theme'
+export type { Theme } from './lib/theme'
 
 // Layout
 export { default as AppShell } from './components/AppShell/AppShell.vue'
@@ -74,6 +76,8 @@ export { default as CheckboxGroup } from './components/CheckboxGroup/CheckboxGro
 export type { CheckboxGroupProps, CheckboxOption, CheckboxGroupValue } from './components/CheckboxGroup/CheckboxGroup.vue'
 export { default as LanguageSwitcher } from './components/LanguageSwitcher/LanguageSwitcher.vue'
 export type { LanguageSwitcherProps } from './components/LanguageSwitcher/LanguageSwitcher.vue'
+export { default as ThemeSwitcher } from './components/ThemeSwitcher/ThemeSwitcher.vue'
+export type { ThemeSwitcherProps } from './components/ThemeSwitcher/ThemeSwitcher.vue'
 export { default as CardSelect } from './components/CardSelect/CardSelect.vue'
 export type { CardSelectProps } from './components/CardSelect/CardSelect.vue'
 

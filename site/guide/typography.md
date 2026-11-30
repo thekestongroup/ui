@@ -18,7 +18,7 @@ On touch screens, form fields use 16px text: iPhone zooms the page into any fiel
 
 ## Weight
 
-Use bold (`font-bold`) for headings, names and totals. Everything else is regular. There's no semibold or light: two weights keep the hierarchy clear.
+Use bold (`font-bold`) for headings, names and totals. Everything else is regular. There's no medium, semibold or light: Lato isn't shipped in those weights, so the browser would fake them, and two weights keep the hierarchy clear.
 
 ## Writing
 

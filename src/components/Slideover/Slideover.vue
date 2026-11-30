@@ -30,11 +30,11 @@ import Progress from '../Progress/Progress.vue'
  *
  * Multi-step forms: pass `steps` (one name per step) and show the current
  * step's fields in the body slot, which gets `{ step }`. The header shows a
- * segment per step, then the title with the step under it (e.g. "Turn on
- * MFA" / "Step 2 of 3 – Enter the code"), which slides across as the step
- * changes. The footer gets
- * Cancel / Previous and Next / Finish, unless you fill the footer slot.
- * Enter in a text field presses Next / Finish.
+ * segment per step (press a finished one to go back to it), then the title
+ * with the step under it (e.g. "Turn on MFA" / "Step 2 of 3 – Enter the
+ * code"). Changing step slides the step line, the body and the buttons. The
+ * footer gets Cancel / Previous and Next / Finish, unless you fill the footer
+ * slot. Enter in a text field presses Next / Finish.
  */
 export interface SlideoverProps {
   /** Heading of the panel. Also its accessible name, so always set it (or the title slot). */
@@ -197,6 +197,8 @@ async function goTo(index: number) {
   const panel = body.value?.closest('[role=dialog]')
   const focusedButton = document.activeElement?.closest<HTMLElement>('[data-step-button]')
   buttonToFocus = focusedButton && panel?.contains(focusedButton) ? focusedButton.dataset.stepButton : undefined
+  // A step picked on the progress bar: its button goes once you're on it.
+  const fromSegment = !!document.activeElement?.closest('[data-progress-segment]')
   announcement.value = ''
   direction.value = index < step.value ? 'back' : 'forward'
   stepEntered?.()
@@ -210,7 +212,7 @@ async function goTo(index: number) {
     field.focus()
     return
   }
-  if (focusInStep) body.value?.closest<HTMLElement>('[role=dialog]')?.focus()
+  if (focusInStep || fromSegment) body.value?.closest<HTMLElement>('[role=dialog]')?.focus()
   announcement.value = stepText.value
 }
 
@@ -339,7 +341,17 @@ const panel = [
             v-if="title || description || close || steps || $slots.header || $slots.title"
             :class="cn('flex flex-col gap-4 border-b border-ink/10 px-6 py-4', ui?.header)"
           >
-            <Progress v-if="steps" :label="title ?? t('ui.slideover.steps')" segments :value="step + 1" :max="stepCount" />
+            <!-- Finished steps can be picked to go back to them. -->
+            <Progress
+              v-if="steps"
+              :label="title ?? t('ui.slideover.steps')"
+              segments
+              :value="step + 1"
+              :max="stepCount"
+              :segment-labels="steps"
+              :disabled="nextStatus === 'loading'"
+              @select="goTo"
+            />
             <div class="flex items-start gap-4">
             <slot name="header" :close="closePanel">
               <div class="flex min-w-0 flex-1 flex-col gap-1">

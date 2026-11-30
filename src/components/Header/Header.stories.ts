@@ -3,6 +3,7 @@ import { Bell, Building2, ChevronRight } from "@lucide/vue";
 import { ref } from "vue";
 import Button from "../Button/Button.vue";
 import Header, { type HeaderUser } from "./Header.vue";
+import ThemeSwitcher from "../ThemeSwitcher/ThemeSwitcher.vue";
 
 const user: HeaderUser = {
   name: "Ben Smith",
@@ -88,6 +89,25 @@ export const CustomUserMenu: Story = {
             <Button variant="ghost" class="w-full justify-start px-3" @click="close">
               <template #leading><Building2 /></template>Keston Sixth Form
             </Button>
+          </div>
+        </template>
+      </Header>`,
+  }),
+};
+
+/**
+ * Light / Dark / Match device in the account menu: ThemeSwitcher in the
+ * account-menu slot, in a row with the menu's divider and padding.
+ */
+export const WithThemeSwitcher: Story = {
+  render: (args) => ({
+    components: { Header, ThemeSwitcher },
+    setup: () => ({ args }),
+    template: `
+      <Header v-bind="args">
+        <template #account-menu>
+          <div class="border-t border-ink/10 px-4 py-3">
+            <ThemeSwitcher />
           </div>
         </template>
       </Header>`,

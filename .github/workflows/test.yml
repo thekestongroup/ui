@@ -1,0 +1,52 @@
+name: Test
+
+# Type check, unit tests and accessibility on every pull request and push to
+# main. The accessibility job renders every Storybook story in Chromium and
+# checks it with axe (WCAG A and AA, including colour contrast), once in light
+# mode and once in dark; any problem fails it. Read-only.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Also by hand: the release workflow can start it on the release branch,
+  # where pull requests made with the workflow's token don't start workflows.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Type check and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vue-tsc -p tsconfig.app.json --noEmit
+      - run: pnpm test
+
+  a11y:
+    name: Accessibility (light and dark)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Check every story in light and dark
+        run: pnpm test:a11y

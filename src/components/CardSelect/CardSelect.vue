@@ -102,7 +102,7 @@ const card = [
 </script>
 
 <template>
-  <div :class="cn('flex flex-col gap-2 text-ink', disabled && 'opacity-40', props.class)">
+  <div :data-disabled="disabled || undefined" :class="cn('flex flex-col gap-2 text-ink', disabled && 'opacity-40', props.class)">
     <div :class="cn('flex flex-col gap-0.5', hideLabel && 'sr-only')">
       <div class="flex items-center gap-1">
         <span :id="labelId" class="text-sm">{{ label }}</span>

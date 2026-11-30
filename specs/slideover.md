@@ -23,7 +23,7 @@
 | overlay | No | Black 40% over the page. |
 | panel | Yes | White, full height, up to 448px wide (full width on small screens). |
 | header | Yes | Title (18px), description, × close button; 24px / 16px padding, line under it. |
-| progress | With `steps` | A segment per step above the title, and "Step 2 of 4: Contact details" under it. |
+| progress | With `steps` | A segment per step above the title (press a finished one to go back to it), and "Step 2 of 4 – Contact details" under the title. Changing step slides the step line, body and buttons together: left on Next, right on Previous, one page after the other; a fade with reduced motion. |
 | body | Yes | Scrolls on its own. |
 | footer | No | Actions, e.g. Cancel / Save. With `steps`, Cancel or Previous and Next or Finish. |
 

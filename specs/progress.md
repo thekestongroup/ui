@@ -31,6 +31,8 @@
 | max | number | 100 | The total; with `segments`, the number of segments. |
 | segments | boolean | false | Split into `max` segments and fill `value` of them. |
 | label | string | — | Required. Accessible name, e.g. "Uploading report.pdf". Not shown. |
+| segmentLabels | string[] | — | With `segments`: a name per segment. Finished segments before the current one become buttons ("Back to step 1: Name", 24px tall) that emit `select` with the index from 0. |
+| disabled | boolean | false | Stops the segment buttons working, e.g. while a step saves. |
 
 ## Behaviour
 

@@ -57,18 +57,26 @@ export const CustomLinks: Story = {
 }
 
 /** No app name, version or build (e.g. a public page): just the links and the copyright. */
+/**
+ * Without the Appearance dropdown (`themeSwitcher: false`). The Language
+ * dropdown shows by itself once the app has more than one language.
+ */
+export const NoSwitchers: Story = {
+  args: { themeSwitcher: false, languageSwitcher: false },
+}
+
 export const NoVersion: Story = {
   args: { appName: undefined, version: undefined, build: undefined },
 }
 
-/** The slot `end`, after the copyright: here a stand-in for a language switcher. */
+/** The slot `end`, after the copyright, e.g. a link to the status page. */
 export const WithEndSlot: Story = {
   render: (args) => ({
     components: { Footer },
     setup: () => ({ args }),
     template: `
       <Footer v-bind="args">
-        <template #end><button type="button" class="underline underline-offset-2">English</button></template>
+        <template #end><a href="https://example.com/status" class="underline underline-offset-2">Status</a></template>
       </Footer>`,
   }),
 }

@@ -22,7 +22,7 @@
 | app name, version and build | No | "Keston Admin v1.4.2 a1b2c3d". The version reads as "Version 1.4.2" and the build, in monospace, as "Build a1b2c3d", so a bug report can name the exact build. Show it in every app: pass `version` and `build` from the build, not by hand. |
 | copyright | Yes | "© 2026 The Keston Group", or a range such as "© 2024–2026 The Keston Group" with `since`. |
 | nav | No | Slot instead of the whole list of links. Rarely needed: prefer `moreLinks`. |
-| end | No | Slot after the copyright, e.g. a LanguageSwitcher. |
+| end | No | Slot after the copyright, e.g. a link to the status page. |
 
 ## Properties
 
@@ -37,6 +37,8 @@
 | holder | string | "The Keston Group" | Who owns the copyright. |
 | year | number | this year | The current year (mainly for tests and screenshots). |
 | since | number | — | The first year, to show a range. |
+| languageSwitcher | boolean | true | A Language dropdown on the right. Only shows when the app has more than one language. |
+| themeSwitcher | boolean | true | An Appearance dropdown on the right: Light, Dark, Match device. |
 
 A FooterLink is `{ label, href }` or `{ label, to }`, with `newTab` (default: true for `href`, false for `to`).
 

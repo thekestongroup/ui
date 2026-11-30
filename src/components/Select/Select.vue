@@ -428,8 +428,10 @@ const item = [
 const searchText = (row: Row) =>
   props.searchable ? [row.option.label, row.option.description, row.path].filter(Boolean).join(' ') : row.option.label
 
-// Turns over while the list is open.
-const chevron = 'transition-transform duration-150 in-data-[state=open]:rotate-180 motion-reduce:transition-none'
+// Turns over while this list is open. A named group on the trigger, so a
+// Select inside something else that's open (e.g. the account menu) doesn't
+// turn over with it.
+const chevron = 'transition-transform duration-150 group-data-[state=open]/select:rotate-180 motion-reduce:transition-none'
 </script>
 
 <template>
@@ -508,7 +510,7 @@ const chevron = 'transition-transform duration-150 in-data-[state=open]:rotate-1
               @keydown.backspace="onSearchBackspace"
             />
           </span>
-          <ComboboxTrigger tabindex="-1" :aria-label="t('ui.select.showOptions')" class="-mr-0.5 flex cursor-pointer disabled:cursor-not-allowed">
+          <ComboboxTrigger tabindex="-1" :aria-label="t('ui.select.showOptions')" class="group/select -mr-0.5 flex cursor-pointer disabled:cursor-not-allowed">
             <ChevronDown aria-hidden="true" :class="chevron" />
           </ComboboxTrigger>
         </ComboboxAnchor>
@@ -521,7 +523,7 @@ const chevron = 'transition-transform duration-150 in-data-[state=open]:rotate-1
           :aria-describedby="describedBy"
           :data-pointer-focus="pointerFocus || undefined"
           @blur="pointerFocus = false"
-          :class="cn(fill, 'cursor-pointer text-left outline-none disabled:cursor-not-allowed data-placeholder:text-ink/55')"
+          :class="cn(fill, 'group/select cursor-pointer text-left outline-none disabled:cursor-not-allowed data-placeholder:text-ink/55')"
         >
           <slot name="leading">
             <component :is="selected.icon" v-if="selected?.icon" aria-hidden="true" />

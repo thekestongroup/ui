@@ -76,7 +76,7 @@ const circle = [
 </script>
 
 <template>
-  <div :class="cn('flex flex-col gap-1.5 text-ink', disabled && 'opacity-40', props.class)">
+  <div :data-disabled="disabled || undefined" :class="cn('flex flex-col gap-1.5 text-ink', disabled && 'opacity-40', props.class)">
     <div class="flex flex-col gap-0.5">
       <div class="flex items-center gap-1">
         <span :id="labelId" class="text-sm">{{ label }}</span>
@@ -98,7 +98,7 @@ const circle = [
       :aria-invalid="errorText ? true : undefined"
       class="flex flex-col gap-2"
     >
-      <div v-for="(option, i) in options" :key="String(option.value)" class="flex items-start gap-2">
+      <div v-for="(option, i) in options" :key="String(option.value)" :data-disabled="option.disabled || undefined" class="flex items-start gap-2">
         <RadioGroupItem
           :id="`${id}-${i}`"
           :value="option.value"
