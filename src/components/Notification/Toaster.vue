@@ -422,11 +422,13 @@ const positions = {
           )
         "
       >
+        <!-- It floats over the page with the toasts: the floating-panel
+             colour, with the same 5% hover as everything else. -->
         <button
           type="button"
           :class="
             cn(
-              'flex cursor-pointer items-center justify-center overflow-hidden border border-ink/10 bg-surface font-bold whitespace-nowrap text-ink shadow-md hover:bg-surface-hover',
+              'flex cursor-pointer items-center justify-center overflow-hidden border border-ink/10 bg-surface-elevated font-bold whitespace-nowrap text-ink shadow-md hover:bg-[color-mix(in_oklab,var(--color-surface-elevated)_95%,var(--color-ink))]',
               'h-7 w-24 rounded-2xl text-xs',
               hidden && 'in-data-expanded:h-9 in-data-expanded:w-full in-data-expanded:rounded in-data-expanded:text-sm',
               'transition-[width,height,border-radius,font-size,background-color] duration-300 ease-out motion-reduce:transition-none',

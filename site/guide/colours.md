@@ -45,13 +45,16 @@ As text or icons, use the `-fg` versions: `text-primary-fg`, `text-red-fg`, `tex
 
 The same everywhere, from shared tokens:
 
-| State | Things with no fill (ghost buttons, menu items, rows) | Things filled with surface (basic buttons) | Coloured fills (primary, danger) |
+| State | Things with no fill (ghost buttons, menu items, rows) | Basic buttons | Coloured fills (primary, danger) |
 |---|---|---|---|
-| Hover | `bg-hover` (ink 5%) | `bg-surface-hover` | `brightness-90` |
-| Pressed | `bg-pressed` (ink 10%) | `bg-surface-pressed` | `brightness-80` |
+| Rest | none | `bg-control` | the colour |
+| Hover | `bg-hover` (ink 5%) | `bg-control-hover` | `brightness-90` |
+| Pressed | `bg-pressed` (ink 10%) | `bg-control-pressed` | `brightness-80` |
 | Selected, open, keyboard-highlighted | `bg-selected` (ink 10%) | | |
 | Disabled | `opacity-40` | `opacity-40` | `opacity-40` |
 | Focus | 2px `outline-focus` ring, keyboard only (`focus-visible`) | | |
+
+`control` is white in light mode and a see-through white in dark, so a basic button is always a step lighter than whatever it sits on: a card, a menu or the page.
 
 ## `black` and `white`
 

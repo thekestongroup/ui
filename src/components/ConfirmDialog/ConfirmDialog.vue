@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { computed, ref, type HTMLAttributes } from 'vue'
+import { useI18n } from 'vue-i18n'
+import {
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogRoot,
+  AlertDialogTitle,
+  AlertDialogTrigger
+} from 'reka-ui'
+import { cn } from '../../lib/cn'
+import Button, { type ButtonStatus } from '../Button/Button.vue'
+
+/**
+ * "Are you sure?" before something that can't easily be undone: deleting,
+ * leaving, removing access. A small panel in the middle of the screen with a
+ * title that asks the question, what will happen, and Cancel / the action.
+ *
+ * Focus starts on Cancel, so pressing Enter by accident doesn't do it.
+ * Escape and Cancel close it; clicking outside doesn't (it's a decision).
+ * Built on Reka UI's AlertDialog, so it's announced as an alert dialog.
+ *
+ * Open it with `v-model:open`, or put the button that opens it in the
+ * default slot. While `status` is loading, the action shows a spinner and
+ * the dialog can't be closed; set it back to idle (and `open` to false) when
+ * the work is done.
+ *
+ * Slots: default (the trigger), description (instead of `description`, for
+ * bold text or a list of what will be lost).
+ */
+export interface ConfirmDialogProps {
+  /** The question, e.g. "Delete 3 applications?" */
+  title: string
+  /** What will happen, and whether it can be undone. */
+  description?: string
+  /** The action's text: a verb, e.g. "Delete applications". Default "Confirm". */
+  confirmLabel?: string
+  /** Default "Cancel". */
+  cancelLabel?: string
+  /** Destroys something: the action is a danger Button. */
+  danger?: boolean
+  /** Progress of the action, e.g. loading while it runs. */
+  status?: ButtonStatus
+  /** Text beside the spinner while loading, e.g. "Deleting…". */
+  loadingText?: string
+  class?: HTMLAttributes['class']
+}
+
+const { t } = useI18n()
+const props = withDefaults(defineProps<ConfirmDialogProps>(), {
+  status: 'idle'
+})
+const open = defineModel<boolean>('open', { default: false })
+const emit = defineEmits<{
+  /** The action was pressed. Close it yourself (`open = false`) when it's done. */
+  confirm: []
+}>()
+
+defineSlots<{
+  default?(): unknown
+  description?(): unknown
+}>()
+
+const busy = computed(() => props.status === 'loading')
+const cancelButton = ref<{ $el?: HTMLElement }>()
+
+// Can't be closed while the action runs.
+function onOpenChange(value: boolean) {
+  if (!value && busy.value) return
+  open.value = value
+}
+</script>
+
+<template>
+  <AlertDialogRoot :open="open" @update:open="onOpenChange">
+    <AlertDialogTrigger v-if="$slots.default" as-child>
+      <slot />
+    </AlertDialogTrigger>
+    <AlertDialogPortal>
+      <AlertDialogOverlay class="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out" />
+      <AlertDialogContent
+        :class="cn(
+          'fixed top-1/2 left-1/2 z-50 flex w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4',
+          'rounded-lg border border-ink/10 bg-surface-elevated p-6 text-ink shadow-xl outline-none',
+          'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out',
+          props.class
+        )"
+        @escape-key-down="busy && $event.preventDefault()"
+        @open-auto-focus.prevent="cancelButton?.$el?.focus()"
+      >
+        <div class="flex flex-col gap-2">
+          <AlertDialogTitle class="text-lg font-bold">{{ title }}</AlertDialogTitle>
+          <AlertDialogDescription v-if="description || $slots.description" as="div" class="text-sm text-ink/65">
+            <slot name="description">{{ description }}</slot>
+          </AlertDialogDescription>
+        </div>
+        <!-- Cancel on the left, the action on the right; stacked on narrow
+             screens with the action on top. -->
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <AlertDialogCancel as-child>
+            <Button ref="cancelButton" :disabled="busy">{{ cancelLabel ?? t('ui.confirmDialog.cancel') }}</Button>
+          </AlertDialogCancel>
+          <!-- Not AlertDialogAction's own close: it stays open while the work runs. -->
+          <Button
+            :variant="danger ? 'danger' : 'primary'"
+            :status="status"
+            :loading-text="loadingText"
+            @click="emit('confirm')"
+          >
+            {{ confirmLabel ?? t('ui.confirmDialog.confirm') }}
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialogPortal>
+  </AlertDialogRoot>
+</template>

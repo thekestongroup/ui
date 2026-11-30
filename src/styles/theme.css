@@ -82,8 +82,9 @@
    * - hover / pressed / selected: see-through tints for things with no fill
    *   of their own (ghost buttons, menu items, table rows, sidebar items).
    * - surface-hover / surface-pressed: solid, for things filled with surface
-   *   (basic buttons, the buttons inside fields), so they lighten in dark
-   *   mode rather than darken.
+   *   (the buttons inside fields, cards you can press), so they lighten in
+   *   dark mode rather than darken.
+   * - control / control-hover / control-pressed: basic buttons (see above).
    * Coloured fills (primary, danger) darken instead: brightness-90 / 80.
    * Disabled is opacity-40. Focus is a 2px outline-focus ring, keyboard only.
    */
@@ -92,6 +93,14 @@
   --color-selected: var(--color-pressed);
   --color-surface-hover: color-mix(in oklab, var(--color-surface) 95%, var(--color-ink));
   --color-surface-pressed: color-mix(in oklab, var(--color-surface) 90%, var(--color-ink));
+
+  /* Controls with a fill of their own (basic buttons): always a step above
+     whatever they sit on. Light: white, darkening on hover / press. Dark: a
+     see-through white, so a button is lighter than a card, a menu or the page
+     alike (a solid colour would be darker than a lighter panel). */
+  --color-control: light-dark(#ffffff, oklch(98.5% 0 0 / 0.06));
+  --color-control-hover: light-dark(color-mix(in oklab, #ffffff 95%, #050505), oklch(98.5% 0 0 / 0.1));
+  --color-control-pressed: light-dark(color-mix(in oklab, #ffffff 90%, #050505), oklch(98.5% 0 0 / 0.14));
 
   /* Radius         e.g. --radius-control: …; */
 

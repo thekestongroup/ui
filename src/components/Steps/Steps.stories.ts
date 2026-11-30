@@ -36,3 +36,21 @@ export const WithButtons: Story = {
       </div>`,
   }),
 };
+
+/**
+ * With `v-model:step`, finished segments go back to their step ("Back to
+ * step 1: User info"). Steps ahead can't be picked.
+ */
+export const GoBack: Story = {
+  render: (args) => ({
+    components: { Steps, Button },
+    setup: () => ({ args, step: ref(2) }),
+    template: `
+      <div class="flex flex-col gap-4">
+        <Steps v-bind="args" v-model:step="step" />
+        <div class="flex gap-2">
+          <Button size="sm" :disabled="step === args.steps.length - 1" @click="step++">Next</Button>
+        </div>
+      </div>`,
+  }),
+};

@@ -33,6 +33,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vue-tsc -p tsconfig.app.json --noEmit
+      - name: Native tokens match theme.css
+        run: pnpm tokens --check
       - run: pnpm test
 
   a11y:
