@@ -1,6 +1,6 @@
 # Steps
 
-> Where someone is in a set of steps: a segment each, and "Step 2 of 3: Licences".
+> Where someone is in a set of steps: a segment each, and "Step 2 of 3 – Licences".
 
 **Status:** Draft · **Figma:** _link_ · **Storybook:** Components/Navigation/Steps
 
@@ -11,6 +11,10 @@
 ## When not to use
 
 - Progress through one task with no named steps: Progress.
+
+## Going back
+
+With `v-model:step`, finished segments are buttons ("Back to step 1: User info") that go back to that step. Steps ahead can't be picked. `disabled` stops it while a step saves.
 
 ## Properties
 

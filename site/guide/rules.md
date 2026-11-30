@@ -69,6 +69,7 @@ The short version:
 | Going to another page or site, in a sentence or list | `Link` |
 | A few actions on one row or record, out of the way | `Menu` (the ⋯ button) |
 | Picking one thing to go to: an account, an organisation | `ActionList` |
+| "Are you sure?" before deleting, leaving or removing access | `ConfirmDialog` |
 | Editing or adding something without leaving the page | `Slideover` |
 | A form in several steps | `Slideover` with `steps` (or `Steps` on a page you drive yourself) |
 | Saving a page of settings that people edit freely | `UnsavedChangesBar` |
@@ -93,6 +94,9 @@ The short version:
 | Someone's age | `Age` |
 | An old and new value of an edited setting | `ChangeIndicator` |
 | An empty list, table or panel | `EmptyState`. Never a blank space or a bare "No data" |
+| Loading, couldn't load, or nothing there yet | `AsyncState` around the content |
+| The end of a task: "3 users added", "Nobody was added" | `ResultState` |
+| Long text: privacy, terms, help articles | `Prose` |
 
 ### Telling people things
 
@@ -115,7 +119,7 @@ Tooltips never hold anything people need to do the task, or anything clickable: 
   - `primary`: the main action of an area (Save, Continue, Add student). **One per area**: per card, panel, dialog or page header.
   - `basic`: every other action (Cancel, Export, Edit).
   - `ghost`: low-emphasis and icon-only actions: toolbar icons, × on panels, ⋯ menus.
-  - `danger`: destroys something (Delete, Remove). Ask first, and say what will be lost.
+  - `danger`: destroys something (Delete, Remove). Ask first with a `ConfirmDialog`, and say what will be lost.
 - **Order.** The main action goes last (on the right); Cancel / Back go first (on the left). In a footer, the primary is on the right edge. Never two primaries side by side.
 - **Labels are verbs** naming what happens: "Save changes", "Add student", "Delete 3 applications". Never "OK", "Yes", "Submit" or "Click here". Sentence case.
 - **Icon-only buttons** are `square` and nearly always `ghost`, with an `aria-label` that says what they do ("Close", "More actions for Jo Bloggs"), and the same words in a Tooltip where it helps.

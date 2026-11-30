@@ -34,6 +34,7 @@
     "docs:preview": "vitepress preview site",
     "new": "node scripts/new-component.mjs",
     "changeset": "changeset",
+    "tokens": "node scripts/build-tokens.mjs",
     "test": "vitest run --project unit",
     "test:a11y": "VITE_THEME=light vitest run --project stories && VITE_THEME=dark vitest run --project stories",
     "test:watch": "vitest"

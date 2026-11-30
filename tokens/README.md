@@ -1,5 +1,8 @@
 # Tokens
 
+**Generated files (use these):** `tokens.json` (every colour, light and dark, as hex), `KestonColors.swift` (SwiftUI: `Color.keston.ink`, following the system's appearance) and `KestonColors.kt` (Compose: `KestonLightColors` / `KestonDarkColors`). They're made from `src/styles/theme.css` by `pnpm tokens`, and CI fails if they're out of date, so they always match the web. The tables below explain what each colour is for.
+
+
 Design tokens shared by every platform: colours (light and dark), spacing,
 radius, typography, opacity and motion.
 

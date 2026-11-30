@@ -84,6 +84,8 @@ export const en = {
       dropFile: 'Drop a file here, or choose one.',
       dropFiles: 'Drop files here, or choose them.'
     },
+    confirmDialog: { confirm: 'Confirm', cancel: 'Cancel' },
+    asyncState: { error: "Couldn't load this", retry: 'Try again' },
     languageSwitcher: { label: 'Language' },
     themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device' },
     notifications: {
@@ -131,7 +133,9 @@ export const en = {
     statTile: { up: 'Up', down: 'Down', flat: 'No change' },
     steps: {
       stepOf: 'Step {current} of {total}',
-      stepOfNamed: 'Step {current} of {total}: {name}'
+      stepOfNamed: 'Step {current} of {total}: {name}',
+      /** Under the segments, e.g. "Step 2 of 3 – Licences", as in Slideover. */
+      stepOfDash: 'Step {current} of {total} – {name}'
     },
     summaryList: { notSet: 'Not set' },
     table: {
