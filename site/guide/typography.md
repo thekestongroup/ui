@@ -12,7 +12,8 @@ The components use Tailwind's text sizes:
 | `text-sm` | 14px | Most interface text: labels, fields, medium buttons, tables |
 | `text-base` | 16px | Body text, large buttons, card titles |
 | `text-lg` | 18px | Panel titles, e.g. a Slideover's |
-| `text-xl` | 20px | Page and sign-in headings |
+| `text-xl` | 20px | Sign-in and short-page headings |
+| `text-2xl` | 24px | Page titles (PageHeader) |
 
 On touch screens, form fields use 16px text: iPhone zooms the page into any field with smaller text when it's tapped.
 

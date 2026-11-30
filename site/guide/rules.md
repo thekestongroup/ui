@@ -35,6 +35,7 @@ The short version:
 | A setting with its explanation on the left and control on the right | `SettingsRow`, inside a Card |
 | Splitting groups inside a card or menu | `Divider` |
 | Switching between views of the same thing | `Tabs` |
+| Options most people won't need, tucked away | `Collapsible` |
 
 ### Choosing and entering
 
@@ -56,6 +57,7 @@ The short version:
 | Choosing several of 2–6 options that should all be visible | `CheckboxGroup` | Select `multiple` |
 | Answering one yes / no question that's saved with the form | `Checkbox` | Switch |
 | Turning a setting on or off straight away, with no Save | `Switch` | Checkbox |
+| Choosing files to upload | `FileUpload` (add `drop` for a drop area) | a raw `<input type="file">` |
 | Choosing the language | `LanguageSwitcher` (already in the Footer) | |
 | Choosing light / dark / device | `ThemeSwitcher` (already in the Footer) | |
 
@@ -66,6 +68,7 @@ The short version:
 | Any action: Save, Cancel, Export, Delete, open a panel | `Button` |
 | Going to another page or site, in a sentence or list | `Link` |
 | A few actions on one row or record, out of the way | `Menu` (the ⋯ button) |
+| Picking one thing to go to: an account, an organisation | `ActionList` |
 | Editing or adding something without leaving the page | `Slideover` |
 | A form in several steps | `Slideover` with `steps` (or `Steps` on a page you drive yourself) |
 | Saving a page of settings that people edit freely | `UnsavedChangesBar` |
@@ -75,6 +78,8 @@ The short version:
 | You're showing… | Use |
 |---|---|
 | Rows of records people scan and sort | `Table` |
+| Amounts compared across days or groups | `BarChart` |
+| Change over time | `LineChart` |
 | Labelled values about one thing (a record's details, a summary, answers to check) | `SummaryList` |
 | One number that matters, with its change | `StatTile` |
 | A status, count or category next to something | `Badge` |
@@ -94,6 +99,8 @@ The short version:
 | You need | Use |
 |---|---|
 | Something happened ("Saved", "Invite sent") | A toast `Notification` |
+| Something people need to know on this page: a problem, a warning, a lasting success | `Alert` |
+| Something about the whole app (a support session, an incident) | `Alert` with `appearance="banner"`, under the Header |
 | A list of past notifications | The Header's bell (`Notification` pane) |
 | A short explanation most people won't need, beside a label | `InfoTip`, or the field's `helperPlacement="icon"` |
 | The exact value behind a short one, or the name of an icon button | `Tooltip` |
@@ -140,6 +147,7 @@ Full details on [Colours](/guide/colours).
 - **Lines:** `border-ink/10` for cards, dividers, tables and buttons; `border-ink/45` for the outline of anything you type in or tick.
 - **Backgrounds:** the page is `bg-background`; cards and panels `bg-surface`; floating things `bg-surface-elevated`; a solid grey box `bg-surface-muted`.
 - **Coloured text and icons** use `-fg` tokens (`text-red-fg`, `text-green-fg`), never the fill colour (`text-red`).
+- **Charts use the chart palette** (`chart-1` to `chart-8`, through BarChart and LineChart's series), in order. Not the brand or status colours: they're too dark, or too close together, for colour-blind readers.
 - **Status colours mean status.** Red is errors and destructive actions, green success, yellow warnings, blue information. Don't use them for decoration or brand.
 - **Never colour alone.** A status also has a word or icon (a red Badge says "Overdue"; an error has text).
 - **States** come from the theme: `bg-hover`, `bg-pressed`, `bg-selected`, `bg-surface-hover`, `opacity-40` for disabled. Don't invent a different hover.
@@ -149,7 +157,17 @@ Full details on [Colours](/guide/colours).
 Full details on [Typography](/guide/typography).
 
 - **Lato, regular (`font-normal`) and bold (`font-bold`) only.** No `font-medium`, `font-semibold` or `font-light`: the font isn't shipped in those weights, so the browser fakes them.
-- **Sizes:** `text-xs` (12px) helper text and captions; `text-sm` (14px) most interface text; `text-base` (16px) body text and card titles; `text-lg` (18px) panel titles; `text-xl` (20px) page headings. Bigger only for StatTile figures and sign-in pages.
+- **Sizes:** `text-xs` (12px) helper text and captions; `text-sm` (14px) most interface text; `text-base` (16px) body text and card titles; `text-lg` (18px) panel titles; `text-2xl` (24px) page titles. Bigger only for StatTile figures.
+- **Headings, one size per level, everywhere:**
+
+  | Level | What | Size | How |
+  |---|---|---|---|
+  | `h1` | The page title | `text-2xl font-bold` | PageHeader's `title`. Never written by hand |
+  | `h2` | A card or section | `text-base font-bold` | Card's `title` (and `description`). Not an `<h2>` inside the Card |
+  | `h3` | A group inside a card | `text-sm font-bold` | Write it, or Card's `headingLevel="3"` for a card inside a card |
+  | Panel | A Slideover's title | `text-lg font-bold` | Slideover's `title` |
+
+  The level follows the page's outline, not the look you want: if a heading should look bigger, it's probably a Card of its own.
 - **Bold** for headings, names and totals. Not for whole sentences or for emphasis in body text (rephrase instead).
 - **Numbers** that line up in columns use `tabular-nums`. Codes, IDs and hashes use `font-mono`.
 - **No all-caps** except the tiny group labels components already use (e.g. a Select group heading). Never underline anything that isn't a link.
@@ -234,6 +252,8 @@ Keston pages meet WCAG 2.2 AA. The components do most of the work; these are the
 - [ ] Only regular and bold text; sizes from the type scale.
 - [ ] One primary button per area; labels are verbs in sentence case.
 - [ ] Every field has a label; errors say how to fix them.
+- [ ] Headings use one size per level; cards use Card's `title`.
+- [ ] Charts are BarChart or LineChart, so they have a table view.
 - [ ] Empty, loading and error states are designed.
 - [ ] Works at 360px wide, by keyboard, and with a screen reader.
 - [ ] Looks right in light and dark mode.

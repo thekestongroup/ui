@@ -42,6 +42,7 @@ export const en = {
       chooseYear: '{year}, choose year'
     },
     changeIndicator: { changed: 'Changed from {from} to {to}' },
+    chart: { category: 'Category', showTable: 'Show as table', hideTable: 'Hide table' },
     chip: { remove: 'Remove' },
     appLauncher: { label: 'Keston apps' },
     footer: {
@@ -75,6 +76,13 @@ export const en = {
       bold: 'Bold',
       italic: 'Italic',
       underline: 'Underline'
+    },
+    alert: { info: 'Information', success: 'Success', warning: 'Warning', error: 'Error', dismiss: 'Dismiss' },
+    fileUpload: {
+      chooseFile: 'Choose a file',
+      chooseFiles: 'Choose files',
+      dropFile: 'Drop a file here, or choose one.',
+      dropFiles: 'Drop files here, or choose them.'
     },
     languageSwitcher: { label: 'Language' },
     themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device' },
