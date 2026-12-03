@@ -1,5 +1,12 @@
 # @thekestongroup/ui
 
+## 0.22.0
+
+### Minor Changes
+
+- c650878: AppLauncher looks like a Select's list: 32px rows the full width of the panel, each app's own icon (Keston ID's and Admin's marks, with white versions in dark mode) and name, and a tick by the app you're in. `icon` can also be an image (`{ light, dark }`). Admin is listed as "Keston Admin".
+- c650878: The theme is shared by every Keston app: ThemeSwitcher's choice is also kept in a cookie for the whole Keston domain (`.keston.co`), so picking Dark in one app makes the others dark too. Apps follow a change made elsewhere when their tab is looked at again. Each app still keeps it in localStorage, which is all there is on other hosts (e.g. localhost).
+
 ## 0.21.0
 
 ### Minor Changes
