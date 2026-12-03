@@ -94,7 +94,9 @@ const row = [
   'flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-3 text-left text-ink no-underline transition-colors',
   'not-disabled:hover:bg-hover not-disabled:active:bg-pressed aria-[current=true]:bg-selected',
   'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-focus',
-  'disabled:cursor-not-allowed disabled:opacity-40'
+  // Disabled rows fade, except their note, which often says why (e.g. "Not
+  // a Harbour & Home account") and must stay readable.
+  'disabled:cursor-not-allowed disabled:[&>:not([data-note])]:opacity-40'
 ]
 </script>
 
@@ -124,7 +126,7 @@ const row = [
           <span v-if="item.description" class="truncate text-xs text-ink/65">{{ item.description }}</span>
         </span>
         <!-- The note: top right, read with the row's name. -->
-        <span v-if="item.note" class="shrink-0 self-start text-xs text-ink/65">{{ item.note }}</span>
+        <span v-if="item.note" data-note class="shrink-0 self-start text-xs text-ink/65">{{ item.note }}</span>
         <Spinner v-if="item.loading" size="sm" />
         <ChevronRight v-else-if="chevron && !item.disabled" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
       </component>

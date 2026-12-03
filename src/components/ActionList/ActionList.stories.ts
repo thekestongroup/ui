@@ -72,6 +72,7 @@ export const Plain: Story = {
     items: [
       { key: '1', label: 'Ben Smith', description: 'ben.smith@keston.school' },
       { key: '2', label: 'Ben Smith', description: 'b.smith@kestontrust.org', note: 'Needs a code' },
+      { key: '3', label: 'Ben Smith', description: 'ben@keston.school', note: 'Not a Keston Trust account', disabled: true },
       { key: 'another', label: 'Use another account', icon: UserRound },
     ],
   },
