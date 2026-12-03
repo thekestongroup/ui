@@ -12,7 +12,7 @@
 
 - A single line: use Input.
 - Plain text that's processed or exported (an address, a reason code): a plain text field, as formatting would be lost or get in the way.
-- Documents with headings, lists or links: not supported on purpose, so notes look the same everywhere.
+- Documents with headings or lists: not supported on purpose, so notes look the same everywhere.
 
 ## Anatomy
 
@@ -20,7 +20,7 @@
 |---|---|---|
 | label, helper, message | — | As every field (FormField). |
 | box | Yes | FormField's box, holding the toolbar and the text area edge to edge. |
-| toolbar | Yes | Bold, Italic, Underline: small square ghost Buttons, 6px padding, black 15% line under it. |
+| toolbar | Yes | Bold, Italic, Underline, Link: small square ghost Buttons, 6px padding, a line under it. Link opens a panel (Popover) with the address field and Add / Update / Remove. |
 | text area | Yes | 12px / 8px padding, 14px text. At least 4 lines (96px); grows to 15 lines (320px), then scrolls. |
 | placeholder | No | Black 55%, in the empty text area. |
 
@@ -28,7 +28,7 @@
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| modelValue | string (HTML) | '' | Only `<p>`, `<br>`, `<strong>`, `<em>`, `<u>`. Empty is `''`. |
+| modelValue | string (HTML) | '' | Only `<p>`, `<br>`, `<strong>`, `<em>`, `<u>`, and `<a href rel>` with an https://, mailto: or tel: address. Empty is `''`. |
 | label | string | — | Required. |
 | helper / helperPlacement | string / below \| icon | — / below | As every field. |
 | errorText / status / statusText | | — | As every field; `loading` suits saving as you type. |
@@ -75,3 +75,11 @@ The value is HTML from the browser. Sanitise it on the server (allow only `p`, `
 |---|---|
 | `color-focus` | Focus ring |
 | `color-red` / `color-green` | Error / success |
+
+## Links
+
+- Link button or Ctrl/⌘+K opens a panel: the address, then Add link (or Update link and Remove link on an existing one). With text selected, the link goes on that text; with none, the address itself is added as the link.
+- Only `https://`, `mailto:` and `tel:` addresses; anything else (javascript:, http:) is refused with "Enter an address starting with https://, mailto: or tel:".
+- https:// addresses typed or pasted become links by themselves.
+- Links open in the same tab (no `target`), with `rel="noopener noreferrer nofollow"`, so nobody is sent to a new tab unannounced.
+
