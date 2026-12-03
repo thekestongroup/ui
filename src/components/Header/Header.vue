@@ -19,6 +19,9 @@ export interface HeaderUser {
 
 export type HeaderUserAction = 'account-settings' | 'switch-account' | 'log-out'
 
+/** An image, with an optional version for dark mode (e.g. white). */
+export type HeaderImage = string | { light: string; dark?: string }
+
 /**
  * The bar across the top of every Keston app. It is the same in every app:
  * a menu button (to open the Sidebar on small screens), the app's name, an
@@ -26,7 +29,9 @@ export type HeaderUserAction = 'account-settings' | 'switch-account' | 'log-out'
  * the right (Account settings, Switch account, Log out). Each part can be
  * overridden with a slot.
  *
- * Slots: start (the very first thing, before the menu button, e.g. the app launcher; give it a `-ml-2.5` button to line up with the padding), leading (before the title, e.g. a logo), title, default (the middle,
+ * The app's brand: `title` with a `logo` (icon) beside it, or a `lockup` (one image).
+ *
+ * Slots: start (the very first thing, before the menu button, e.g. the app launcher; give it a `-ml-2.5` button to line up with the padding), leading (before the title), title, default (the middle,
  * fills the space between title and trailing), trailing (actions before the
  * account menu), account (replaces the account menu, or the Sign in button),
  * account-menu (extra content in the account menu, above Switch account /
@@ -37,6 +42,17 @@ export type HeaderUserAction = 'account-settings' | 'switch-account' | 'log-out'
 export interface HeaderProps {
   /** Name of the app or area, shown next to the menu button. */
   title?: string
+  /**
+   * The app's icon, before its name: sized to the text (20px) and part of
+   * the title link. Decorative: the name is what's read out. Use this or
+   * `lockup`.
+   */
+  logo?: HeaderImage
+  /**
+   * The app's lockup (icon and name in one image), in place of the title
+   * text, 24px tall and part of the title link. Its alt text is `title`.
+   */
+  lockup?: HeaderImage
   /**
    * Make the title a link, e.g. to the app's dashboard: passed as `to` to
    * `linkComponent` (e.g. a route), or as `href` without one.
@@ -139,6 +155,10 @@ const titleLinkClass = [
   'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus forced-colors:not-focus-visible:outline-0'
 ]
 
+const image = (i: HeaderImage | undefined) => (typeof i === 'string' ? { light: i, dark: undefined } : i)
+const logoImage = computed(() => image(props.logo))
+const lockupImage = computed(() => image(props.lockup))
+
 function runAction(action: HeaderUserAction, close: () => void) {
   close()
   // Vue can't emit a name held in a variable with full typing, so switch.
@@ -176,13 +196,27 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
     <slot name="leading" />
 
+    <!-- The app's name (with its icon), or its lockup: all inside the title
+         link, so the whole thing goes home and gets the hover background. -->
     <component
       :is="titleLink ? linkComponent : 'span'"
-      v-if="title || $slots.title"
+      v-if="title || lockup || $slots.title"
       v-bind="titleLink"
-      :class="cn('min-w-0 truncate text-base font-bold', titleLink && titleLinkClass, ui?.title)"
+      :class="cn('flex min-w-0 items-center gap-2 text-base font-bold', titleLink && titleLinkClass, ui?.title)"
     >
-      <slot name="title">{{ title }}</slot>
+      <slot name="title">
+        <template v-if="lockupImage">
+          <img :src="lockupImage.light" :alt="title ?? ''" :class="cn('h-6 w-auto max-w-full', lockupImage.dark && 'dark:hidden')" />
+          <img v-if="lockupImage.dark" :src="lockupImage.dark" :alt="title ?? ''" class="hidden h-6 w-auto max-w-full dark:block" />
+        </template>
+        <template v-else>
+          <template v-if="logoImage">
+            <img :src="logoImage.light" alt="" :class="cn('size-5 shrink-0', logoImage.dark && 'dark:hidden')" />
+            <img v-if="logoImage.dark" :src="logoImage.dark" alt="" class="hidden size-5 shrink-0 dark:block" />
+          </template>
+          <span class="truncate">{{ title }}</span>
+        </template>
+      </slot>
     </component>
 
     <div :class="cn('flex min-w-0 flex-1 items-center', ui?.middle)">

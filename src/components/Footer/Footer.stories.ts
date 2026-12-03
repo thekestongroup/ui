@@ -18,7 +18,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /**
- * Playground: use the controls below. Help & support and the legal links on the left; the app's name, version and build,
+ * Playground: use the controls below. Help and the legal links on the left; the app's name, version and build,
  * and the copyright, on the right. Narrow the preview to see it stack.
  */
 export const Default: Story = {}
@@ -49,8 +49,8 @@ export const WithGroupLinks: Story = {
 export const CustomLinks: Story = {
   args: {
     links: [
-      { label: 'Help & support', href: '#help', newTab: false },
-      { label: 'Privacy Policy', href: '#privacy', newTab: false },
+      { label: 'Help', href: '#help', newTab: false },
+      { label: 'Privacy', href: '#privacy', newTab: false },
       { label: 'Terms of use', href: '#terms', newTab: false },
     ],
   },

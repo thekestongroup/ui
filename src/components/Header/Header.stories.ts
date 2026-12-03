@@ -195,19 +195,32 @@ export const WithMiddle: Story = {
   }),
 };
 
-/** A logo in the leading slot, before the title. */
+// A made-up app icon (a rounded square with a K) and lockup, as data URLs.
+const sampleIcon =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#023750"/><path d="M8 6v12M8 12l7-6M10.5 10l5 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  );
+const sampleLockup =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 24"><rect width="24" height="24" rx="6" fill="#023750"/><path d="M8 6v12M8 12l7-6M10.5 10l5 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="32" y="18" font-family="Lato, sans-serif" font-weight="700" font-size="16" fill="#023750">Admissions</text></svg>',
+  );
+
+/**
+ * logo: the app's icon before its name, sized to the text and inside the
+ * title link (hover it). Pass `{ light, dark }` for a dark-mode version.
+ */
 export const WithLogo: Story = {
-  args: { menu: false },
-  render: (args) => ({
-    components: { Header },
-    setup: () => ({ args }),
-    template: `
-      <Header v-bind="args">
-        <template #leading>
-          <span class="flex size-7 items-center justify-center rounded bg-primary text-xs font-bold text-white" aria-hidden="true">K</span>
-        </template>
-      </Header>`,
-  }),
+  args: { logo: sampleIcon, titleTo: "#home" },
+};
+
+/**
+ * lockup: icon and name in one image, in place of the title text. Its alt
+ * text is the title.
+ */
+export const WithLockup: Story = {
+  args: { lockup: sampleLockup, titleTo: "#home" },
 };
 
 /** Stays at the top while the page scrolls (the default). Scroll the box below. */

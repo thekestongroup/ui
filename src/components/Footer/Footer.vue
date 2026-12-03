@@ -19,7 +19,7 @@ export interface FooterLink {
 }
 
 /**
- * The bottom of an app's page: on the left Help & support and the legal links (Privacy Policy, Terms & Conditions), and
+ * The bottom of an app's page: on the left Help and the legal links (Privacy, Terms), and
  * on the right the app's name, version and build (so a bug report can say exactly which build) with
  * the copyright. The same in every Keston app; pass the app's `version` and `build`.
  *
@@ -35,7 +35,7 @@ export interface FooterLink {
  * Slots: nav (instead of the whole link list), end (after the copyright).
  */
 export interface FooterProps {
-  /** The links on the left. Default: `kestonFooterLinks` (Help & support, Privacy Policy, Terms & Conditions). */
+  /** The links on the left. Default: `kestonFooterLinks` (Help, Privacy, Terms). */
   links?: FooterLink[]
   /** More links after a divider, e.g. Contact us, or `kestonGroupLinks` to point at the other Keston apps. */
   moreLinks?: FooterLink[]
