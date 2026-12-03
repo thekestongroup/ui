@@ -20,3 +20,12 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const HiddenLabel: Story = { args: { hideLabel: true } };
+
+/** Light / Dark / System side by side, with labels. */
+export const Segmented: Story = { args: { appearance: "segmented", hideLabel: true } };
+
+/**
+ * Only the icons, each named in a tooltip on hover or keyboard focus (and
+ * for screen readers): the smallest, as in the Footer.
+ */
+export const Icons: Story = { args: { appearance: "icons", hideLabel: true } };

@@ -2,6 +2,7 @@
 import { computed, useId, type Component, type HTMLAttributes } from 'vue'
 import { RadioGroupItem, RadioGroupRoot } from 'reka-ui'
 import { cn } from '../../lib/cn'
+import Tooltip from '../Tooltip/Tooltip.vue'
 
 /**
  * One choice from two to four short options, shown as a row of tab-like
@@ -30,7 +31,7 @@ export interface SegmentedControlProps {
   options: SegmentedOption[]
   /**
    * Icons only: each option's label becomes its accessible name and shows
-   * as a tooltip-style title. Every option needs an icon.
+   * in a Tooltip on hover or keyboard focus. Every option needs an icon.
    */
   iconOnly?: boolean
   size?: 'sm' | 'md'
@@ -67,27 +68,29 @@ const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} jus
       class="inline-flex w-max max-w-full gap-0.5 rounded-lg bg-ink/5 p-0.5"
     >
       <!-- The chosen one is raised like a basic button (control colours: a
-           step above the track in light and dark). -->
-      <RadioGroupItem
-        v-for="option in options"
-        :key="option.value"
-        :value="option.value"
-        :disabled="option.disabled"
-        :aria-label="iconOnly ? option.label : undefined"
-        :title="iconOnly ? option.label : undefined"
-        :class="
-          cn(
-            'inline-flex shrink-0 cursor-pointer items-center rounded-md font-bold whitespace-nowrap text-ink/65 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 motion-reduce:transition-none',
-            'not-disabled:hover:text-ink focus-visible:outline-focus',
-            'data-[state=checked]:bg-control data-[state=checked]:text-ink data-[state=checked]:shadow-xs',
-            'disabled:cursor-not-allowed disabled:opacity-40',
-            itemSize
-          )
-        "
-      >
-        <component :is="option.icon" v-if="option.icon" aria-hidden="true" />
-        <span v-if="!iconOnly">{{ option.label }}</span>
-      </RadioGroupItem>
+           step above the track in light and dark). Keyed off aria-checked,
+           not data-state, which the Tooltip's trigger sets to its own. -->
+      <!-- Icons only: the name in a tooltip (on hover and keyboard focus),
+           as well as for screen readers. -->
+      <Tooltip v-for="option in options" :key="option.value" :text="option.label" :disabled="!iconOnly" side="top">
+        <RadioGroupItem
+          :value="option.value"
+          :disabled="option.disabled"
+          :aria-label="iconOnly ? option.label : undefined"
+          :class="
+            cn(
+              'inline-flex shrink-0 cursor-pointer items-center rounded-md font-bold whitespace-nowrap text-ink/65 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 motion-reduce:transition-none',
+              'not-disabled:hover:text-ink focus-visible:outline-focus',
+              'aria-checked:bg-control aria-checked:text-ink aria-checked:shadow-xs',
+              'disabled:cursor-not-allowed disabled:opacity-40',
+              itemSize
+            )
+          "
+        >
+          <component :is="option.icon" v-if="option.icon" aria-hidden="true" />
+          <span v-if="!iconOnly">{{ option.label }}</span>
+        </RadioGroupItem>
+      </Tooltip>
     </RadioGroupRoot>
   </div>
 </template>
