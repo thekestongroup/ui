@@ -27,8 +27,8 @@ describe('version', () => {
 })
 
 describe('kestonFooterLinks', () => {
-  it('are Help & support, Privacy Policy and Terms & Conditions, on secure thekestongroup.com addresses', () => {
-    expect(kestonFooterLinks.map((l) => l.label)).toEqual(['Help & support', 'Privacy Policy', 'Terms & Conditions'])
+  it('are Help, Privacy and Terms, on secure thekestongroup.com addresses', () => {
+    expect(kestonFooterLinks.map((l) => l.label)).toEqual(['Help', 'Privacy', 'Terms'])
     for (const link of kestonFooterLinks) expect(link.href).toMatch(/^https:\/\/thekestongroup\.com\/(help|privacy|terms)$/)
   })
 })

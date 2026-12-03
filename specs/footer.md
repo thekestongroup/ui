@@ -1,6 +1,6 @@
 # Footer
 
-> The bottom of every Keston app's page: Help & support and the legal links (Privacy Policy, Terms & Conditions), and the app's name, version and build with the copyright. The same in every app.
+> The bottom of every Keston app's page: Help and the legal links (Privacy, Terms), and the app's name, version and build with the copyright. The same in every app.
 
 **Status:** Draft · **Figma:** _link_ · **Storybook:** Components/Layout/Footer
 
@@ -17,7 +17,7 @@
 
 | Part | Required | Notes |
 |---|---|---|
-| links | No | On the left. Default: Help & support, Privacy Policy and Terms & Conditions (`kestonFooterLinks`). They leave the app, so they open in a new tab. |
+| links | No | On the left. Default: Help, Privacy and Terms (`kestonFooterLinks`). They leave the app, so they open in a new tab. |
 | more links | No | `moreLinks`: after a thin divider, e.g. Contact us, or `kestonGroupLinks` (Keston ID, Admin, Work, Design system) to point at the other Keston apps. |
 | app name, version and build | No | "Keston Admin v1.4.2 a1b2c3d". The version reads as "Version 1.4.2" and the build, in monospace, as "Build a1b2c3d", so a bug report can name the exact build. Show it in every app: pass `version` and `build` from the build, not by hand. |
 | copyright | Yes | "© 2026 The Keston Group", or a range such as "© 2024–2026 The Keston Group" with `since`. |
@@ -107,7 +107,7 @@ const footer = { appName: 'Keston Admin', version: __APP_VERSION__, build: __APP
 
 ## Content guidelines
 
-- Help is "Help & support", the wording most products use for a link that leads to answers and a way to contact someone. The legal links use the documents' full names: "Privacy Policy", "Terms & Conditions". Keep the list short: add to it with `moreLinks`, don't replace it.
+- One word each: "Help", "Privacy", "Terms", so the footer stays one short line. The pages they open have the full names (Privacy Policy, Terms & Conditions). Keep the list short: add to it with `moreLinks`, don't replace it.
 - The links point at thekestongroup.com's pages unless an app has its own help and policies.
 - App name: the product name as in the header, e.g. "Keston Admin".
 

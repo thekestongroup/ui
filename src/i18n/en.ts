@@ -93,7 +93,7 @@ export const en = {
     confirmDialog: { confirm: 'Confirm', cancel: 'Cancel' },
     asyncState: { error: "Couldn't load this", retry: 'Try again' },
     languageSwitcher: { label: 'Language' },
-    themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device' },
+    themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device', systemShort: 'System' },
     notifications: {
       title: 'Notifications',
       region: 'Notification',

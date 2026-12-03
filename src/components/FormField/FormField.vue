@@ -117,7 +117,11 @@ const box = [
   'has-focus-visible:outline-focus',
   // A control can mark itself data-pointer-focus to hide the ring while it
   // holds focus that came from the mouse (Select, after its list closes).
-  'has-[[data-pointer-focus]]:outline-transparent!'
+  'has-[[data-pointer-focus]]:outline-transparent!',
+  // Filled in by the browser (saved email or password): the whole field is
+  // tinted, rounded corners and padding included, rather than the browser
+  // painting a square behind the text only (theme.css keeps that off).
+  'has-[input:autofill]:bg-autofill has-[input:-webkit-autofill]:bg-autofill'
 ]
 
 const statusBorder: Record<FormFieldStatus, string> = {

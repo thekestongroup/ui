@@ -26,6 +26,8 @@ export interface AppLauncherApp {
   href: string
   /** An icon component, or the name of one of the Keston app icons (id, admin, work, utilities, design). */
   icon?: Component | string
+  /** Signs in with Keston ID, so it's given the `loginHint`. Default true. */
+  signsIn?: boolean
 }
 
 /**
@@ -45,11 +47,30 @@ export interface AppLauncherProps {
   align?: 'start' | 'end'
   /** Name of the button for screen readers. Default "Keston apps". */
   label?: string
+  /**
+   * The signed-in person's email. Added to the other apps' links as
+   * `?login_hint=`, so they sign in as the same account without asking
+   * which. AppShell passes its `user`'s email.
+   */
+  loginHint?: string
   class?: HTMLAttributes['class']
 }
 
 const { t } = useI18n()
 const props = withDefaults(defineProps<AppLauncherProps>(), { apps: () => kestonApps, align: 'end' })
+
+// The other apps that sign in get ?login_hint=email; the current one, and
+// sites that don't sign in (the design system), don't.
+function hrefOf(app: AppLauncherApp): string {
+  if (!props.loginHint || app.id === props.current || app.signsIn === false) return app.href
+  try {
+    const url = new URL(app.href)
+    url.searchParams.set('login_hint', props.loginHint)
+    return url.toString()
+  } catch {
+    return app.href
+  }
+}
 
 function iconOf(app: AppLauncherApp): Component {
   if (typeof app.icon === 'string') return builtInIcons[app.icon] ?? AppWindow
@@ -67,7 +88,7 @@ function iconOf(app: AppLauncherApp): Component {
         <ul>
           <li v-for="app in apps" :key="app.id">
             <a
-              :href="app.href"
+              :href="hrefOf(app)"
               :aria-current="app.id === current ? 'page' : undefined"
               :class="cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold text-ink outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus',
