@@ -270,15 +270,16 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
               <slot name="account-menu" :close="close" />
 
-              <!-- Switch account and Log out side by side, sharing the width,
-                   with the same 16px around them on every side. -->
+              <!-- Switch account and Log out fill the row, each growing from its
+                   own text width (so Switch account stays the wider), with the
+                   same 16px around them on every side. -->
               <div
                 v-if="userActions.includes('switch-account') || userActions.includes('log-out')"
                 class="flex items-center gap-2 border-t border-ink/10 p-4"
               >
                 <Button
                   v-if="userActions.includes('switch-account')"
-                  class="flex-1"
+                  class="flex-auto"
                   @click="runAction('switch-account', close)"
                 >
                   <template #leading><ArrowLeftRight /></template>
@@ -286,7 +287,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
                 </Button>
                 <Button
                   v-if="userActions.includes('log-out')"
-                  class="flex-1"
+                  class="flex-auto"
                   @click="runAction('log-out', close)"
                 >
                   <template #leading><LogOut /></template>
