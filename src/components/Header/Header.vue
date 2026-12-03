@@ -270,18 +270,23 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
               <slot name="account-menu" :close="close" />
 
-              <!-- Switch account on the left, Log out on the right. -->
+              <!-- Switch account and Log out side by side, sharing the width,
+                   with the same 16px around them on every side. -->
               <div
                 v-if="userActions.includes('switch-account') || userActions.includes('log-out')"
-                class="flex items-center gap-2 border-t border-ink/10 px-4 py-3"
+                class="flex items-center gap-2 border-t border-ink/10 p-4"
               >
-                <Button v-if="userActions.includes('switch-account')" @click="runAction('switch-account', close)">
+                <Button
+                  v-if="userActions.includes('switch-account')"
+                  class="flex-1"
+                  @click="runAction('switch-account', close)"
+                >
                   <template #leading><ArrowLeftRight /></template>
                   Switch account
                 </Button>
                 <Button
                   v-if="userActions.includes('log-out')"
-                  class="ml-auto"
+                  class="flex-1"
                   @click="runAction('log-out', close)"
                 >
                   <template #leading><LogOut /></template>
