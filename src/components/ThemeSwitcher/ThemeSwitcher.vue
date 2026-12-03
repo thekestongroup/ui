@@ -2,6 +2,7 @@
 import { computed, type HTMLAttributes } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Monitor, Moon, Sun } from '@lucide/vue'
+import SegmentedControl from '../SegmentedControl/SegmentedControl.vue'
 import Select from '../Select/Select.vue'
 import { useTheme, type Theme } from '../../lib/theme'
 
@@ -17,17 +18,27 @@ export interface ThemeSwitcherProps {
   /** Keep the label for screen readers only. */
   hideLabel?: boolean
   disabled?: boolean
+  /**
+   * select: a dropdown (Settings, the account menu). segmented: Light / Dark
+   * / System side by side with icons, small: for the footer.
+   */
+  appearance?: 'select' | 'segmented'
   class?: HTMLAttributes['class']
 }
 
-const props = defineProps<ThemeSwitcherProps>()
+const props = withDefaults(defineProps<ThemeSwitcherProps>(), { appearance: 'select' })
 const { t } = useI18n()
 const { theme, setTheme } = useTheme()
 
 const options = computed(() => [
   { label: t('ui.themeSwitcher.light'), value: 'light', icon: Sun },
   { label: t('ui.themeSwitcher.dark'), value: 'dark', icon: Moon },
-  { label: t('ui.themeSwitcher.system'), value: 'system', icon: Monitor }
+  {
+    // "System" fits the row; the dropdown has room for "Match device".
+    label: props.appearance === 'segmented' ? t('ui.themeSwitcher.systemShort') : t('ui.themeSwitcher.system'),
+    value: 'system',
+    icon: Monitor
+  }
 ])
 
 const model = computed({
@@ -37,7 +48,18 @@ const model = computed({
 </script>
 
 <template>
+  <SegmentedControl
+    v-if="appearance === 'segmented'"
+    v-model="model"
+    size="sm"
+    :label="label ?? t('ui.themeSwitcher.label')"
+    :hide-label="hideLabel"
+    :options="options"
+    :disabled="disabled"
+    :class="props.class"
+  />
   <Select
+    v-else
     v-model="model"
     :label="label ?? t('ui.themeSwitcher.label')"
     :hide-label="hideLabel"

@@ -90,6 +90,8 @@
    */
   --color-hover: color-mix(in oklab, var(--color-ink) 5%, transparent);
   --color-pressed: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  /* A field the browser filled in (saved email, password): a light tint of Keston blue. */
+  --color-autofill: light-dark(color-mix(in oklab, var(--color-kblue) 8%, var(--color-surface)), color-mix(in oklab, var(--color-primary-fg) 14%, var(--color-surface)));
   --color-selected: var(--color-pressed);
   --color-surface-hover: color-mix(in oklab, var(--color-surface) 95%, var(--color-ink));
   --color-surface-pressed: color-mix(in oklab, var(--color-surface) 90%, var(--color-ink));
@@ -206,6 +208,18 @@
 }
 [data-theme="system"] {
   color-scheme: light dark;
+}
+
+/* Autofill: browsers paint their own background (and, in Chrome, black
+   text) on the <input> itself, a square inside the field's padding. Keep the
+   input see-through with our text colour; FormField tints the whole field
+   instead (--color-autofill). The long transition is the only way to stop
+   Chrome's background, which it sets with !important. */
+input:autofill,
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+  transition: background-color 0s 600000s, color 0s 600000s;
 }
 
 /* Tailwind's dark: variant follows the same switch, for the rare case a

@@ -116,10 +116,11 @@ function linkAttrs(link: FooterLink) {
     </nav>
 
     <div :class="cn('flex flex-wrap items-center gap-x-3 gap-y-2 sm:justify-end', ui?.meta)">
-      <!-- Language and appearance: compact dropdowns, labelled for screen readers. -->
+      <!-- Language (a compact dropdown) and appearance (Light / Dark / System
+           side by side), labelled for screen readers. -->
       <div v-if="showLanguages || themeSwitcher" class="flex flex-wrap items-center gap-2">
         <LanguageSwitcher v-if="showLanguages" hide-label class="w-44" />
-        <ThemeSwitcher v-if="themeSwitcher" hide-label class="w-44" />
+        <ThemeSwitcher v-if="themeSwitcher" hide-label appearance="segmented" />
       </div>
       <p v-if="appName || version || build" class="flex flex-wrap items-baseline gap-x-1.5">
         <span v-if="appName" class="font-bold text-ink/80">{{ appName }}</span>

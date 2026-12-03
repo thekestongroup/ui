@@ -158,7 +158,8 @@ const sidebarId = `${uid}-sidebar`
     >
       <!-- First in the header, to the left of the menu / collapse button. -->
       <template v-if="launcher" #start>
-        <AppLauncher align="start" v-bind="launcher === true ? {} : launcher" class="-ml-2.5" />
+        <!-- The other apps sign in as the same account (login_hint). -->
+        <AppLauncher align="start" :login-hint="user?.email" v-bind="launcher === true ? {} : launcher" class="-ml-2.5" />
       </template>
       <template #leading>
         <!-- Wide screens: in place of the menu button (same look and spot),
