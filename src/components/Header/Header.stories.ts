@@ -223,6 +223,26 @@ export const WithLockup: Story = {
   args: { lockup: sampleLockup, titleTo: "#home" },
 };
 
+const sampleOrgLogo = (colour: string) =>
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 24"><path d="M12 1 2 5v7c0 6 4.5 9.5 10 11 5.5-1.5 10-5 10-11V5Z" fill="${colour}"/><text x="30" y="17" font-family="Georgia, serif" font-weight="700" font-size="15" fill="${colour}">The Keston School</text></svg>`,
+  );
+
+/**
+ * organisationLogo: the organisation's logo at the top of the account menu
+ * (open it) instead of its name. Pass `{ light, dark }` for a dark-mode
+ * version; its alt text is the organisation's name.
+ */
+export const WithOrganisationLogo: Story = {
+  args: {
+    user: {
+      ...user,
+      organisationLogo: { light: sampleOrgLogo("#023750"), dark: sampleOrgLogo("#ffffff") },
+    },
+  },
+};
+
 /** Stays at the top while the page scrolls (the default). Scroll the box below. */
 export const Sticky: Story = {
   render: (args) => ({

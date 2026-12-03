@@ -3,12 +3,12 @@
  * Reka's popper (e.g. InputDate's calendar), so they all match.
  *
  * An elevated panel (white; a step lighter than the page in dark mode) with
- * the same border and radius as a basic Button, a shadow,
+ * the same border as a basic Button, 8px corners like a Card or dialog, a shadow,
  * and the theme's fade in / out (Reka waits for the fade-out to finish
  * before removing the panel).
  */
 export const popoverContent = [
-  'z-50 rounded border border-ink/10 bg-surface-elevated text-ink shadow-md outline-none',
+  'z-50 rounded-lg border border-ink/10 bg-surface-elevated text-ink shadow-md outline-none',
   'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out'
 ]
 
