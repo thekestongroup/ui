@@ -75,7 +75,13 @@ export const en = {
       formattingFor: 'Formatting for {label}',
       bold: 'Bold',
       italic: 'Italic',
-      underline: 'Underline'
+      underline: 'Underline',
+      link: 'Link',
+      linkAddress: 'Link address',
+      addLink: 'Add link',
+      updateLink: 'Update link',
+      removeLink: 'Remove link',
+      linkInvalid: 'Enter an address starting with https://, mailto: or tel:'
     },
     alert: { info: 'Information', success: 'Success', warning: 'Warning', error: 'Error', dismiss: 'Dismiss' },
     fileUpload: {

@@ -98,3 +98,22 @@ export const AutoSave: Story = {
 export const WithErrorText: Story = { args: { errorText: "Add a note before saving" } };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+/**
+ * With a link: Link (or Ctrl/⌘+K) opens a panel for the address. Only
+ * https://, mailto: and tel: are accepted; https:// addresses typed or pasted
+ * become links by themselves. Put the cursor in the link to change or remove it.
+ */
+export const WithLink: Story = {
+  args: { label: "Sign-in page text" },
+  render: (args) => ({
+    components: { InputRichText },
+    setup: () => ({
+      args,
+      value: ref(
+        '<p><strong>New to StockTrack?</strong> Use your <em>work</em> email. For help, see the <a href="https://example.com/help">IT help centre</a> or call <a href="tel:08000000000">0800 000 0000</a>.</p>',
+      ),
+    }),
+    template: `<div class="max-w-xl"><InputRichText v-bind="args" v-model="value" /></div>`,
+  }),
+};
