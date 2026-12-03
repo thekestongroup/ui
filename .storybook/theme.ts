@@ -11,7 +11,10 @@ const muted = 'rgba(5, 5, 5, 0.65)'
 export const kestonTheme = create({
   base: 'light',
 
-  brandTitle: 'Keston UI',
+  // The Keston UI mark beside the name (relative, so it works under /storybook/).
+  brandTitle:
+    '<span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px">' +
+    '<img src="./keston-favicon.svg" alt="" width="24" height="24" />Keston UI</span>',
   brandUrl: './',
   brandTarget: '_self',
 

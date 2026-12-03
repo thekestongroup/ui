@@ -6,5 +6,5 @@ export const kestonApps: AppLauncherApp[] = [
   { id: 'admin', label: 'Keston Admin', href: 'https://admin.keston.co', icon: 'admin' },
   { id: 'work', label: 'Work', href: 'https://work.keston.co', icon: 'work' },
   { id: 'utilities', label: 'Utilities', href: 'https://utilities.keston.co', icon: 'utilities', signsIn: false },
-  { id: 'design', label: 'Design system', href: 'https://ui.keston.co', icon: 'design', signsIn: false }
+  { id: 'design', label: 'Keston UI', href: 'https://ui.keston.co', icon: 'design', signsIn: false }
 ]
