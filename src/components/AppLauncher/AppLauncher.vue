@@ -1,24 +1,22 @@
 <script lang="ts">
-import adminIcon from './icons/admin.svg'
-import adminIconDark from './icons/admin-dark.svg'
-import designIcon from './icons/design.svg'
-import idIcon from './icons/id.svg'
-import idIconDark from './icons/id-dark.svg'
-import kestonIcon from './icons/keston.svg'
-import kestonIconDark from './icons/keston-dark.svg'
-import utilitiesIcon from './icons/utilities.svg'
+import adminTile from './icons/admin-tile.svg'
+import designTile from './icons/design-tile.svg'
+import idTile from './icons/id-tile.svg'
+import kestonTile from './icons/keston-tile.svg'
+import utilitiesTile from './icons/utilities-tile.svg'
 
 /** An app's icon as an image, with an optional version for dark mode. */
 export type AppLauncherImage = { light: string; dark?: string }
 
-// The Keston apps' own marks (never a logo with the name in it: the name is
-// beside it). Apps without a mark of their own have The Keston Group's.
+// The Keston apps' icons: a rounded square in the app's colour with its mark
+// in white, like a phone's app icons, so they're clear on light and dark.
+// Apps without a mark of their own have The Keston Group's.
 const builtInIcons: Record<string, AppLauncherImage> = {
-  id: { light: idIcon, dark: idIconDark },
-  admin: { light: adminIcon, dark: adminIconDark },
-  work: { light: kestonIcon, dark: kestonIconDark },
-  utilities: { light: utilitiesIcon },
-  design: { light: designIcon }
+  id: { light: idTile },
+  admin: { light: adminTile },
+  work: { light: kestonTile },
+  utilities: { light: utilitiesTile },
+  design: { light: designTile }
 }
 </script>
 

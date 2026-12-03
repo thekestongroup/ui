@@ -4,6 +4,8 @@ import { ref } from "vue";
 import Button from "../Button/Button.vue";
 import Header, { type HeaderUser } from "./Header.vue";
 import ThemeSwitcher from "../ThemeSwitcher/ThemeSwitcher.vue";
+import AppLauncher from "../AppLauncher/AppLauncher.vue";
+import idMark from "../AppLauncher/icons/id.svg";
 
 const user: HeaderUser = {
   name: "Ben Smith",
@@ -213,6 +215,20 @@ const sampleLockup =
  */
 export const WithLogo: Story = {
   args: { logo: sampleIcon, titleTo: "#home" },
+};
+
+/**
+ * A Keston app's header: its coloured mark beside its name (in colour in dark
+ * mode too), and the app launcher at the start. Switch the theme in the
+ * toolbar to see it on dark.
+ */
+export const KestonApp: Story = {
+  args: { title: "Keston ID", logo: idMark, titleTo: "#home" },
+  render: (args) => ({
+    components: { Header, AppLauncher },
+    setup: () => ({ args }),
+    template: `<Header v-bind="args"><template #start><AppLauncher current="id" align="start" class="-ml-2.5" /></template></Header>`,
+  }),
 };
 
 /**
