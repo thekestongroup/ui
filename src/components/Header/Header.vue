@@ -13,6 +13,11 @@ export interface HeaderUser {
   email?: string
   /** Organisation or school the account belongs to, shown at the top of the account menu. */
   organisation?: string
+  /**
+   * The organisation's logo (e.g. a wordmark), shown at the top of the
+   * account menu instead of its name. Its alt text is the organisation's name.
+   */
+  organisationLogo?: HeaderImage
   /** Picture URL. Initials are shown without one. */
   avatar?: string
 }
@@ -157,6 +162,7 @@ const titleLinkClass = [
 
 const image = (i: HeaderImage | undefined) => (typeof i === 'string' ? { light: i, dark: undefined } : i)
 const logoImage = computed(() => image(props.logo))
+const organisationLogo = computed(() => image(props.user?.organisationLogo))
 const lockupImage = computed(() => image(props.lockup))
 
 function runAction(action: HeaderUserAction, close: () => void) {
@@ -239,11 +245,25 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
           <template #content="{ close }">
             <div class="flex flex-col">
-              <!-- The organisation at the top, with a divider under it. The
-                   organisation slot replaces the plain heading. -->
-              <div v-if="user.organisation || $slots.organisation" class="border-b border-ink/10">
+              <!-- The organisation at the top, with a divider under it: its
+                   logo if it has one, otherwise its name. The organisation
+                   slot replaces both. -->
+              <div v-if="user.organisation || organisationLogo || $slots.organisation" class="border-b border-ink/10">
                 <slot name="organisation" :close="close">
-                  <p class="truncate px-4 py-3 text-xs font-bold text-ink/65 uppercase" :title="user.organisation">
+                  <div v-if="organisationLogo" class="p-3">
+                    <img
+                      :src="organisationLogo.light"
+                      :alt="user.organisation ?? ''"
+                      :class="cn('h-6 w-auto max-w-full object-contain object-left', organisationLogo.dark && 'dark:hidden')"
+                    />
+                    <img
+                      v-if="organisationLogo.dark"
+                      :src="organisationLogo.dark"
+                      :alt="user.organisation ?? ''"
+                      class="hidden h-6 w-auto max-w-full object-contain object-left dark:block"
+                    />
+                  </div>
+                  <p v-else class="truncate p-3 text-xs font-bold text-ink/65 uppercase" :title="user.organisation">
                     {{ user.organisation }}
                   </p>
                 </slot>
@@ -251,7 +271,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
               <!-- Two columns: the avatar at the top left, beside the name and
                    email; Account settings sits under them in the text column,
                    without moving the avatar. -->
-              <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3">
+              <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 p-3">
                 <Avatar :user="user" size="lg" decorative />
                 <div class="flex min-w-0 flex-col">
                   <span class="truncate font-bold" :title="user.name">{{ user.name }}</span>
@@ -270,18 +290,24 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
               <slot name="account-menu" :close="close" />
 
-              <!-- Switch account on the left, Log out on the right. -->
+              <!-- Switch account and Log out fill the row, each growing from its
+                   own text width (so Switch account stays the wider), with the
+                   same 12px around them on every side, like the rest of the menu. -->
               <div
                 v-if="userActions.includes('switch-account') || userActions.includes('log-out')"
-                class="flex items-center gap-2 border-t border-ink/10 px-4 py-3"
+                class="flex items-center gap-2 border-t border-ink/10 p-3"
               >
-                <Button v-if="userActions.includes('switch-account')" @click="runAction('switch-account', close)">
+                <Button
+                  v-if="userActions.includes('switch-account')"
+                  class="flex-auto"
+                  @click="runAction('switch-account', close)"
+                >
                   <template #leading><ArrowLeftRight /></template>
                   Switch account
                 </Button>
                 <Button
                   v-if="userActions.includes('log-out')"
-                  class="ml-auto"
+                  class="flex-auto"
                   @click="runAction('log-out', close)"
                 >
                   <template #leading><LogOut /></template>
