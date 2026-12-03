@@ -19,9 +19,11 @@
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| items | ActionListItem[] | — | `label`, `description`, `icon`, `to` / `href` (a link) or neither (a button that emits `select`), `disabled`, `current`, `loading`. |
+| items | ActionListItem[] | — | `label`, `description`, `icon`, `to` / `href` (a link) or neither (a button that emits `select`), `disabled`, `current`, `loading`, `note` (a short label at the top right, e.g. "Needs a code"). |
 | label | string | — | Required. What the list is, for screen readers. |
 | linkComponent | string / Component | a | For items with `to`, e.g. RouterLink. |
+| appearance | boxed, plain | boxed | boxed: a bordered box. plain: no box, a line under each row, lined up with the text around it (an account chooser). |
+| chevron | boolean | true | The arrow at the end of each row. |
 
 ## Accessibility
 

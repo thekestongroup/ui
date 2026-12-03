@@ -21,13 +21,17 @@ export interface ActionListItem {
   current?: boolean
   /** Show a spinner in place of the arrow, e.g. while switching to it. */
   loading?: boolean
+  /** A short note at the top right of the row, e.g. "Signed out" or "Needs a code". */
+  note?: string
 }
 
 /**
  * A list of things to pick one of and go to: accounts to switch to,
  * organisations, connected apps. Each row is a single button or link with an
  * optional icon or avatar, a name and a line under it, and an arrow, in a
- * bordered box with lines between rows.
+ * bordered box with lines between rows. `appearance="plain"` drops the box
+ * (rows sit straight on the card, with a line under each), for a list that
+ * is the main thing on its card, like an account chooser.
  *
  * Rows without `to` / `href` are buttons that emit `select`.
  *
@@ -41,10 +45,17 @@ export interface ActionListProps {
   label: string
   /** Component used for rows with `to`, e.g. RouterLink. */
   linkComponent?: string | Component
+  /** boxed (default): a bordered box. plain: no box, a line under each row, rows lined up with the text around them. */
+  appearance?: 'boxed' | 'plain'
+  /** Show the arrow at the end of each row. */
+  chevron?: boolean
   class?: HTMLAttributes['class']
 }
 
-const props = defineProps<ActionListProps>()
+const props = withDefaults(defineProps<ActionListProps>(), {
+  appearance: 'boxed',
+  chevron: true
+})
 const emit = defineEmits<{ select: [item: ActionListItem] }>()
 
 defineSlots<{
@@ -71,6 +82,13 @@ function onClick(item: ActionListItem) {
   if (!item.disabled && item.to === undefined && item.href === undefined) emit('select', item)
 }
 
+const lists = {
+  boxed: 'divide-y divide-ink/10 overflow-hidden rounded-lg border border-ink/10 bg-surface shadow-xs',
+  // No box: a line under every row (the last too), and the rows' padding
+  // pulled back so avatars line up with the text above the list.
+  plain: '-mx-3 divide-y divide-ink/10 border-b border-ink/10'
+}
+
 // The whole row presses; hover and press tint it, focus rings it inside the box.
 const row = [
   'flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-3 text-left text-ink no-underline transition-colors',
@@ -84,7 +102,7 @@ const row = [
   <!-- overflow-hidden: the rows' tint follows the rounded corners. -->
   <ul
     :aria-label="label"
-    :class="cn('flex flex-col divide-y divide-ink/10 overflow-hidden rounded-lg border border-ink/10 bg-surface shadow-xs', props.class)"
+    :class="cn('flex flex-col', lists[appearance], props.class)"
   >
     <li v-for="item in items" :key="item.key ?? item.label" class="flex items-center">
       <component
@@ -105,8 +123,10 @@ const row = [
           </span>
           <span v-if="item.description" class="truncate text-xs text-ink/65">{{ item.description }}</span>
         </span>
+        <!-- The note: top right, read with the row's name. -->
+        <span v-if="item.note" class="shrink-0 self-start text-xs text-ink/65">{{ item.note }}</span>
         <Spinner v-if="item.loading" size="sm" />
-        <ChevronRight v-else-if="!item.disabled" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
+        <ChevronRight v-else-if="chevron && !item.disabled" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
       </component>
       <div v-if="$slots.after" class="shrink-0 pr-3 empty:hidden">
         <slot name="after" :item="item" />

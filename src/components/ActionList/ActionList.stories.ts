@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { Building2, Search } from '@lucide/vue'
+import { Building2, Search, UserRound } from '@lucide/vue'
 import ActionList from './ActionList.vue'
 import Avatar from '../Avatar/Avatar.vue'
 import Badge from '../Badge/Badge.vue'
 import Button from '../Button/Button.vue'
+import Card from '../Card/Card.vue'
 
 const meta = {
   title: 'Components/Navigation/ActionList',
@@ -55,5 +56,36 @@ export const WithAfter: Story = {
       <ActionList v-bind="args">
         <template #after="{ item }"><Button v-if="item.label === 'Keston Prep'" size="sm">Leave</Button></template>
       </ActionList>`,
+  }),
+}
+
+/**
+ * Plain: no box, a line under each row, no arrows, and a note at the top
+ * right ("Needs a code"). For a list that is the main thing on its card,
+ * like Keston ID's account chooser.
+ */
+export const Plain: Story = {
+  args: {
+    label: 'Signed-in accounts',
+    appearance: 'plain',
+    chevron: false,
+    items: [
+      { key: '1', label: 'Ben Smith', description: 'ben.smith@keston.school' },
+      { key: '2', label: 'Ben Smith', description: 'b.smith@kestontrust.org', note: 'Needs a code' },
+      { key: 'another', label: 'Use another account', icon: UserRound },
+    ],
+  },
+  render: (args) => ({
+    components: { ActionList, Avatar, Card },
+    setup: () => ({ args }),
+    template: `
+      <Card>
+        <ActionList v-bind="args">
+          <template #leading="{ item }">
+            <Avatar v-if="item.key !== 'another'" :user="{ name: item.label }" size="md" decorative />
+            <span v-else class="flex size-10 shrink-0 items-center justify-center"><component :is="item.icon" class="size-5 text-ink/65" aria-hidden="true" /></span>
+          </template>
+        </ActionList>
+      </Card>`,
   }),
 }
