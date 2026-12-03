@@ -1,18 +1,30 @@
 <script lang="ts">
-import { BriefcaseBusiness, IdCard, Palette, ShieldCheck, Wrench, AppWindow, type LucideIcon } from '@lucide/vue'
+import adminIcon from './icons/admin.svg'
+import adminIconDark from './icons/admin-dark.svg'
+import designIcon from './icons/design.svg'
+import idIcon from './icons/id.svg'
+import idIconDark from './icons/id-dark.svg'
+import kestonIcon from './icons/keston.svg'
+import kestonIconDark from './icons/keston-dark.svg'
+import utilitiesIcon from './icons/utilities.svg'
 
-const builtInIcons: Record<string, LucideIcon> = {
-  id: IdCard,
-  admin: ShieldCheck,
-  work: BriefcaseBusiness,
-  utilities: Wrench,
-  design: Palette
+/** An app's icon as an image, with an optional version for dark mode. */
+export type AppLauncherImage = { light: string; dark?: string }
+
+// The Keston apps' own marks (never a logo with the name in it: the name is
+// beside it). Apps without a mark of their own have The Keston Group's.
+const builtInIcons: Record<string, AppLauncherImage> = {
+  id: { light: idIcon, dark: idIconDark },
+  admin: { light: adminIcon, dark: adminIconDark },
+  work: { light: kestonIcon, dark: kestonIconDark },
+  utilities: { light: utilitiesIcon },
+  design: { light: designIcon }
 }
 </script>
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { LayoutGrid } from '@lucide/vue'
+import { AppWindow, Check, LayoutGrid } from '@lucide/vue'
 import type { Component, HTMLAttributes } from 'vue'
 import { cn } from '../../lib/cn'
 import Button from '../Button/Button.vue'
@@ -24,15 +36,18 @@ export interface AppLauncherApp {
   id: string
   label: string
   href: string
-  /** An icon component, or the name of one of the Keston app icons (id, admin, work, utilities, design). */
-  icon?: Component | string
+  /**
+   * The app's icon: the name of a Keston app's (id, admin, work, utilities,
+   * design), an image (`{ light, dark }`), or an icon component.
+   */
+  icon?: Component | string | AppLauncherImage
   /** Signs in with Keston ID, so it's given the `loginHint`. Default true. */
   signsIn?: boolean
 }
 
 /**
- * The grid button in the header that opens a panel of the Keston Group's apps, so people can move between
- * them. The same in every app: it lists `kestonApps` and marks the one you are in with `current`. In an app
+ * The grid button in the header that opens a list of the Keston Group's apps, so people can move between
+ * them: each app's icon and name, in rows like a Select's options, with a tick by the one you're in. The same in every app: it lists `kestonApps` and marks the one you are in with `current`. In an app
  * built on AppShell, pass `launcher` to AppShell instead of using this directly.
  *
  * Apps open in the same tab, as moving between Keston apps is moving on, not a side trip (the footer's
@@ -72,34 +87,50 @@ function hrefOf(app: AppLauncherApp): string {
   }
 }
 
-function iconOf(app: AppLauncherApp): Component {
-  if (typeof app.icon === 'string') return builtInIcons[app.icon] ?? AppWindow
-  return app.icon ?? AppWindow
+function isImage(icon: AppLauncherApp['icon']): icon is AppLauncherImage {
+  return typeof icon === 'object' && icon !== null && 'light' in icon
+}
+
+function imageOf(app: AppLauncherApp): AppLauncherImage | undefined {
+  if (typeof app.icon === 'string') return builtInIcons[app.icon]
+  return isImage(app.icon) ? app.icon : undefined
+}
+
+function componentOf(app: AppLauncherApp): Component {
+  return typeof app.icon === 'object' && !isImage(app.icon) ? (app.icon as Component) : AppWindow
 }
 </script>
 
 <template>
-  <Popover :content="{ align }" :ui="{ content: 'w-64 p-2' }">
+  <Popover :content="{ align }" :ui="{ content: 'w-64 overflow-hidden py-1' }">
     <Button variant="ghost" square :aria-label="label ?? t('ui.appLauncher.label')" :class="props.class">
       <LayoutGrid />
     </Button>
     <template #content="{ close }">
       <nav :aria-label="label ?? t('ui.appLauncher.label')">
+        <!-- Like a Select's options: 32px rows the full width of the panel,
+             square, tinted on hover and focus; the app's icon, its name, and
+             a tick by the app you're in. -->
         <ul>
           <li v-for="app in apps" :key="app.id">
             <a
               :href="hrefOf(app)"
               :aria-current="app.id === current ? 'page' : undefined"
               :class="cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-bold text-ink outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus',
-                app.id === current && 'bg-selected'
+                'flex min-h-8 items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none hover:bg-selected focus-visible:bg-selected',
+                app.id === current && 'font-bold'
               )"
               @click="close()"
             >
-              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink/5">
-                <component :is="iconOf(app)" class="size-5" aria-hidden="true" />
+              <template v-if="imageOf(app)">
+                <img :src="imageOf(app)!.light" alt="" :class="cn('size-5 shrink-0', imageOf(app)!.dark && 'dark:hidden')" />
+                <img v-if="imageOf(app)!.dark" :src="imageOf(app)!.dark" alt="" class="hidden size-5 shrink-0 dark:block" />
+              </template>
+              <component :is="componentOf(app)" v-else class="size-5 shrink-0" aria-hidden="true" />
+              <span class="min-w-0 flex-1 truncate">{{ app.label }}</span>
+              <span class="flex w-4 shrink-0 items-center justify-center">
+                <Check v-if="app.id === current" class="size-4" aria-hidden="true" />
               </span>
-              <span class="min-w-0 truncate">{{ app.label }}</span>
             </a>
           </li>
         </ul>

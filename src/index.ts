@@ -18,7 +18,7 @@ export type { PageHeaderAction, PageHeaderProps } from './components/PageHeader/
 export { default as SettingsRow } from './components/SettingsRow/SettingsRow.vue'
 export type { SettingsRowProps } from './components/SettingsRow/SettingsRow.vue'
 export { default as AppLauncher } from './components/AppLauncher/AppLauncher.vue'
-export type { AppLauncherApp, AppLauncherProps } from './components/AppLauncher/AppLauncher.vue'
+export type { AppLauncherApp, AppLauncherImage, AppLauncherProps } from './components/AppLauncher/AppLauncher.vue'
 export { kestonApps } from './components/AppLauncher/apps'
 export { default as Footer } from './components/Footer/Footer.vue'
 export type { FooterLink, FooterProps } from './components/Footer/Footer.vue'
