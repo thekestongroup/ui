@@ -120,7 +120,7 @@ function linkAttrs(link: FooterLink) {
            side by side), labelled for screen readers. -->
       <div v-if="showLanguages || themeSwitcher" class="flex flex-wrap items-center gap-2">
         <LanguageSwitcher v-if="showLanguages" hide-label class="w-44" />
-        <ThemeSwitcher v-if="themeSwitcher" hide-label appearance="segmented" />
+        <ThemeSwitcher v-if="themeSwitcher" hide-label appearance="icons" />
       </div>
       <p v-if="appName || version || build" class="flex flex-wrap items-baseline gap-x-1.5">
         <span v-if="appName" class="font-bold text-ink/80">{{ appName }}</span>

@@ -20,9 +20,10 @@ export interface ThemeSwitcherProps {
   disabled?: boolean
   /**
    * select: a dropdown (Settings, the account menu). segmented: Light / Dark
-   * / System side by side with icons, small: for the footer.
+   * / System side by side with icons, small. icons: the same with only the
+   * sun, moon and monitor, each named in a tooltip: for the footer.
    */
-  appearance?: 'select' | 'segmented'
+  appearance?: 'select' | 'segmented' | 'icons'
   class?: HTMLAttributes['class']
 }
 
@@ -34,7 +35,8 @@ const options = computed(() => [
   { label: t('ui.themeSwitcher.light'), value: 'light', icon: Sun },
   { label: t('ui.themeSwitcher.dark'), value: 'dark', icon: Moon },
   {
-    // "System" fits the row; the dropdown has room for "Match device".
+    // "System" fits the row; the dropdown and the tooltip have room for
+    // "Match device".
     label: props.appearance === 'segmented' ? t('ui.themeSwitcher.systemShort') : t('ui.themeSwitcher.system'),
     value: 'system',
     icon: Monitor
@@ -49,9 +51,10 @@ const model = computed({
 
 <template>
   <SegmentedControl
-    v-if="appearance === 'segmented'"
+    v-if="appearance !== 'select'"
     v-model="model"
     size="sm"
+    :icon-only="appearance === 'icons'"
     :label="label ?? t('ui.themeSwitcher.label')"
     :hide-label="hideLabel"
     :options="options"
