@@ -94,6 +94,10 @@ public struct KestonColors {
     public let pressed = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.9804, green: 0.9804, blue: 0.9804, alpha: 0.1020)
         : UIColor(red: 0.0196, green: 0.0196, blue: 0.0196, alpha: 0.1020) })
+    /// --color-autofill: light #EAEEF0, dark #242D32
+    public let autofill = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.1412, green: 0.1765, blue: 0.1961, alpha: 1)
+        : UIColor(red: 0.9176, green: 0.9333, blue: 0.9412, alpha: 1) })
     /// --color-selected: light #0505051A, dark #FAFAFA1A
     public let selected = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.9804, green: 0.9804, blue: 0.9804, alpha: 0.1020)

@@ -48,6 +48,8 @@ object KestonLightColors {
     val hover = Color(0x0D050505)
     /** --color-pressed */
     val pressed = Color(0x1A050505)
+    /** --color-autofill */
+    val autofill = Color(0xFFEAEEF0)
     /** --color-selected */
     val selected = Color(0x1A050505)
     /** --color-surface-hover */
@@ -122,6 +124,8 @@ object KestonDarkColors {
     val hover = Color(0x0DFAFAFA)
     /** --color-pressed */
     val pressed = Color(0x1AFAFAFA)
+    /** --color-autofill */
+    val autofill = Color(0xFF242D32)
     /** --color-selected */
     val selected = Color(0x1AFAFAFA)
     /** --color-surface-hover */
