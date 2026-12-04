@@ -22,7 +22,7 @@
 | middle | No | Fills the space between title and trailing, e.g. breadcrumbs. |
 | trailing | No | Actions before the account menu, e.g. notifications. |
 | account | No | Round avatar (picture or initials) opening the account menu; Sign in button when signed out. Slot `account` replaces it. |
-| account menu | No | Panel under the avatar: organisation (with a divider under it), large avatar, name, email, with a small basic Account settings button under them; then a row of basic buttons, Switch account (left) and Log out (right). Slot `organisation` replaces the plain organisation heading at the top (e.g. with a row that switches organisation); slot `account-menu` adds content above the bottom row. |
+| account menu | No | Panel under the avatar: organisation (with a divider under it), large avatar, name, email, with a small basic Account settings button under them; then a row of basic buttons, Switch account (left) and Sign out (right). Slot `organisation` replaces the plain organisation heading at the top (e.g. with a row that switches organisation); slot `account-menu` adds content above the bottom row. |
 
 ## Properties
 

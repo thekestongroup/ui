@@ -77,6 +77,21 @@
   --color-blue-fg: light-dark(var(--color-blue), oklch(80.9% 0.105 251.813)); /* dark: blue-300 */
   --color-yellow-fg: light-dark(oklch(55.4% 0.135 66.442), var(--color-yellow)); /* light: yellow-700 */
 
+  /* The app's accent: its own colour, for primary buttons, chosen controls
+     (Checkbox, Radio, Switch, Calendar days, CardSelect, Progress) and
+     "where you are" (the Sidebar's current page, the selected Tab, section
+     headlines). Keston blue unless the app sets its own: each app owns its
+     colour and sets these on :root in its own CSS, after this file (and,
+     if it likes, --color-focus too). See the Guidelines, "App accents".
+       accent           the fill. accent-contrast on it must pass 4.5:1.
+       accent-contrast  text and icons on the fill: white, or black for a
+                        pale colour (gold).
+       accent-fg        text and icons on the page; must pass 4.5:1 on
+                        background and surface, light and dark. */
+  --color-accent: var(--color-primary);
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: var(--color-primary-fg);
+
   /*
    * States: one look for hover, press and selection everywhere.
    * - hover / pressed / selected: see-through tints for things with no fill
@@ -104,7 +119,15 @@
   --color-control-hover: light-dark(color-mix(in oklab, #ffffff 95%, #050505), oklch(98.5% 0 0 / 0.1));
   --color-control-pressed: light-dark(color-mix(in oklab, #ffffff 90%, #050505), oklch(98.5% 0 0 / 0.14));
 
-  /* Radius         e.g. --radius-control: …; */
+  /* Radius: Tailwind's scale, four steps, one per kind of thing (see the
+     Guidelines, "Corners"):
+       rounded-full  pills and circles: Badge, Switch, Avatar, radio, Progress
+       rounded-lg    surfaces, 8px: Card, Alert, menus, popovers, dialogs,
+                     tooltips, toasts, tiles, PageHero media
+       rounded       controls, 4px: Button, Input, Select, Chip, Sidebar items
+       rounded-sm    small marks, 2px: Checkbox, focus round inline text
+     Something inside a surface with a gap round it is the surface's radius
+     minus the gap (SegmentedControl: 8px track, 6px segments). */
 
   /* Typography     e.g. --font-sans: …; */
 
@@ -231,6 +254,56 @@ input:-webkit-autofill {
   @media (prefers-color-scheme: dark) {
     &:where([data-theme="system"], [data-theme="system"] *) {
       @slot;
+    }
+  }
+}
+
+/*
+ * Touch targets
+ * -------------
+ * On touch screens (pointer: coarse) anything people press is at least
+ * 44 × 44px. Controls that can grow do (Button, fields, Sidebar items, Tabs,
+ * menu rows: pointer-coarse:min-h-11). Small controls that sit inside
+ * something else (Checkbox, Radio, Switch, Chip's ×) keep their look and get
+ * an invisible 44px hit area round them with this utility. Use it on
+ * anything small you build that people tap.
+ */
+@utility touch-target {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/*
+ * Increased contrast
+ * ------------------
+ * When people turn on "Increase contrast" (macOS, iOS, Windows' contrast
+ * themes in Chromium: prefers-contrast: more), faded text is full ink and
+ * faint lines are stronger, everywhere: in the components and in apps' own
+ * text-ink/65, border-ink/10 and divide-ink/10. In the utilities layer, after
+ * Tailwind's own (theme.css is imported after tailwindcss), and no more
+ * specific than a plain utility, so hover, checked and other states still
+ * win. Windows high contrast (forced-colors) is handled in each component.
+ */
+@media (prefers-contrast: more) {
+  @layer utilities {
+    [class*='text-ink/'] {
+      color: var(--color-ink);
+    }
+    [class*='border-ink/'] {
+      border-color: color-mix(in oklab, var(--color-ink) 60%, transparent);
+    }
+    [class*='divide-ink/'] > :not(:last-child) {
+      border-color: color-mix(in oklab, var(--color-ink) 60%, transparent);
     }
   }
 }

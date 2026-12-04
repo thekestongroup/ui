@@ -207,7 +207,7 @@ const pickCell = [
   'aria-[current=date]:after:bottom-2',
   'flex h-12 items-center justify-center rounded text-sm tabular-nums cursor-pointer transition',
   'hover:bg-hover',
-  'aria-pressed:bg-primary aria-pressed:text-white aria-pressed:hover:bg-primary',
+  'aria-pressed:bg-accent aria-pressed:text-accent-contrast aria-pressed:hover:bg-accent',
   'disabled:cursor-not-allowed disabled:text-ink/25 disabled:hover:bg-transparent',
   'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus'
 ]
@@ -218,7 +218,7 @@ const day = [
   'flex size-8 items-center justify-center rounded text-sm tabular-nums cursor-pointer transition',
   'hover:bg-hover',
   'data-[outside-view]:text-ink/55',
-  'data-[selected]:bg-primary data-[selected]:text-white data-[selected]:hover:bg-primary',
+  'data-[selected]:bg-accent data-[selected]:text-accent-contrast data-[selected]:hover:bg-accent',
   'data-[disabled]:cursor-not-allowed data-[disabled]:text-ink/25 data-[disabled]:hover:bg-transparent',
   'data-[unavailable]:line-through',
   'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus'

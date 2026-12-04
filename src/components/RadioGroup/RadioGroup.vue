@@ -68,9 +68,9 @@ function pressControl(event: MouseEvent, id: string) {
 // 16px circle, level with the first line of the label; the chosen one gets a
 // dot. The border is darker than a text box's so each circle is easy to see.
 const circle = [
-  'mt-0.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-surface transition',
+  'touch-target mt-0.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-surface transition',
   'not-disabled:hover:border-ink disabled:cursor-not-allowed',
-  'data-[state=checked]:border-primary data-[state=checked]:hover:border-primary',
+  'data-[state=checked]:border-accent data-[state=checked]:hover:border-accent',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus'
 ]
 </script>
@@ -106,7 +106,7 @@ const circle = [
           :aria-describedby="option.description ? `${id}-${i}-description` : undefined"
           :class="cn(circle, errorText ? 'border-red' : 'border-ink/45', option.disabled && !disabled && 'opacity-40')"
         >
-          <RadioGroupIndicator class="size-2 rounded-full bg-primary" />
+          <RadioGroupIndicator class="size-2 rounded-full bg-accent" />
         </RadioGroupItem>
         <div
           :class="cn(

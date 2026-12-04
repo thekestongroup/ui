@@ -74,7 +74,7 @@ const removeSizes: Record<NonNullable<ChipProps['size']>, string> = {
       :aria-label="removeLabel ?? t('ui.chip.remove')"
       :disabled="disabled"
       :class="cn(
-        'flex shrink-0 cursor-pointer items-center justify-center rounded-sm transition',
+        'touch-target flex shrink-0 cursor-pointer items-center justify-center rounded-sm transition',
         'not-disabled:hover:bg-hover not-disabled:active:bg-pressed disabled:cursor-not-allowed',
         'outline-2 outline-offset-0 outline-transparent focus-visible:outline-focus',
         removeSizes[size]

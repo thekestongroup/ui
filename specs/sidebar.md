@@ -98,7 +98,7 @@ Helper: `sidebarTrail(items, sections)` returns the path to the active item (top
 |---|---|
 | color white | background |
 | color black (15%) | border, dividers |
-| color primary (10% / 15%) | active item, active hover |
+| color accent (10% / 15%), accent-fg | active item, active hover, its text |
 | color focus | focus ring |
 
 ## Do / Don't

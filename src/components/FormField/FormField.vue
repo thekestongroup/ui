@@ -110,7 +110,7 @@ function focusUnlabelable() {
 // edge instead, the same as above and below it (16px icon in a 20px line,
 // plus 8px padding), so it looks evenly placed.
 const box = [
-  'flex items-center gap-2 px-3 py-2 text-sm pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70',
+  'flex items-center gap-2 px-3 py-2 text-sm pointer-coarse:min-h-11 pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70',
   '[&>svg:first-child]:-ml-0.5 [&>svg:last-child]:-mr-0.5',
   'bg-surface text-ink border border-ink/45 rounded shadow-xs cursor-text transition',
   'outline-2 outline-offset-1 outline-transparent forced-colors:not-has-focus-visible:outline-0',

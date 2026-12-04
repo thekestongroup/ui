@@ -95,7 +95,7 @@ const card = [
   'group relative flex w-full cursor-pointer items-start gap-3 rounded-lg border border-ink/10 bg-surface p-3 pt-2.5 text-left text-ink shadow-xs transition-colors',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus',
   'not-disabled:not-data-[state=checked]:hover:bg-surface-hover',
-  'data-[state=checked]:border-primary data-[state=checked]:bg-primary/6 data-[state=checked]:shadow-[inset_0_0_0_1px_var(--color-primary)]',
+  'data-[state=checked]:border-accent data-[state=checked]:bg-accent/6 data-[state=checked]:shadow-[inset_0_0_0_1px_var(--color-accent)]',
   'disabled:cursor-not-allowed disabled:opacity-40',
   'motion-reduce:transition-none'
 ]
@@ -132,7 +132,7 @@ const card = [
         :aria-describedby="option.description ? `${id}-${i}-description` : undefined"
         :class="cn(card, errorText && 'not-data-[state=checked]:border-red')"
       >
-        <component :is="option.icon" v-if="option.icon" aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-ink/65 group-data-[state=checked]:text-primary-fg" />
+        <component :is="option.icon" v-if="option.icon" aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-ink/65 transition-colors group-data-[state=checked]:text-accent-fg" />
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
           <span class="text-sm font-bold">{{ option.title }}</span>
           <span v-if="option.description" :id="`${id}-${i}-description`" class="text-xs text-ink/65">
@@ -142,9 +142,9 @@ const card = [
         <!-- Always there, so the card is the same size either way: the dot only fades and scales in. -->
         <span
           aria-hidden="true"
-          class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-ink/45 bg-surface group-data-[state=checked]:border-primary"
+          class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-ink/45 bg-surface group-data-[state=checked]:border-accent"
         >
-          <span class="size-2 scale-0 rounded-full bg-primary transition-transform group-data-[state=checked]:scale-100 motion-reduce:transition-none" />
+          <span class="size-2 scale-0 rounded-full bg-accent transition-transform group-data-[state=checked]:scale-100 motion-reduce:transition-none" />
         </span>
       </RadioGroupItem>
     </RadioGroupRoot>

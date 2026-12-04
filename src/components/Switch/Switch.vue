@@ -61,8 +61,8 @@ function pressControl(event: MouseEvent, id: string) {
 // 36 × 20px track, level with the label's first line; the 16px thumb slides
 // 16px. Off is a mid grey, dark enough to see against the page.
 const track = [
-  'inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors',
-  'bg-ink/45 not-disabled:hover:bg-ink/55 data-[state=checked]:bg-primary data-[state=checked]:hover:bg-primary',
+  'touch-target inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors',
+  'bg-ink/45 not-disabled:hover:bg-ink/55 data-[state=checked]:bg-accent data-[state=checked]:hover:bg-accent',
   'disabled:cursor-not-allowed',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus'
 ]

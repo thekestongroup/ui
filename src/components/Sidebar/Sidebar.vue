@@ -242,7 +242,7 @@ const fade = 'transition-opacity duration-150 motion-reduce:transition-none'
 // The same height, radius, focus ring and hover / press tints as a md ghost
 // Button, so items and buttons in the footer line up.
 const itemBase = [
-  'flex h-9.5 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
+  'flex h-9.5 pointer-coarse:h-11 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
   'cursor-pointer transition [&_svg]:size-4 [&_svg]:shrink-0',
   // Inset, so the ring isn't clipped by the scrolling body.
   'outline-2 -outline-offset-2 outline-transparent forced-colors:not-focus-visible:outline-0',
@@ -251,11 +251,11 @@ const itemBase = [
   'disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
 ]
 
-const itemActive = 'bg-primary/10 font-bold text-primary-fg not-aria-disabled:not-disabled:hover:bg-primary/15'
+const itemActive = 'bg-accent/10 font-bold text-accent-fg not-aria-disabled:not-disabled:hover:bg-accent/15'
 
-// A parent of the current page: bold primary text, no fill, so it reads as
+// A parent of the current page: bold accent text, no fill, so it reads as
 // "you are in here" without looking like the page itself.
-const itemActiveParent = 'font-bold text-primary-fg'
+const itemActiveParent = 'font-bold text-accent-fg'
 </script>
 
 <template>

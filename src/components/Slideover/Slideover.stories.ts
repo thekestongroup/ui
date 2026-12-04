@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import Button from "../Button/Button.vue";
 import Input from "../Input/Input.vue";
 import InputDate from "../InputDate/InputDate.vue";
@@ -69,6 +69,44 @@ export const EditStudent: Story = {
         <template #footer="{ close }">
           <Button @click="close">Cancel</Button>
           <Button variant="primary" @click="close">Save</Button>
+        </template>
+      </Slideover>`,
+  }),
+};
+
+/**
+ * `unsavedChanges`: once something's been edited, closing (×, Escape,
+ * clicking outside, Cancel) asks "Discard changes?" first. Saving closes it
+ * through v-model:open, which doesn't ask. Change a name, then press Cancel.
+ */
+export const UnsavedChanges: Story = {
+  args: { title: "Edit student", description: undefined },
+  render: (args) => ({
+    components: { Slideover, Button, Input },
+    setup() {
+      const saved = ref({ firstName: "Ben", lastName: "Smith" });
+      const draft = reactive({ ...saved.value });
+      const open = ref(false);
+      const changed = computed(() => draft.firstName !== saved.value.firstName || draft.lastName !== saved.value.lastName);
+      const reset = () => Object.assign(draft, saved.value);
+      const save = () => {
+        saved.value = { ...draft };
+        open.value = false;
+      };
+      return { args, draft, open, changed, reset, save };
+    },
+    template: `
+      <Slideover v-bind="args" v-model:open="open" :unsaved-changes="changed" @discard="reset">
+        <Button variant="primary">Edit student</Button>
+        <template #body>
+          <div class="grid grid-cols-2 items-start gap-3">
+            <Input v-model="draft.firstName" label="First name" autocomplete="off" />
+            <Input v-model="draft.lastName" label="Last name" autocomplete="off" />
+          </div>
+        </template>
+        <template #footer="{ close }">
+          <Button @click="close">Cancel</Button>
+          <Button variant="primary" @click="save">Save</Button>
         </template>
       </Slideover>`,
   }),

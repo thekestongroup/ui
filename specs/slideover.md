@@ -35,6 +35,7 @@
 | description | string | — | Text under the title. |
 | side | right \| left \| top \| bottom | right | Edge it slides in from. |
 | open | boolean | — | Use `v-model:open` to control it. |
+| unsavedChanges | boolean | false | There are unsaved edits: closing (×, Escape, outside, Cancel) asks "Discard changes?" (Keep editing / Discard) first. Discard emits `discard`. Closing through `v-model:open` doesn't ask. |
 | overlay | boolean | true | Dim the page behind. |
 | close | boolean | true | Show the × button. |
 | dismissible | boolean | true | Close on Escape and clicking outside. If false, emits `close:prevent`. |

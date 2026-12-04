@@ -31,7 +31,7 @@ export type HeaderImage = string | { light: string; dark?: string }
  * The bar across the top of every Keston app. It is the same in every app:
  * a menu button (to open the Sidebar on small screens), the app's name, an
  * optional middle area, actions, and the signed-in user's account menu on
- * the right (Account settings, Switch account, Log out). Each part can be
+ * the right (Account settings, Switch account, Sign out). Each part can be
  * overridden with a slot.
  *
  * The app's brand: `title` with a `logo` (icon) beside it, or a `lockup` (one image).
@@ -40,7 +40,7 @@ export type HeaderImage = string | { light: string; dark?: string }
  * fills the space between title and trailing), trailing (actions before the
  * account menu), account (replaces the account menu, or the Sign in button),
  * account-menu (extra content in the account menu, above Switch account /
- * Log out: `{ close }`), organisation (replaces the organisation heading at the
+ * Sign out: `{ close }`), organisation (replaces the organisation heading at the
  * very top of the account menu, e.g. with a row that switches organisation:
  * `{ close }`).
  */
@@ -290,7 +290,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
               <slot name="account-menu" :close="close" />
 
-              <!-- Switch account and Log out fill the row, each growing from its
+              <!-- Switch account and Sign out fill the row, each growing from its
                    own text width (so Switch account stays the wider), with the
                    same 12px around them on every side, like the rest of the menu. -->
               <div
@@ -311,7 +311,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
                   @click="runAction('log-out', close)"
                 >
                   <template #leading><LogOut /></template>
-                  Log out
+                  Sign out
                 </Button>
               </div>
             </div>
