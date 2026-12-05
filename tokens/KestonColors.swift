@@ -86,6 +86,18 @@ public struct KestonColors {
     public let yellowFg = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.9451, green: 0.7804, blue: 0.0431, alpha: 1)
         : UIColor(red: 0.6510, green: 0.3725, blue: 0.0000, alpha: 1) })
+    /// --color-accent: light #023750, dark #0069A8
+    public let accent = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.0000, green: 0.4118, blue: 0.6588, alpha: 1)
+        : UIColor(red: 0.0078, green: 0.2157, blue: 0.3137, alpha: 1) })
+    /// --color-accent-contrast: light #FFFFFF, dark #FFFFFF
+    public let accentContrast = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 1.0000, green: 1.0000, blue: 1.0000, alpha: 1)
+        : UIColor(red: 1.0000, green: 1.0000, blue: 1.0000, alpha: 1) })
+    /// --color-accent-fg: light #023750, dark #74D4FF
+    public let accentFg = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.4549, green: 0.8314, blue: 1.0000, alpha: 1)
+        : UIColor(red: 0.0078, green: 0.2157, blue: 0.3137, alpha: 1) })
     /// --color-hover: light #0505050D, dark #FAFAFA0D
     public let hover = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.9804, green: 0.9804, blue: 0.9804, alpha: 0.0510)
