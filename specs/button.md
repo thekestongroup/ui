@@ -127,7 +127,7 @@ Status text (loadingText, etc.) uses the same style as the label, with an 8px ga
 | font sans (Lato) | label |
 | color white `#FAFAFA`, black `#050505` | basic background and text, text on filled variants |
 | color black (15%) | border |
-| color primary `#023750` | primary background |
+| color accent (Keston blue unless the app sets its own) / accent-contrast | primary background / its text |
 | color red `#D2042D` | danger background, error status |
 | color green `#007A16` | success status (white text 5.3:1) |
 | color focus `#007FC9` | focus ring |

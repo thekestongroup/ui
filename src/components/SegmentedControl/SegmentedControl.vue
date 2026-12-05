@@ -49,8 +49,8 @@ const model = defineModel<SegmentedValue | undefined>()
 const labelId = `${useId()}-label`
 
 const sizes = {
-  sm: { item: 'h-7 px-2.5 text-xs gap-1.5 [&_svg]:size-3.5', icon: 'size-7' },
-  md: { item: 'h-8 px-3 text-sm gap-2 [&_svg]:size-4', icon: 'size-8' }
+  sm: { item: 'h-7 pointer-coarse:h-11 px-2.5 text-xs gap-1.5 [&_svg]:size-3.5', icon: 'size-7 pointer-coarse:size-11' },
+  md: { item: 'h-8 pointer-coarse:h-11 px-3 text-sm gap-2 [&_svg]:size-4', icon: 'size-8 pointer-coarse:size-11' }
 }
 const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} justify-center [&_svg]:size-4` : sizes[props.size].item))
 </script>

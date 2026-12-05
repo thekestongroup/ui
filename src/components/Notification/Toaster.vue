@@ -357,7 +357,7 @@ const positions = {
       :style="styleFor(toast.id)"
       :class="
         cn(
-          'absolute inset-x-0 z-(--toast-z) list-none rounded',
+          'absolute inset-x-0 z-(--toast-z) list-none rounded-lg',
           'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus forced-colors:not-focus-visible:outline-0',
           // Shrinking into the more row or pill keeps the edge nearest it in place.
           fromTop ? 'top-0 origin-top' : 'bottom-0 origin-bottom',
@@ -429,8 +429,8 @@ const positions = {
           :class="
             cn(
               'flex cursor-pointer items-center justify-center overflow-hidden border border-ink/10 bg-surface-elevated font-bold whitespace-nowrap text-ink shadow-md hover:bg-[color-mix(in_oklab,var(--color-surface-elevated)_95%,var(--color-ink))]',
-              'h-7 w-24 rounded-2xl text-xs',
-              hidden && 'in-data-expanded:h-9 in-data-expanded:w-full in-data-expanded:rounded in-data-expanded:text-sm',
+              'h-7 w-24 rounded-full text-xs',
+              hidden && 'in-data-expanded:h-9 in-data-expanded:w-full in-data-expanded:rounded-lg in-data-expanded:text-sm',
               'transition-[width,height,border-radius,font-size,background-color] duration-300 ease-out motion-reduce:transition-none',
               'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus forced-colors:not-focus-visible:outline-0'
             )

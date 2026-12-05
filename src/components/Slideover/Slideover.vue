@@ -14,6 +14,7 @@ import {
 } from 'reka-ui'
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
 import { cn } from '../../lib/cn'
+import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.vue'
 import Button, { type ButtonStatus } from '../Button/Button.vue'
 import Progress from '../Progress/Progress.vue'
 
@@ -47,6 +48,13 @@ export interface SlideoverProps {
   overlay?: boolean
   /** Show the × close button in the header. */
   close?: boolean
+  /**
+   * There are edits that haven't been saved. Closing it then (×, Escape,
+   * clicking outside, Cancel, or the slots' `close`) asks "Discard changes?"
+   * first, with Keep editing and Discard; Discard emits `discard` and closes.
+   * Closing it yourself through v-model:open (e.g. after saving) doesn't ask.
+   */
+  unsavedChanges?: boolean
   /** Close on Escape and on clicking outside. If false, emits close:prevent instead. */
   dismissible?: boolean
   /** Block interaction with the page behind while open. */
@@ -102,6 +110,8 @@ const props = withDefaults(defineProps<SlideoverProps>(), {
 
 const emit = defineEmits<{
   'close:prevent': []
+  /** Closed with unsaved changes, after Discard was chosen. Put the edits back. */
+  discard: []
   /** Finish was pressed on the last step and `validateStep` passed. */
   finish: []
 }>()
@@ -123,8 +133,22 @@ watch(openModel, (value) => {
   if (value !== undefined) isOpen.value = value
 })
 function setOpen(value: boolean) {
+  // Unsaved changes: ask before closing (Reka's open state follows isOpen,
+  // so leaving it as it is keeps the panel open).
+  if (!value && isOpen.value && props.unsavedChanges) {
+    confirmingDiscard.value = true
+    return
+  }
   isOpen.value = value
   openModel.value = value
+}
+
+const confirmingDiscard = ref(false)
+function discard() {
+  confirmingDiscard.value = false
+  emit('discard')
+  isOpen.value = false
+  openModel.value = false
 }
 const closePanel = () => setOpen(false)
 
@@ -438,6 +462,18 @@ const panel = [
             </slot>
           </footer>
         </slot>
+
+        <!-- Closing with unsaved changes. Inside the panel, so it stacks above
+             it and Escape closes only this. Keep editing is the safe choice. -->
+        <ConfirmDialog
+          v-model:open="confirmingDiscard"
+          danger
+          :title="t('ui.slideover.discardTitle')"
+          :description="t('ui.slideover.discardDescription')"
+          :confirm-label="t('ui.slideover.discard')"
+          :cancel-label="t('ui.slideover.keepEditing')"
+          @confirm="discard"
+        />
       </DialogContent>
     </DialogPortal>
   </DialogRoot>

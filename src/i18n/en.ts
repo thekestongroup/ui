@@ -133,7 +133,12 @@ export const en = {
       steps: 'Steps',
       stepOf: 'Step {current} of {total}: {name}',
       /** Shown under the title, e.g. "Step 1 of 3 – Name". */
-      stepHeading: 'Step {current} of {total} – {name}'
+      stepHeading: 'Step {current} of {total} – {name}',
+      /** Closing with unsaved changes (`unsavedChanges`). */
+      discardTitle: 'Discard changes?',
+      discardDescription: "What you've changed here won't be saved.",
+      discard: 'Discard',
+      keepEditing: 'Keep editing'
     },
     spinner: { loading: 'Loading' },
     statTile: { up: 'Up', down: 'Down', flat: 'No change' },

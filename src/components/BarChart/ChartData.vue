@@ -35,7 +35,7 @@ const showTable = ref(false)
       </ul>
       <button
         type="button"
-        class="ml-auto cursor-pointer rounded-sm text-xs text-ink/65 underline underline-offset-2 hover:text-ink outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus"
+        class="ml-auto cursor-pointer rounded-sm text-xs text-ink/65 underline underline-offset-2 transition-colors hover:text-ink outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus"
         :aria-expanded="showTable"
         @click="showTable = !showTable"
       >

@@ -175,7 +175,7 @@ const rowLinkClass = [
   'focus-visible:after:outline-focus forced-colors:not-focus-visible:after:outline-0'
 ]
 const linkedRowClass = [
-  'cursor-pointer hover:bg-hover has-[[data-row-link]:focus-visible]:bg-hover',
+  'cursor-pointer transition-colors hover:bg-hover has-[[data-row-link]:focus-visible]:bg-hover',
   '[&_:is(a,button,input,select,textarea,label,[tabindex]):not([data-row-link],[data-row-overlay])]:relative',
   '[&_:is(a,button,input,select,textarea,label,[tabindex]):not([data-row-link],[data-row-overlay])]:z-1'
 ]
@@ -266,7 +266,7 @@ onBeforeUnmount(() => observer?.disconnect())
                 type="button"
                 :class="
                   cn(
-                    '-mx-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 font-bold hover:text-ink',
+                    '-mx-1 inline-flex cursor-pointer items-center gap-1 rounded px-1 font-bold transition-colors hover:text-ink',
                     column.align === 'end' && 'flex-row-reverse',
                     sort?.key === column.key && 'text-ink',
                     focusRing

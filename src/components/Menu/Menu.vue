@@ -66,7 +66,7 @@ function attrsFor(item: MenuItem) {
 // square (the panel keeps its rounded corners), text 12px from the edge,
 // tinted when highlighted.
 const item = [
-  'flex min-h-8 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
+  'flex min-h-8 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
   '[&_svg]:size-4 [&_svg]:shrink-0',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'

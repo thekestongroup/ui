@@ -155,6 +155,8 @@ const base = [
   // overflow-hidden: content briefly wider than the button while its width animates is clipped
   'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none overflow-hidden',
   'border border-ink/10 cursor-pointer transition',
+  // 44px tall on touch screens (Guidelines, Accessibility: targets).
+  'pointer-coarse:min-h-11',
   'disabled:cursor-not-allowed disabled:opacity-40',
   'aria-busy:cursor-progress',
   'outline-2 outline-offset-1 outline-transparent forced-colors:not-focus-visible:outline-0',
@@ -174,7 +176,7 @@ const ghostInteractive = 'not-disabled:not-aria-disabled:hover:bg-hover not-disa
 
 const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
   basic: `bg-control text-ink shadow-xs ${controlInteractive}`,
-  primary: `bg-primary text-white ${interactive}`,
+  primary: `bg-accent text-accent-contrast ${interactive}`,
   ghost: `bg-transparent text-ink border-transparent ${ghostInteractive}`,
   danger: `bg-red text-white ${interactive}`
 }
@@ -194,15 +196,15 @@ const statuses: Record<ButtonStatus, string> = {
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
   sm: 'px-2 py-1 text-xs [&_svg]:size-3.5 gap-1 rounded',
   md: 'px-4 py-2 text-sm [&_svg]:size-4 gap-2 rounded',
-  lg: 'px-6 py-3 text-base [&_svg]:size-5 gap-3 rounded-md'
+  lg: 'px-6 py-3 text-base [&_svg]:size-5 gap-3 rounded'
 }
 
 // Icon-only: the same height as a normal button of that size (padding + one
 // line of text + border: 26 / 38 / 50px), and the same width. The icon is
 // centred, so the space around it is equal on all four sides.
 const squareSizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'size-6.5 p-0',
-  md: 'size-9.5 p-0',
+  sm: 'size-6.5 p-0 pointer-coarse:size-11',
+  md: 'size-9.5 p-0 pointer-coarse:size-11',
   lg: 'size-12.5 p-0'
 }
 </script>

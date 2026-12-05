@@ -35,11 +35,13 @@ defineSlots<Record<string, () => unknown>>()
 // Like Sidebar's items: muted until hovered or chosen; the chosen one is
 // primary, with a bar under it that slides between tabs.
 const trigger = [
-  'relative inline-flex h-10 items-center gap-2 px-3 text-sm whitespace-nowrap text-ink/65 outline-none',
+  'relative inline-flex h-10 pointer-coarse:h-11 items-center gap-2 px-3 text-sm whitespace-nowrap text-ink/65 outline-none',
+  'transition-colors motion-reduce:transition-none',
   '[&_svg]:size-4 [&_svg]:shrink-0',
-  'not-data-disabled:hover:text-ink',
-  'data-[state=active]:font-bold data-[state=active]:text-primary-fg',
-  'focus-visible:rounded focus-visible:ring-2 focus-visible:ring-primary',
+  // Hover darkens the others; the chosen one keeps its accent colour.
+  'not-data-disabled:not-data-[state=active]:hover:text-ink',
+  'data-[state=active]:font-bold data-[state=active]:text-accent-fg',
+  'focus-visible:rounded focus-visible:ring-2 focus-visible:ring-focus',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
 ]
 </script>
@@ -59,7 +61,7 @@ const trigger = [
       <TabsIndicator
         class="absolute bottom-0 left-0 h-0.5 w-(--reka-tabs-indicator-size) translate-x-(--reka-tabs-indicator-position) rounded-full transition-[width,translate] duration-200 motion-reduce:transition-none"
       >
-        <span class="block size-full rounded-full bg-primary" />
+        <span class="block size-full rounded-full bg-accent" />
       </TabsIndicator>
     </TabsList>
     <TabsContent v-for="t in tabs" :key="t.value" :value="t.value" class="outline-none">

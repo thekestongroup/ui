@@ -138,7 +138,7 @@ const showLabel = (i: number) =>
               :style="{ bottom: `${yAt(valueOf(point, line.series.key))}%`, background: line.color }"
             />
             <div
-              class="pointer-events-none absolute bottom-full left-1/2 mb-1 hidden w-max max-w-56 -translate-x-1/2 flex-col gap-1 rounded-md border border-ink/10 bg-surface-elevated px-2.5 py-1.5 text-xs text-ink shadow-md group-hover/point:flex"
+              class="pointer-events-none absolute bottom-full left-1/2 mb-1 hidden w-max max-w-56 -translate-x-1/2 flex-col gap-1 rounded-lg border border-ink/10 bg-surface-elevated px-2.5 py-1.5 text-xs text-ink shadow-md group-hover/point:flex"
             >
               <span class="font-bold">{{ point.fullLabel ?? point.label }}</span>
               <span v-for="(s, si) in series" :key="s.key" class="flex items-center gap-1.5">

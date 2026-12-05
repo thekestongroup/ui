@@ -88,7 +88,7 @@ function runAction() {
       cn(
         'relative flex text-sm text-ink',
         oneLine ? 'items-center gap-3' : 'gap-3',
-        appearance === 'row' ? 'px-4 py-3' : 'rounded border border-ink/10 bg-surface shadow-xs',
+        appearance === 'row' ? 'px-4 py-3' : 'rounded-lg border border-ink/10 bg-surface shadow-xs',
         appearance === 'card' && (oneLine ? cn('py-1.5 pl-5', dismissible ? 'pr-1.5' : 'pr-4') : 'py-4 pr-4 pl-5'),
         appearance === 'row' && unread && 'bg-blue-fg/5',
         props.class

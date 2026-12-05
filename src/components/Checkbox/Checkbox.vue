@@ -61,10 +61,10 @@ function pressControl(event: MouseEvent, id: string) {
 // 16px box, level with the first line of the label (20px line: 2px above).
 // The border is darker than a text box's so the box itself is easy to see.
 const box = [
-  'mt-0.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border bg-surface text-white transition',
+  'touch-target mt-0.5 flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm border bg-surface text-accent-contrast transition',
   'not-disabled:hover:border-ink disabled:cursor-not-allowed',
-  'data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:hover:border-primary',
-  'data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:hover:border-primary',
+  'data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:hover:border-accent',
+  'data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent data-[state=indeterminate]:hover:border-accent',
   'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus',
   '[&_svg]:size-3.5 [&_svg]:stroke-3'
 ]

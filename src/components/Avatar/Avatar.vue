@@ -97,7 +97,7 @@ const circle = 'relative inline-flex shrink-0 items-center justify-center overfl
             <a
               v-if="user.email"
               :href="`mailto:${user.email}`"
-              class="truncate rounded-sm text-sm text-ink/65 underline-offset-2 hover:text-ink hover:underline outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus"
+              class="truncate rounded-sm text-sm text-ink/65 underline-offset-2 transition-colors hover:text-ink hover:underline outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus"
             >
               {{ user.email }}
             </a>

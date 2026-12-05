@@ -44,6 +44,12 @@ object KestonLightColors {
     val blueFg = Color(0xFF035483)
     /** --color-yellow-fg */
     val yellowFg = Color(0xFFA65F00)
+    /** --color-accent */
+    val accent = Color(0xFF023750)
+    /** --color-accent-contrast */
+    val accentContrast = Color(0xFFFFFFFF)
+    /** --color-accent-fg */
+    val accentFg = Color(0xFF023750)
     /** --color-hover */
     val hover = Color(0x0D050505)
     /** --color-pressed */
@@ -120,6 +126,12 @@ object KestonDarkColors {
     val blueFg = Color(0xFF8EC5FF)
     /** --color-yellow-fg */
     val yellowFg = Color(0xFFF1C70B)
+    /** --color-accent */
+    val accent = Color(0xFF0069A8)
+    /** --color-accent-contrast */
+    val accentContrast = Color(0xFFFFFFFF)
+    /** --color-accent-fg */
+    val accentFg = Color(0xFF74D4FF)
     /** --color-hover */
     val hover = Color(0x0DFAFAFA)
     /** --color-pressed */

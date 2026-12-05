@@ -115,7 +115,7 @@ function componentOf(app: AppLauncherApp): Component {
               :href="hrefOf(app)"
               :aria-current="app.id === current ? 'page' : undefined"
               :class="cn(
-                'flex min-h-8 items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none hover:bg-selected focus-visible:bg-selected',
+                'flex min-h-8 pointer-coarse:min-h-11 items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none transition-colors hover:bg-selected focus-visible:bg-selected',
                 app.id === current && 'font-bold'
               )"
               @click="close()"

@@ -122,7 +122,7 @@ const total = (parts: { value: number }[]) => parts.reduce((sum, p) => sum + p.v
 
               <!-- Tooltip on hover: the full label and every series' value. -->
               <div
-                class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-56 -translate-x-1/2 flex-col gap-1 rounded-md border border-ink/10 bg-surface-elevated px-2.5 py-1.5 text-xs text-ink shadow-md group-hover/column:flex"
+                class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden w-max max-w-56 -translate-x-1/2 flex-col gap-1 rounded-lg border border-ink/10 bg-surface-elevated px-2.5 py-1.5 text-xs text-ink shadow-md group-hover/column:flex"
               >
                 <span class="font-bold">{{ column.point.fullLabel ?? column.point.label }}</span>
                 <span v-for="(s, i) in series" :key="s.key" class="flex items-center gap-1.5">
@@ -131,7 +131,7 @@ const total = (parts: { value: number }[]) => parts.reduce((sum, p) => sum + p.v
                 </span>
               </div>
               <!-- Hover highlight behind the bars. -->
-              <div class="absolute inset-0 -z-10 rounded-sm group-hover/column:bg-hover" />
+              <div class="absolute inset-0 -z-10 rounded-sm transition-colors group-hover/column:bg-hover" />
             </div>
           </div>
         </div>

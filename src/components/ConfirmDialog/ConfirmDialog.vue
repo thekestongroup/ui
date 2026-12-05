@@ -12,6 +12,7 @@ import {
   AlertDialogTrigger
 } from 'reka-ui'
 import { cn } from '../../lib/cn'
+import { lastInputWasPointer, watchInputModality } from '../../lib/inputModality'
 import Button, { type ButtonStatus } from '../Button/Button.vue'
 
 /**
@@ -67,10 +68,21 @@ defineSlots<{
 const busy = computed(() => props.status === 'loading')
 const cancelButton = ref<{ $el?: HTMLElement }>()
 
+// Focus starts on Cancel. After a click or tap, its ring stays hidden until
+// a key is pressed (Safari would show it, as focus was still in a field);
+// after a key, it shows, so keyboard users see where they are.
+watchInputModality()
+const quietFocus = ref(false)
+function focusCancel() {
+  quietFocus.value = lastInputWasPointer()
+  cancelButton.value?.$el?.focus()
+}
+
 // Can't be closed while the action runs.
 function onOpenChange(value: boolean) {
   if (!value && busy.value) return
   open.value = value
+  if (!value) quietFocus.value = false
 }
 </script>
 
@@ -89,7 +101,8 @@ function onOpenChange(value: boolean) {
           props.class
         )"
         @escape-key-down="busy && $event.preventDefault()"
-        @open-auto-focus.prevent="cancelButton?.$el?.focus()"
+        @open-auto-focus.prevent="focusCancel"
+        @keydown="quietFocus = false"
       >
         <div class="flex flex-col gap-2">
           <AlertDialogTitle class="text-lg font-bold">{{ title }}</AlertDialogTitle>
@@ -101,7 +114,7 @@ function onOpenChange(value: boolean) {
              screens with the action on top. -->
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <AlertDialogCancel as-child>
-            <Button ref="cancelButton" :disabled="busy">{{ cancelLabel ?? t('ui.confirmDialog.cancel') }}</Button>
+            <Button ref="cancelButton" :disabled="busy" :class="quietFocus && 'outline-transparent!'">{{ cancelLabel ?? t('ui.confirmDialog.cancel') }}</Button>
           </AlertDialogCancel>
           <!-- Not AlertDialogAction's own close: it stays open while the work runs. -->
           <Button

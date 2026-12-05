@@ -37,6 +37,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
+      { text: 'Patterns', link: '/patterns/', activeMatch: '/patterns/' },
       { text: 'Components', link: `/components/${components[0]?.slug ?? ''}`, activeMatch: '/components/' },
       // Storybook is a separate app published next to the site, so link to it
       // by full address (the site's own router would look for a page).
@@ -50,10 +51,25 @@ export default defineConfig({
           text: 'Guide',
           items: [
             { text: 'Getting started', link: '/guide/getting-started' },
-            { text: 'Rules', link: '/guide/rules' },
+            { text: 'Guidelines', link: '/guide/guidelines' },
             { text: 'Colours', link: '/guide/colours' },
             { text: 'Typography', link: '/guide/typography' },
             { text: 'Languages', link: '/guide/languages' },
+          ],
+        },
+      ],
+      '/patterns/': [
+        {
+          text: 'Patterns',
+          items: [
+            { text: 'Overview', link: '/patterns/' },
+            { text: 'Page layouts', link: '/patterns/page-layouts' },
+            { text: 'Saving', link: '/patterns/saving' },
+            { text: 'Confirm or undo', link: '/patterns/confirm-or-undo' },
+            { text: 'Loading, empty and errors', link: '/patterns/loading-empty-errors' },
+            { text: 'Slideover or page', link: '/patterns/slideover-or-page' },
+            { text: 'Filtering lists', link: '/patterns/filtering-lists' },
+            { text: 'Telling people things', link: '/patterns/feedback' },
           ],
         },
       ],

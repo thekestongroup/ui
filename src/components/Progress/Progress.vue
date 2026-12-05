@@ -59,7 +59,7 @@ const valueText = () =>
 
 const track = 'h-1.5 overflow-hidden rounded-full bg-ink/10'
 // Filling and segments colouring in ease over 300ms.
-const fill = 'h-full rounded-full bg-primary transition-[translate,background-color] duration-300 ease-out motion-reduce:transition-none'
+const fill = 'h-full rounded-full bg-accent transition-[translate,background-color] duration-300 ease-out motion-reduce:transition-none'
 
 // Segment buttons sit over the bar, not inside it: a progress bar's contents
 // are hidden from screen readers. Each is 24px tall (WCAG 2.5.8 target size)
@@ -125,7 +125,7 @@ const segmentShade = 'h-1.5 w-full rounded-full transition-colors'
          reduced motion). -->
     <ProgressIndicator
       v-else-if="indeterminate"
-      class="h-full w-2/5 rounded-full bg-primary animate-progress-indeterminate motion-reduce:w-full motion-reduce:translate-x-0 motion-reduce:animate-pulse"
+      class="h-full w-2/5 rounded-full bg-accent animate-progress-indeterminate motion-reduce:w-full motion-reduce:translate-x-0 motion-reduce:animate-pulse"
     />
 
     <!-- Line: slides in from the left to the value. -->
