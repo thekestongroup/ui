@@ -3,6 +3,7 @@ import type { Component, HTMLAttributes } from 'vue'
 import { ChevronRight } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import Spinner from '../Spinner/Spinner.vue'
+import Tooltip from '../Tooltip/Tooltip.vue'
 
 export interface ActionListItem {
   /** Unique key. Default the label. */
@@ -17,6 +18,12 @@ export interface ActionListItem {
   /** Go to a URL. */
   href?: string
   disabled?: boolean
+  /**
+   * Why it can't be chosen, e.g. "This app doesn't accept personal accounts".
+   * The row looks disabled and can't be chosen, but can still be hovered and
+   * focused, to show this in a tooltip (screen readers read it with the row).
+   */
+  disabledReason?: string
   /** The one you're on now (aria-current). */
   current?: boolean
   /** Show a spinner in place of the arrow, e.g. while switching to it. */
@@ -65,7 +72,7 @@ defineSlots<{
 }>()
 
 function tagFor(item: ActionListItem) {
-  if (item.disabled) return 'button'
+  if (item.disabled || item.disabledReason) return 'button'
   if (item.to !== undefined) return props.linkComponent ?? 'a'
   if (item.href !== undefined) return 'a'
   return 'button'
@@ -73,13 +80,16 @@ function tagFor(item: ActionListItem) {
 
 function attrsFor(item: ActionListItem) {
   if (item.disabled) return { type: 'button', disabled: true }
+  // Not `disabled`: a disabled button can't be hovered or focused, so its
+  // tooltip would never show.
+  if (item.disabledReason) return { type: 'button', 'aria-disabled': 'true' }
   if (item.to !== undefined) return { to: item.to }
   if (item.href !== undefined) return { href: item.href }
   return { type: 'button' }
 }
 
 function onClick(item: ActionListItem) {
-  if (!item.disabled && item.to === undefined && item.href === undefined) emit('select', item)
+  if (!item.disabled && !item.disabledReason && item.to === undefined && item.href === undefined) emit('select', item)
 }
 
 const lists = {
@@ -96,7 +106,9 @@ const row = [
   'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-focus',
   // Disabled rows fade, except their note, which often says why (e.g. "Not
   // a Harbour & Home account") and must stay readable.
-  'disabled:cursor-not-allowed disabled:[&>:not([data-note])]:opacity-40'
+  'disabled:cursor-not-allowed disabled:[&>:not([data-note])]:opacity-40',
+  // The same for rows with a reason (aria-disabled, so the tooltip can show).
+  'aria-disabled:cursor-not-allowed aria-disabled:[&>:not([data-note])]:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent'
 ]
 </script>
 
@@ -107,6 +119,7 @@ const row = [
     :class="cn('flex flex-col', lists[appearance], props.class)"
   >
     <li v-for="item in items" :key="item.key ?? item.label" class="flex items-center">
+      <Tooltip :text="item.disabledReason" :disabled="!item.disabledReason">
       <component
         :is="tagFor(item)"
         v-bind="attrsFor(item)"
@@ -124,12 +137,14 @@ const row = [
             <slot name="badges" :item="item" />
           </span>
           <span v-if="item.description" class="truncate text-xs text-ink/65">{{ item.description }}</span>
+          <span v-if="item.disabledReason" class="sr-only">{{ item.disabledReason }}</span>
         </span>
         <!-- The note: top right, read with the row's name. -->
         <span v-if="item.note" data-note class="shrink-0 self-start text-xs text-ink/65">{{ item.note }}</span>
         <Spinner v-if="item.loading" size="sm" />
-        <ChevronRight v-else-if="chevron && !item.disabled" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
+        <ChevronRight v-else-if="chevron && !item.disabled && !item.disabledReason" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
       </component>
+      </Tooltip>
       <div v-if="$slots.after" class="shrink-0 pr-3 empty:hidden">
         <slot name="after" :item="item" />
       </div>
