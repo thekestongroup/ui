@@ -693,7 +693,7 @@ Every component: what it's for, what it isn't for, and what you may change. Ever
 - [ ] Every field has a label and its `autocomplete`; errors say how to fix them; the smaller group (required or optional) is marked.
 - [ ] Personal products say why they ask for personal data.
 - [ ] Works at 200% zoom; touch targets are 44px on phones.
-- [ ] Dialogs: Cancel is called Cancel and isn't the default; Escape closes; unsaved Slideovers ask before closing.
+- [ ] Dialogs: focus starts on the safe button (Cancel, or what it keeps, e.g. "Keep editing"); Escape closes; unsaved Slideovers ask before closing.
 - [ ] The view (tab, filters, search) is in the URL; Back and reload come back to it.
 - [ ] Words for actions are the ones in the Words table.
 - [ ] Headings use one size per level; cards use Card's `title`.
