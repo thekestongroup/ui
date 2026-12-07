@@ -20,7 +20,7 @@ export default defineConfig({
   // Keston has no dark theme (yet), so the site is light only.
   appearance: false,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}keston-favicon.svg` }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}keston-ui-app-icon.svg` }],
     // Points AI tools at the Markdown version of the docs.
     ['link', { rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: `${base}llms.txt` }],
   ],

@@ -11,7 +11,7 @@ const config: StorybookConfig = {
   },
   stories: ['../docs/**/*.mdx', '../src/**/*.mdx', '../src/**/*.stories.ts'],
   // Served with the docs site: Lato for the Storybook frame (see
-  // manager-head.html) and the Keston favicon.
+  // manager-head.html), the Keston UI mark (sidebar) and app icon (tab favicon).
   staticDirs: [
     { from: '../node_modules/@fontsource/lato/files', to: '/fonts/lato' },
     './public',
