@@ -26,6 +26,11 @@ import { nextSort, sortRows, type TableColumn, type TableSort } from './table'
  * row, so the row highlights on hover and a click anywhere on it follows the
  * link. Buttons and links in other cells still work on their own.
  *
+ * Or `@row-click` (row, index) to do something in place instead of going to
+ * a page, e.g. open a Slideover: the same, with a button in place of the
+ * link. Keyboard users reach it with Tab and press Enter or Space. When a row
+ * has a `rowLink` too, the link wins.
+ *
  * Slots: cell-{key}, header-{key}, empty, footer (rows for a `<tfoot>`,
  * e.g. totals), caption.
  */
@@ -66,6 +71,12 @@ export interface TableProps<Row = Record<string, any>> {
   rowLink?: (row: Row, index: number) => unknown
   /** Component for row links, e.g. RouterLink. It receives `to`. Default a plain `<a href>`. */
   linkComponent?: string | Component
+  /**
+   * `@row-click`: a row was clicked (anywhere on it), or its button pressed
+   * from the keyboard. Makes every row clickable, like `rowLink` but without
+   * going anywhere. Rows with a `rowLink` follow the link instead.
+   */
+  onRowClick?: (row: Row, index: number) => void
   /**
    * A checkbox at the start of each row (and "select all" in the header), for
    * acting on several rows. `true` for every row, or a function saying which
@@ -161,6 +172,18 @@ function linkFor(row: Row, index: number) {
   return props.linkComponent === 'a' ? { href: target as string } : { to: target }
 }
 
+/**
+ * What a click on the row does: follow its link, or (with `@row-click` and no
+ * link) press a button that reports the click. Undefined: nothing.
+ */
+function actionFor(row: Row, index: number): { is: string | Component; attrs: Record<string, unknown> } | undefined {
+  const link = linkFor(row, index)
+  if (link) return { is: props.linkComponent, attrs: link }
+  if (props.onRowClick)
+    return { is: 'button', attrs: { type: 'button', onClick: () => props.onRowClick?.(row, index) } }
+  return undefined
+}
+
 // A click anywhere on the row follows its link. Each cell is `relative` and
 // holds its own overlay: the real link's ::after in its cell, and in the
 // others a hidden twin (same target, out of the tab order and the
@@ -180,6 +203,8 @@ const linkedRowClass = [
   '[&_:is(a,button,input,select,textarea,label,[tabindex]):not([data-row-link],[data-row-overlay])]:z-1'
 ]
 const overlayClass = 'absolute inset-0 outline-none'
+// A row's button (with @row-click) looks like the cell's text, not a button.
+const rowButtonClass = 'cursor-pointer appearance-none border-0 bg-transparent p-0 text-left font-[inherit]'
 
 const cellPadding = computed(() => {
   const base = props.size === 'sm' ? 'px-4 py-2' : 'px-4 py-3'
@@ -300,7 +325,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <tr
           v-for="(row, index) in shownRows"
           :key="keyOf(row, index)"
-          :class="cn('group/row', linkFor(row, index) && linkedRowClass, ui?.row)"
+          :class="cn('group/row', actionFor(row, index) && linkedRowClass, ui?.row)"
         >
           <td
             v-if="selectable"
@@ -326,26 +351,26 @@ onBeforeUnmount(() => observer?.disconnect())
                 column.rowHeader ? 'font-bold' : 'font-normal',
                 column.align === 'end' && 'tabular-nums',
                 cellPadding,
-                linkFor(row, index) && 'relative',
+                actionFor(row, index) && 'relative',
                 columnClasses(column)
               )
             "
           >
             <component
-              :is="linkComponent"
-              v-if="column.key !== linkColumn && linkFor(row, index)"
-              v-bind="linkFor(row, index)"
+              :is="actionFor(row, index)!.is"
+              v-if="column.key !== linkColumn && actionFor(row, index)"
+              v-bind="actionFor(row, index)!.attrs"
               data-row-overlay
               tabindex="-1"
               aria-hidden="true"
-              :class="overlayClass"
+              :class="cn(overlayClass, actionFor(row, index)!.is === 'button' && rowButtonClass)"
             />
             <component
-              :is="linkComponent"
-              v-if="column.key === linkColumn && linkFor(row, index)"
-              v-bind="linkFor(row, index)"
+              :is="actionFor(row, index)!.is"
+              v-if="column.key === linkColumn && actionFor(row, index)"
+              v-bind="actionFor(row, index)!.attrs"
               data-row-link
-              :class="rowLinkClass"
+              :class="cn(rowLinkClass, actionFor(row, index)!.is === 'button' && rowButtonClass)"
             >
               <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :index="index">
                 {{ row[column.key] ?? '' }}
