@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { defineComponent, h, ref } from "vue";
 import { Ellipsis, Inbox } from "@lucide/vue";
 import Badge from "../Badge/Badge.vue";
@@ -257,6 +258,49 @@ export const ClickableRows: Story = {
         <p class="text-sm">Opened: <code>{{ opened || 'none' }}</code> · Pressed: <code>{{ pressed || 'none' }}</code></p>
       </div>`,
   }),
+};
+
+/**
+ * `@row-click`: do something in place rather than go to a page, e.g. open a
+ * Slideover with the row's details. Like rowLink, a click anywhere on the row
+ * counts, the row highlights on hover, and the name is a real button for
+ * keyboard users. The ⋯ button still works on its own.
+ */
+export const RowClick: Story = {
+  render: (args) => ({
+    components: { Table, Card, Badge, Button, Ellipsis },
+    setup() {
+      const clicked = ref("");
+      const pressed = ref("");
+      const onRowClick = (row: Applicant) => (clicked.value = row.name);
+      return { args, statusColors, date, clicked, pressed, onRowClick };
+    },
+    template: `
+      <div class="flex flex-col gap-3">
+        <Card padding="none">
+          <Table v-bind="args" @row-click="onRowClick">
+            <template #cell-applied="{ value }">{{ date(value) }}</template>
+            <template #cell-score="{ value }">{{ value ?? '—' }}</template>
+            <template #cell-status="{ value }"><Badge size="sm" :color="statusColors[value]">{{ value }}</Badge></template>
+            <template #cell-actions="{ row }">
+              <Button variant="ghost" size="sm" square :aria-label="'More for ' + row.name" @click="pressed = 'More for ' + row.name"><Ellipsis /></Button>
+            </template>
+          </Table>
+        </Card>
+        <p class="text-sm">Clicked: <code data-testid="clicked">{{ clicked || 'none' }}</code> · Pressed: <code data-testid="pressed">{{ pressed || 'none' }}</code></p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const first = applicants[0]!;
+    // The name is a button: pressing it reports the row.
+    await userEvent.click(canvas.getByRole("button", { name: first.name }));
+    await expect(canvas.getByTestId("clicked")).toHaveTextContent(first.name);
+    // A button in another cell does its own thing, not the row's.
+    await userEvent.click(canvas.getByRole("button", { name: "More for " + applicants[1]!.name }));
+    await expect(canvas.getByTestId("pressed")).toHaveTextContent(applicants[1]!.name);
+    await expect(canvas.getByTestId("clicked")).toHaveTextContent(first.name);
+  },
 };
 
 /** Rows whose rowLink returns undefined (here, declined applicants) aren't clickable. */
