@@ -54,6 +54,23 @@ export const TopLevel: Story = {
   }),
 };
 
+/** An app's page: its icon in the leading slot, as tall as the title and description together. */
+export const WithIcon: Story = {
+  args: {
+    title: "Keston Social",
+    description: "Published by The Keston Group",
+    breadcrumb: [{ label: "Apps", href: "#" }, { label: "Keston Social" }],
+  },
+  render: (args) => ({
+    components: { PageHeader },
+    setup: () => ({ args }),
+    template: `
+      <PageHeader v-bind="args">
+        <template #leading><img src="https://social.keston.co/brand/social-app-icon.svg" alt="" class="rounded-xl" /></template>
+      </PageHeader>`,
+  }),
+};
+
 /** Who's involved, as an AvatarGroup beside the actions. */
 export const WithPeople: Story = {
   render: (args) => ({

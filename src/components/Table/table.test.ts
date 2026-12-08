@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextSort, sortRows, type TableColumn } from './table'
+import { moveItem, nextSort, sortRows, type TableColumn } from './table'
 
 type Row = { name: string; year: string; count?: number | null; date?: Date }
 
@@ -61,5 +61,20 @@ describe('nextSort', () => {
 
   it('starts ascending on a different column', () => {
     expect(nextSort({ key: 'name', direction: 'desc' }, 'year')).toEqual({ key: 'year', direction: 'asc' })
+  })
+})
+
+describe('moveItem', () => {
+  it('moves an item down and up, leaving the list as it was', () => {
+    const list = ['a', 'b', 'c', 'd']
+    expect(moveItem(list, 0, 2)).toEqual(['b', 'c', 'a', 'd'])
+    expect(moveItem(list, 3, 1)).toEqual(['a', 'd', 'b', 'c'])
+    expect(list).toEqual(['a', 'b', 'c', 'd'])
+  })
+  it('ignores moves outside the list or to the same place', () => {
+    const list = ['a', 'b']
+    expect(moveItem(list, 0, 0)).toEqual(['a', 'b'])
+    expect(moveItem(list, -1, 1)).toEqual(['a', 'b'])
+    expect(moveItem(list, 0, 5)).toEqual(['a', 'b'])
   })
 })

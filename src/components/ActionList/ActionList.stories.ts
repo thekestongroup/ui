@@ -91,3 +91,28 @@ export const Plain: Story = {
       </Card>`,
   }),
 }
+
+/**
+ * Inset: edge to edge in a Card with `padding="none"`, lined up with the
+ * card's title, like an inset Table. For a list of things to open, e.g.
+ * settings, each with its current value as the note.
+ */
+export const Inset: Story = {
+  args: {
+    label: 'Keston Social policies',
+    inset: true,
+    items: [
+      { key: 'edit', label: 'Edit messages', description: 'Change their messages after sending them.', note: 'Custom policies · 2 rules', href: '#' },
+      { key: 'outside', label: 'Messages with people outside', description: 'Message people in other organisations.', note: 'Everyone', href: '#' },
+      { key: 'public', label: 'Public posts', description: 'Post publicly, and see public posts.', note: 'No one (Default)', href: '#' },
+    ],
+  },
+  render: (args) => ({
+    components: { ActionList, Card },
+    setup: () => ({ args }),
+    template: `
+      <Card title="Policies" description="Who can do what in Keston Social." padding="none">
+        <ActionList v-bind="args" />
+      </Card>`,
+  }),
+}

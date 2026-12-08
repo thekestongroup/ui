@@ -154,7 +154,12 @@ export const en = {
       empty: 'Nothing to show.',
       selectAll: 'Select all rows',
       selectRow: 'Select row {n}',
-      select: 'Select'
+      select: 'Select',
+      loading: 'Loading…',
+      reorder: 'Order',
+      reorderRow: 'Move row {n}',
+      reorderHint: 'Drag to move it, or use the up and down arrow keys.',
+      moved: 'Moved to position {n} of {total}.'
     },
     unsavedChangesBar: {
       message: 'Unsaved changes',
