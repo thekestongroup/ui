@@ -14,4 +14,4 @@ AppShell: the mobile menu's title bar shows the header's `logo` (or `lockup`) to
 
 Slideover: a title with no description is centred on the close button, not at its top.
 
-Button: small buttons on touch screens get wider padding to match their 44px height, so the space round their text is even.
+Button: on touch screens, small and medium buttons (44px tall) widen their side padding to keep the same shape as on desktop: twice the space at the sides as above and below.
