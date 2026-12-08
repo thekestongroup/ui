@@ -11,3 +11,5 @@ Table: `reorderable`, a drag handle at the start of each row to put rows in orde
 Menu: items can have a `hint`, shown in a tooltip on hover or focus and read out by screen readers, e.g. why a turned-off item is off ("This message is too old to edit").
 
 AppShell: the mobile menu's title bar shows the header's `logo` (or `lockup`) too, so it looks the same as the header.
+
+Slideover: a title with no description is centred on the close button, not at its top.

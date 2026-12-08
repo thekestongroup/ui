@@ -378,7 +378,8 @@ const panel = [
             />
             <div class="flex items-start gap-4">
             <slot name="header" :close="closePanel">
-              <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <!-- Just a title: centred on the close button, not at its top. -->
+              <div :class="cn('flex min-w-0 flex-1 flex-col gap-1', !(description || $slots.description || steps) && 'self-center')">
                 <DialogTitle :class="title || $slots.title ? cn('text-lg', ui?.title) : 'sr-only'">
                   <slot name="title">{{ title }}</slot>
                 </DialogTitle>
