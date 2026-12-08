@@ -10,6 +10,7 @@ import {
 } from 'reka-ui'
 import { cn } from '../../lib/cn'
 import Button from '../Button/Button.vue'
+import Tooltip from '../Tooltip/Tooltip.vue'
 import { popoverContent } from '../Popover/popover'
 
 export interface MenuItem {
@@ -23,6 +24,11 @@ export interface MenuItem {
   /** Link through `linkComponent` (e.g. RouterLink), which receives `to`. */
   to?: unknown
   disabled?: boolean
+  /**
+   * Shown on hover or focus, e.g. why it's turned off: "This message is too
+   * old to edit". Also read out by screen readers.
+   */
+  hint?: string
 }
 
 /**
@@ -87,18 +93,19 @@ const item = [
         :collision-padding="8"
         :class="cn(popoverContent, 'min-w-48 overflow-hidden py-1')"
       >
-        <DropdownMenuItem
-          v-for="i in items"
-          :key="i.label"
-          :as="tagFor(i)"
-          v-bind="attrsFor(i)"
-          :disabled="i.disabled"
-          :class="item"
-          @select="i.onSelect?.()"
-        >
-          <component :is="i.icon" v-if="i.icon" aria-hidden="true" />
-          {{ i.label }}
-        </DropdownMenuItem>
+        <Tooltip v-for="i in items" :key="i.label" :text="i.hint" :disabled="!i.hint" side="left">
+          <DropdownMenuItem
+            :as="tagFor(i)"
+            v-bind="attrsFor(i)"
+            :disabled="i.disabled"
+            :aria-description="i.hint"
+            :class="item"
+            @select="i.onSelect?.()"
+          >
+            <component :is="i.icon" v-if="i.icon" aria-hidden="true" />
+            {{ i.label }}
+          </DropdownMenuItem>
+        </Tooltip>
       </DropdownMenuContent>
     </DropdownMenuPortal>
   </DropdownMenuRoot>
