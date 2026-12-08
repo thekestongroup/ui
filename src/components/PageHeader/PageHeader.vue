@@ -31,7 +31,8 @@ export interface PageHeaderAction {
  * something before or after them, e.g. "2 users selected". Keep the one main action (Save, Add…) in the
  * actions slot on the right; the toolbar is for the rest.
  *
- * Slots: badge (after the title, e.g. a Badge), description (instead of the
+ * Slots: leading (left of the title and description, as tall as both, e.g.
+ * an app's icon), badge (after the title, e.g. a Badge), description (instead of the
  * prop, for links or formatting), actions (e.g. Buttons), toolbar-start and
  * toolbar-end (in the toolbar, before and after its buttons), default
  * (anything under, e.g. an alert or tabs).
@@ -68,6 +69,7 @@ function as(item: PageHeaderAction) {
 }
 
 const slots = defineSlots<{
+  leading?(): unknown
   badge?(): unknown
   description?(): unknown
   actions?(): unknown
@@ -137,14 +139,24 @@ const overflow = computed<MenuItem[]>(() => (props.toolbar ?? []).slice(shown.va
     <Breadcrumb v-if="breadcrumb && breadcrumb.length > 1" :items="breadcrumb" :link-component="linkComponent" />
 
     <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-      <div class="flex min-w-0 flex-col gap-1">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h1 :class="cn('min-w-0 text-2xl font-bold break-words', ui?.title)">{{ title }}</h1>
-          <slot name="badge" />
+      <div class="flex min-w-0 items-start gap-3">
+        <!-- A square as tall as the title and a line of description (56px),
+             or the title alone: what's in it fills the square. -->
+        <div
+          v-if="$slots.leading"
+          :class="cn('flex shrink-0 *:size-full *:object-contain', description || $slots.description ? 'size-14' : 'size-8')"
+        >
+          <slot name="leading" />
         </div>
-        <p v-if="description || $slots.description" :class="cn('max-w-prose text-sm text-ink/65', ui?.description)">
-          <slot name="description">{{ description }}</slot>
-        </p>
+        <div class="flex min-w-0 flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 :class="cn('min-w-0 text-2xl font-bold break-words', ui?.title)">{{ title }}</h1>
+            <slot name="badge" />
+          </div>
+          <p v-if="description || $slots.description" :class="cn('max-w-prose text-sm text-ink/65', ui?.description)">
+            <slot name="description">{{ description }}</slot>
+          </p>
+        </div>
       </div>
 
       <div v-if="$slots.actions" :class="cn('flex flex-wrap items-center gap-2', ui?.actions)">

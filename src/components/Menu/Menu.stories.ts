@@ -34,7 +34,7 @@ export const WithDisabledItem: Story = {
     items: [
       { label: "Open profile", icon: SquareArrowOutUpRight, href: "#" },
       { label: "Reset password", icon: KeyRound, onSelect: () => {} },
-      { label: "Delete user", icon: Trash2, disabled: true },
+      { label: "Delete user", icon: Trash2, disabled: true, hint: "You can’t delete yourself" },
     ],
   },
 };

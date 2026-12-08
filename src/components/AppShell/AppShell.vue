@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { onBeforeUnmount, onMounted, useId, type HTMLAttributes } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useId, type HTMLAttributes } from 'vue'
 import { Menu } from '@lucide/vue'
 import { TooltipProvider } from 'reka-ui'
 import { cn } from '../../lib/cn'
@@ -123,6 +123,11 @@ onBeforeUnmount(() => wide?.removeEventListener('change', onWide))
 const uid = useId()
 const mainId = `${uid}-main`
 const sidebarId = `${uid}-sidebar`
+
+// The header's logo or lockup, shown in the mobile menu's title bar too.
+const image = (i: HeaderProps['logo']) => (typeof i === 'string' ? { light: i, dark: undefined } : i)
+const brandLogo = computed(() => image(props.header?.logo))
+const brandLockup = computed(() => image(props.header?.lockup))
 </script>
 
 <template>
@@ -219,6 +224,20 @@ const sidebarId = `${uid}-sidebar`
           body: 'flex p-0'
         }"
       >
+        <!-- The app's brand, as in the header: its logo and name, or its lockup. -->
+        <template v-if="brandLogo || brandLockup" #title>
+          <span class="flex min-w-0 items-center gap-2">
+            <template v-if="brandLockup">
+              <img :src="brandLockup.light" :alt="title ?? ''" :class="cn('h-6 w-auto max-w-full', brandLockup.dark && 'dark:hidden')" />
+              <img v-if="brandLockup.dark" :src="brandLockup.dark" :alt="title ?? ''" class="hidden h-6 w-auto max-w-full dark:block" />
+            </template>
+            <template v-else-if="brandLogo">
+              <img :src="brandLogo.light" alt="" :class="cn('size-5 shrink-0', brandLogo.dark && 'dark:hidden')" />
+              <img v-if="brandLogo.dark" :src="brandLogo.dark" alt="" class="hidden size-5 shrink-0 dark:block" />
+              <span class="truncate">{{ title || t('ui.appShell.menu') }}</span>
+            </template>
+          </span>
+        </template>
         <template #body>
           <Sidebar
             v-bind="sidebar"

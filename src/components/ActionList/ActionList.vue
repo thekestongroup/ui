@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component, HTMLAttributes } from 'vue'
+import { computed } from 'vue'
 import { ChevronRight } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import Spinner from '../Spinner/Spinner.vue'
@@ -38,7 +39,9 @@ export interface ActionListItem {
  * optional icon or avatar, a name and a line under it, and an arrow, in a
  * bordered box with lines between rows. `appearance="plain"` drops the box
  * (rows sit straight on the card, with a line under each), for a list that
- * is the main thing on its card, like an account chooser.
+ * is the main thing on its card, like an account chooser. `inset` runs the
+ * rows edge to edge inside a Card with `padding="none"`, lined up with the
+ * card's title like an inset Table, e.g. a list of settings to open.
  *
  * Rows without `to` / `href` are buttons that emit `select`.
  *
@@ -54,6 +57,12 @@ export interface ActionListProps {
   linkComponent?: string | Component
   /** boxed (default): a bordered box. plain: no box, a line under each row, rows lined up with the text around them. */
   appearance?: 'boxed' | 'plain'
+  /**
+   * Edge to edge inside a Card with `padding="none"`, like Table's `inset`:
+   * a line above the list and under every row, rows padded in line with the
+   * card's title, then a little space. Takes the place of `appearance`.
+   */
+  inset?: boolean
   /** Show the arrow at the end of each row. */
   chevron?: boolean
   class?: HTMLAttributes['class']
@@ -96,12 +105,18 @@ const lists = {
   boxed: 'divide-y divide-ink/10 overflow-hidden rounded-lg border border-ink/10 bg-surface shadow-xs',
   // No box: a line under every row (the last too), and the rows' padding
   // pulled back so avatars line up with the text above the list.
-  plain: '-mx-3 divide-y divide-ink/10 border-b border-ink/10'
+  plain: '-mx-3 divide-y divide-ink/10 border-b border-ink/10',
+  // Inset (in a Card with no padding): lines across the card, the space
+  // below the last row its own, so a hovered last row isn't taller.
+  inset: 'mb-2 divide-y divide-ink/10 border-y border-ink/10 sm:mb-4'
 }
+const list = computed(() => lists[props.inset ? 'inset' : props.appearance])
+// Rows (and the after slot) in line with the card's title, as Table's inset.
+const rowPadding = computed(() => (props.inset ? 'px-4 sm:px-6' : 'px-3'))
 
 // The whole row presses; hover and press tint it, focus rings it inside the box.
 const row = [
-  'flex min-w-0 flex-1 cursor-pointer items-center gap-3 px-3 py-3 text-left text-ink no-underline transition-colors',
+  'flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left text-ink no-underline transition-colors',
   'not-disabled:hover:bg-hover not-disabled:active:bg-pressed aria-[current=true]:bg-selected',
   'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-focus',
   // Disabled rows fade, except their note, which often says why (e.g. "Not
@@ -116,7 +131,7 @@ const row = [
   <!-- overflow-hidden: the rows' tint follows the rounded corners. -->
   <ul
     :aria-label="label"
-    :class="cn('flex flex-col', lists[appearance], props.class)"
+    :class="cn('flex flex-col', list, props.class)"
   >
     <li v-for="item in items" :key="item.key ?? item.label" class="flex items-center">
       <Tooltip :text="item.disabledReason" :disabled="!item.disabledReason">
@@ -125,7 +140,7 @@ const row = [
         v-bind="attrsFor(item)"
         :aria-current="item.current ? 'true' : undefined"
         :aria-busy="item.loading || undefined"
-        :class="row"
+        :class="[row, rowPadding]"
         @click="onClick(item)"
       >
         <slot name="leading" :item="item">
@@ -139,13 +154,14 @@ const row = [
           <span v-if="item.description" class="truncate text-xs text-ink/65">{{ item.description }}</span>
           <span v-if="item.disabledReason" class="sr-only">{{ item.disabledReason }}</span>
         </span>
-        <!-- The note: top right, read with the row's name. -->
-        <span v-if="item.note" data-note class="shrink-0 self-start text-xs text-ink/65">{{ item.note }}</span>
+        <!-- The note: top right (in the middle when inset, a row's current
+             value), read with the row's name. -->
+        <span v-if="item.note" data-note :class="['shrink-0 text-xs text-ink/65', inset ? 'self-center' : 'self-start']">{{ item.note }}</span>
         <Spinner v-if="item.loading" size="sm" />
         <ChevronRight v-else-if="chevron && !item.disabled && !item.disabledReason" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
       </component>
       </Tooltip>
-      <div v-if="$slots.after" class="shrink-0 pr-3 empty:hidden">
+      <div v-if="$slots.after" :class="['shrink-0 empty:hidden', inset ? 'pr-4 sm:pr-6' : 'pr-3']">
         <slot name="after" :item="item" />
       </div>
     </li>

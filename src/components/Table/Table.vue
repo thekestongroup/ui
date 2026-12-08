@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Row extends Record<string, any>">
 import { useI18n } from 'vue-i18n'
-import { computed, onBeforeUnmount, onMounted, ref, useId, type Component, type HTMLAttributes } from 'vue'
-import { ArrowDown, ArrowUp, ChevronsUpDown } from '@lucide/vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, type Component, type HTMLAttributes } from 'vue'
+import { ArrowDown, ArrowUp, ChevronsUpDown, GripVertical } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import EmptyState from '../EmptyState/EmptyState.vue'
 import Checkbox from '../Checkbox/Checkbox.vue'
@@ -30,6 +30,13 @@ import { nextSort, sortRows, type TableColumn, type TableSort } from './table'
  * a page, e.g. open a Slideover: the same, with a button in place of the
  * link. Keyboard users reach it with Tab and press Enter or Space. When a row
  * has a `rowLink` too, the link wins.
+ *
+ * Reordering: `reorderable` puts a drag handle at the start of each row.
+ * Drag it (anywhere in its cell: mouse, pen or touch) to move the row, or focus it and press the up
+ * and down arrow keys. The table doesn't move rows itself: it reports
+ * `@reorder` (from, to), and `moveItem(rows, from, to)` does the move. Rows
+ * show in the order given (no sorting while reorderable). Keep "Move up" and
+ * "Move down" in the row's menu too, for anyone who can't drag.
  *
  * Slots: cell-{key}, header-{key}, empty, footer (rows for a `<tfoot>`,
  * e.g. totals), caption.
@@ -84,6 +91,12 @@ export interface TableProps<Row = Record<string, any>> {
    * keys (`rowKey`) are in `v-model:selected`.
    */
   selectable?: boolean | ((row: Row) => boolean)
+  /**
+   * A drag handle at the start of each row, to put the rows in order (e.g.
+   * rules checked first to last). Reports `@reorder` (from, to); use
+   * `moveItem` to apply it. Rows aren't sorted while it's on.
+   */
+  reorderable?: boolean
   /** Describes a row for its checkbox, e.g. its name: "Select Jo Bloggs". Default "Select row 2". */
   rowLabel?: (row: Row, index: number) => string
   class?: HTMLAttributes['class']
@@ -100,6 +113,11 @@ const props = withDefaults(defineProps<TableProps<Row>>(), {
   linkComponent: 'a'
 })
 
+const emit = defineEmits<{
+  /** A row was dragged (or moved with the arrow keys) from one position to another. */
+  reorder: [from: number, to: number]
+}>()
+
 const sort = defineModel<TableSort | null>('sort', { default: null })
 /** Ticked rows' keys (see `selectable`). */
 const selected = defineModel<(string | number)[]>('selected', { default: () => [] })
@@ -110,7 +128,8 @@ defineSlots<
     empty?(): unknown
     footer?(): unknown
   } & {
-    [key: `cell-${string}`]: ((props: { row: Row; value: any; index: number }) => unknown) | undefined
+    /** `move(to)`: moves the row to position `to`, animated like a drag (with `reorderable`). */
+    [key: `cell-${string}`]: ((props: { row: Row; value: any; index: number; move: (to: number) => void }) => unknown) | undefined
   } & {
     [key: `header-${string}`]: ((props: { column: TableColumn<Row> }) => unknown) | undefined
   }
@@ -147,9 +166,182 @@ function onCellPress(event: MouseEvent, toggle: () => void) {
   if ((event.target as HTMLElement).closest('button, label, .sr-only')) return
   toggle()
 }
-const colspan = computed(() => props.columns.length + (props.selectable ? 1 : 0))
+const colspan = computed(() => props.columns.length + (props.selectable ? 1 : 0) + (props.reorderable ? 1 : 0))
 
-const shownRows = computed(() => (props.manualSort ? props.rows : sortRows(props.rows, props.columns, sort.value)))
+const shownRows = computed(() =>
+  props.manualSort || props.reorderable ? props.rows : sortRows(props.rows, props.columns, sort.value)
+)
+
+// ── Reordering rows ─────────────────────────────────────────────────────────
+const tbody = ref<HTMLElement>()
+const hintId = `${useId()}-reorder-hint`
+/**
+ * The row being dragged: where it started, where it would land, how far the
+ * pointer has moved it, and each row's place when the drag began (page
+ * coordinates; rows move while dragging, so their live places would feed back).
+ */
+const dragging = ref<{ from: number; to: number; startY: number; dy: number; rows: { top: number; height: number }[] } | null>(null)
+/** Read out after a move: "Moved to position 2 of 5." */
+const announcement = ref('')
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function rowElements(): HTMLElement[] {
+  return Array.from(tbody.value?.querySelectorAll<HTMLElement>('tr[data-row]') ?? [])
+}
+/** The position the dragged row would land: its leading edge past another row's middle passes that row. */
+function targetAt(d: NonNullable<typeof dragging.value>): number {
+  const own = d.rows[d.from]
+  const top = own.top + d.dy
+  const bottom = top + own.height
+  let to = d.from
+  d.rows.forEach((r, i) => {
+    const middle = r.top + r.height / 2
+    if (i > d.from && bottom > middle) to = Math.max(to, i)
+    if (i < d.from && top < middle) to = Math.min(to, i)
+  })
+  return to
+}
+function startDrag(event: PointerEvent, index: number) {
+  if (event.button !== 0) return
+  event.preventDefault()
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  const rows = rowElements().map((el) => {
+    const r = el.getBoundingClientRect()
+    return { top: r.top + window.scrollY, height: r.height }
+  })
+  dragging.value = { from: index, to: index, startY: event.pageY, dy: 0, rows }
+  window.addEventListener('keydown', cancelOnEscape)
+}
+function cancelOnEscape(event: KeyboardEvent) {
+  if (event.key === 'Escape') endDrag(true)
+}
+function moveDrag(event: PointerEvent) {
+  const d = dragging.value
+  if (!d) return
+  // Kept within the table, from the first row's top to the last row's bottom.
+  const first = d.rows[0]
+  const last = d.rows[d.rows.length - 1]
+  const own = d.rows[d.from]
+  const dy = Math.min(Math.max(event.pageY - d.startY, first.top - own.top), last.top + last.height - own.top - own.height)
+  const next = { ...d, dy }
+  dragging.value = { ...next, to: targetAt(next) }
+}
+function endDrag(cancel = false) {
+  window.removeEventListener('keydown', cancelOnEscape)
+  const d = dragging.value
+  if (!d) return
+  // Rows glide from where they're shown to their new places.
+  glide(() => {
+    dragging.value = null
+    if (!cancel && d.from !== d.to) move(d.from, d.to)
+  })
+}
+/**
+ * Runs `change`, then animates every row from where it was to where it is
+ * now (FLIP: first, last, invert, play).
+ */
+function glide(change: () => void) {
+  if (reducedMotion()) return change()
+  const before = new Map(rowElements().map((el) => [el.dataset.rowKey, el.getBoundingClientRect().top]))
+  change()
+  void nextTick(() => {
+    const els = rowElements()
+    for (const el of els) {
+      const was = before.get(el.dataset.rowKey)
+      const by = was === undefined ? 0 : was - el.getBoundingClientRect().top
+      if (Math.abs(by) < 1) continue
+      el.style.transition = 'none'
+      el.style.transform = `translateY(${by}px)`
+    }
+    // One reflow so the rows start from their old places, then play.
+    void tbody.value?.offsetHeight
+    for (const el of els) {
+      if (!el.style.transform) continue
+      el.style.transition = `transform ${glideMs}ms ${glideEase}`
+      el.style.transform = ''
+      el.addEventListener('transitionend', () => (el.style.transition = ''), { once: true })
+    }
+  })
+}
+const glideMs = 200
+const glideEase = 'cubic-bezier(0.2, 0, 0, 1)'
+function move(from: number, to: number, refocus = false) {
+  if (to < 0 || to >= shownRows.value.length || from === to) return
+  const key = keyOf(shownRows.value[from], from)
+  emit('reorder', from, to)
+  announcement.value = t('ui.table.moved', { n: to + 1, total: shownRows.value.length })
+  // Keyboard moves keep the focus on the moved row's handle.
+  if (refocus)
+    void nextTick(() =>
+      tbody.value?.querySelector<HTMLElement>(`[data-reorder-handle="${CSS.escape(String(key))}"]`)?.focus()
+    )
+}
+function onHandleKey(event: KeyboardEvent, index: number) {
+  const by = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0
+  if (!by) return
+  event.preventDefault()
+  const key = keyOf(shownRows.value[index], index)
+  lift(key)
+  glide(() => move(index, index + by, true))
+  setDown(key)
+}
+/** A row picked up by a keyboard or menu move: lifted like a dragged row. */
+const lifted = ref<string | number | null>(null)
+let setDownTimer: ReturnType<typeof setTimeout> | undefined
+function lift(key: string | number) {
+  if (reducedMotion()) return
+  clearTimeout(setDownTimer)
+  lifted.value = key
+}
+function setDown(key: string | number) {
+  clearTimeout(setDownTimer)
+  setDownTimer = setTimeout(() => {
+    if (lifted.value === key) lifted.value = null
+  }, glideMs)
+}
+/**
+ * Moves a row as if it were dragged there: picked up, slid into place and
+ * set down. Given to every cell slot as `move(to)`, e.g. for a menu's
+ * "Move up".
+ */
+function moveRow(from: number, to: number) {
+  if (to < 0 || to >= shownRows.value.length || from === to) return
+  const key = keyOf(shownRows.value[from], from)
+  if (reducedMotion()) return move(from, to)
+  lift(key)
+  // Picked up first (the lift fades in), then moved.
+  clearTimeout(setDownTimer)
+  setDownTimer = setTimeout(() => {
+    glide(() => move(from, to))
+    setDown(key)
+  }, liftMs)
+}
+const liftMs = 120
+/**
+ * While dragging: the dragged row follows the pointer, lifted above the
+ * rest, and the rows it passes slide out of its way.
+ */
+function dragStyle(index: number) {
+  const d = dragging.value
+  if (!d) return undefined
+  if (index === d.from) return { transform: `translateY(${d.dy}px)` }
+  const h = d.rows[d.from].height
+  const shift = d.from < d.to && index > d.from && index <= d.to ? -h : d.to < d.from && index >= d.to && index < d.from ? h : 0
+  return { transform: shift ? `translateY(${shift}px)` : '', transition: reducedMotion() ? 'none' : `transform ${glideMs}ms ${glideEase}` }
+}
+// The lift fades in and out, like hover states.
+const liftFade = '[&>*]:transition-[background-color,box-shadow,border-color] [&>*]:duration-150 motion-reduce:[&>*]:transition-none'
+// Lifted: a solid background and a shadow above and below, on every cell
+// (a row's own background and shadow don't paint reliably), and no border.
+const draggedRow =
+  'relative z-2 [&>*]:bg-surface-elevated [&>*]:border-b-transparent! [&>*]:shadow-[0_8px_12px_-8px_rgb(0_0_0/0.25),0_-8px_12px_-8px_rgb(0_0_0/0.25)]'
+// Above the row's link overlays, like the checkbox cell, and draggable all
+// over (touch-none: a finger drags the row, not the page).
+const handleCell = 'group/handle relative z-1 w-0 cursor-grab touch-none select-none active:cursor-grabbing'
+const handleButton = [
+  '-mx-1 flex cursor-[inherit] items-center rounded p-1 text-ink/45 transition-colors group-hover/handle:text-ink',
+  'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus forced-colors:not-focus-visible:outline-0'
+]
 
 function keyOf(row: Row, index: number) {
   if (typeof props.rowKey === 'function') return props.rowKey(row, index)
@@ -240,7 +432,11 @@ onMounted(() => {
     if (scroller.value.firstElementChild) observer.observe(scroller.value.firstElementChild)
   }
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.removeEventListener('keydown', cancelOnEscape)
+  clearTimeout(setDownTimer)
+})
 </script>
 
 <template>
@@ -262,6 +458,9 @@ onBeforeUnmount(() => observer?.disconnect())
 
       <thead :class="cn(stickyHeader && 'sticky top-0 z-10 bg-surface', ui?.header)">
         <tr>
+          <th v-if="reorderable" scope="col" :class="cn('border-b border-ink/10', cellPadding, 'w-0')">
+            <span class="sr-only">{{ t('ui.table.reorder') }}</span>
+          </th>
           <th
             v-if="selectable"
             scope="col"
@@ -310,12 +509,12 @@ onBeforeUnmount(() => observer?.disconnect())
         </tr>
       </thead>
 
-      <tbody :class="cn(loading && shownRows.length && 'opacity-50 transition-opacity')">
+      <tbody ref="tbody" :class="cn(loading && shownRows.length && 'opacity-50 transition-opacity')">
         <tr v-if="!shownRows.length">
           <td :colspan="colspan" class="px-4 py-8 text-center text-ink/65">
             <span v-if="loading" class="inline-flex items-center gap-2">
               <Spinner size="sm" />
-              Loading…
+              {{ t('ui.table.loading') }}
             </span>
             <slot v-else name="empty">
               <EmptyState size="sm" :description="emptyText ?? t('ui.table.empty')" class="p-0" />
@@ -325,8 +524,40 @@ onBeforeUnmount(() => observer?.disconnect())
         <tr
           v-for="(row, index) in shownRows"
           :key="keyOf(row, index)"
-          :class="cn('group/row', actionFor(row, index) && linkedRowClass, ui?.row)"
+          data-row
+          :data-row-key="keyOf(row, index)"
+          :style="dragStyle(index)"
+          :class="
+            cn(
+              'group/row',
+              actionFor(row, index) && linkedRowClass,
+              reorderable && liftFade,
+              (dragging?.from === index || lifted === keyOf(row, index)) && draggedRow,
+              ui?.row
+            )
+          "
         >
+          <!-- The whole cell is the drag handle (like the checkbox cell); the
+               button in it is for keyboard users. -->
+          <td
+            v-if="reorderable"
+            :class="cn('border-b border-ink/10 align-middle', !inset && 'group-last/row:border-b-0', cellPadding, handleCell)"
+            @pointerdown="startDrag($event, index)"
+            @pointermove="moveDrag"
+            @pointerup="endDrag()"
+            @pointercancel="endDrag(true)"
+          >
+            <button
+              type="button"
+              :data-reorder-handle="keyOf(row, index)"
+              :aria-label="t('ui.table.reorderRow', { n: index + 1 })"
+              :aria-describedby="hintId"
+              :class="handleButton"
+              @keydown="onHandleKey($event, index)"
+            >
+              <GripVertical class="size-4" aria-hidden="true" />
+            </button>
+          </td>
           <td
             v-if="selectable"
             :class="cn('border-b border-ink/10 align-middle', !inset && 'group-last/row:border-b-0', cellPadding, canSelect(row) && selectCell)"
@@ -372,11 +603,11 @@ onBeforeUnmount(() => observer?.disconnect())
               data-row-link
               :class="cn(rowLinkClass, actionFor(row, index)!.is === 'button' && rowButtonClass)"
             >
-              <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :index="index">
+              <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :index="index" :move="(to: number) => moveRow(index, to)">
                 {{ row[column.key] ?? '' }}
               </slot>
             </component>
-            <slot v-else :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :index="index">
+            <slot v-else :name="`cell-${column.key}`" :row="row" :value="row[column.key]" :index="index" :move="(to: number) => moveRow(index, to)">
               {{ row[column.key] ?? '' }}
             </slot>
           </component>
@@ -402,5 +633,9 @@ onBeforeUnmount(() => observer?.disconnect())
         <slot name="footer" />
       </tfoot>
     </table>
+    <template v-if="reorderable">
+      <span :id="hintId" class="sr-only">{{ t('ui.table.reorderHint') }}</span>
+      <span class="sr-only" role="status" aria-live="polite">{{ announcement }}</span>
+    </template>
   </div>
 </template>

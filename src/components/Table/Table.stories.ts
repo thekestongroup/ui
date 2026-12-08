@@ -7,7 +7,7 @@ import Button from "../Button/Button.vue";
 import Card from "../Card/Card.vue";
 import EmptyState from "../EmptyState/EmptyState.vue";
 import Table, { type TableProps } from "./Table.vue";
-import type { TableColumn, TableSort } from "./table";
+import { moveItem, type TableColumn, type TableSort } from "./table";
 
 type Applicant = {
   id: number;
@@ -345,4 +345,46 @@ export const SelectableRows: Story = {
         <p class="text-sm">Selected: <code>{{ selected.join(', ') || 'none' }}</code> · Opened: <code>{{ opened || 'none' }}</code></p>
       </div>`,
   }),
+};
+
+/**
+ * Reorderable: a drag handle at the start of each row, for rules checked
+ * first to last. Drag a handle, or focus it and press the up and down arrow
+ * keys. The table reports `@reorder` (from, to) and `moveItem` does the move.
+ * Keep "Move up" and "Move down" in each row's menu too.
+ */
+export const Reorderable: Story = {
+  render: () => ({
+    components: { Table, Card, Badge },
+    setup() {
+      type Rule = { id: string; name: string; applies: string; allow: boolean };
+      const rules = ref<Rule[]>([
+        { id: "1", name: "Contractors", applies: "Groups: Contractors", allow: false },
+        { id: "2", name: "Managers and support", applies: "Groups: Managers, Support team", allow: true },
+        { id: "3", name: "Office network", applies: "IP addresses: 203.0.113.0/24", allow: true },
+      ]);
+      const ruleColumns: TableColumn<Rule>[] = [
+        { key: "name", label: "Rule", rowHeader: true },
+        { key: "applies", label: "Applies to", nowrap: false },
+        { key: "allow", label: "Then" },
+      ];
+      const reorder = (from: number, to: number) => (rules.value = moveItem(rules.value, from, to));
+      return { rules, ruleColumns, reorder };
+    },
+    template: `
+      <Card title="Rules" description="Checked in order: the first that matches someone decides." padding="none">
+        <Table inset reorderable :columns="ruleColumns" :rows="rules" row-key="id" caption="Rules" @reorder="reorder">
+          <template #cell-name="{ row, index }"><span class="text-ink/65">{{ index + 1 }}.</span> {{ row.name }}</template>
+          <template #cell-allow="{ row }"><Badge size="sm" :color="row.allow ? 'green' : 'basic'">{{ row.allow ? 'Can edit' : "Can't edit" }}</Badge></template>
+        </Table>
+      </Card>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("button", { name: "Move row 1" });
+    handle.focus();
+    await userEvent.keyboard("{ArrowDown}");
+    const rows = canvas.getAllByRole("row");
+    await expect(rows[2]).toHaveTextContent("Contractors");
+  },
 };
