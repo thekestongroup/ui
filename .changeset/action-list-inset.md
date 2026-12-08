@@ -13,3 +13,5 @@ Menu: items can have a `hint`, shown in a tooltip on hover or focus and read out
 AppShell: the mobile menu's title bar shows the header's `logo` (or `lockup`) too, so it looks the same as the header.
 
 Slideover: a title with no description is centred on the close button, not at its top.
+
+Button: small buttons on touch screens get wider padding to match their 44px height, so the space round their text is even.

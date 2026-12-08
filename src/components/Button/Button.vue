@@ -193,8 +193,11 @@ const statuses: Record<ButtonStatus, string> = {
 }
 
 // Corners: 4px for small and medium (matching form fields), 6px for large.
+// On touch screens a small button is 44px tall (base): wider padding there
+// too, so the space round its text is even (about 12px each side), not just
+// taller.
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'px-2 py-1 text-xs [&_svg]:size-3.5 gap-1 rounded',
+  sm: 'px-2 py-1 pointer-coarse:px-3 text-xs [&_svg]:size-3.5 gap-1 pointer-coarse:gap-1.5 rounded',
   md: 'px-4 py-2 text-sm [&_svg]:size-4 gap-2 rounded',
   lg: 'px-6 py-3 text-base [&_svg]:size-5 gap-3 rounded'
 }
