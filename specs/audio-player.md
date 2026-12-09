@@ -35,7 +35,7 @@
 | waveform | number[] | — | Heights from 0 to 1. The bar becomes a waveform that fills as it plays. |
 | rate | number | 1 | Playback speed, `v-model:rate`. |
 
-Events: `play`, `pause`, `ended`.
+Events: `play`, `pause`, `ended`, and `timeupdate` (the position in seconds, a few times a second while playing and on seeking).
 
 ## States
 

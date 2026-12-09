@@ -99,6 +99,8 @@ const emit = defineEmits<{
   play: []
   pause: []
   ended: []
+  /** The position moved, in seconds: a few times a second while playing, and on seeking. */
+  timeupdate: [seconds: number]
 }>()
 
 const { t, locale } = useI18n()
@@ -266,7 +268,9 @@ const on = {
     emit('ended')
   },
   timeupdate() {
-    if (audio.value && !dragging.value && !measuring && !playing.value) position.value = audio.value.currentTime
+    if (!audio.value || measuring) return
+    if (!dragging.value && !playing.value) position.value = audio.value.currentTime
+    emit('timeupdate', audio.value.currentTime)
   },
   loadedmetadata() {
     const el = audio.value
