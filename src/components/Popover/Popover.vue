@@ -111,8 +111,14 @@ function hoverClose(event: PointerEvent) {
   clearTimeout(openTimer)
   closeTimer = setTimeout(() => setOpen(false), Math.max(props.closeDelay, 100))
 }
+// Opened with a mouse, pen or finger (not a key): see focusPanel.
+let openedByPointer = false
 function triggerPointerDown() {
+  openedByPointer = true
   if (props.mode === 'hover') pinOnNextToggle = isOpen.value && !pinned
+}
+function triggerKeyDown() {
+  openedByPointer = false
 }
 onBeforeUnmount(() => {
   clearTimeout(openTimer)
@@ -151,6 +157,14 @@ function keepFocus(event: Event) {
   if (props.mode === 'hover') event.preventDefault()
 }
 
+// Opened from the keyboard, focus goes to the first thing in the panel (with
+// its focus ring, so you can see where you are). Opened with a pointer, it
+// stays on the trigger: Tab still goes into the panel, but nothing in it
+// looks selected that you didn't pick.
+function focusPanel(event: Event) {
+  if (props.mode === 'hover' || openedByPointer) event.preventDefault()
+}
+
 const portalTarget = () =>
   typeof props.portal === 'string' || props.portal instanceof HTMLElement ? props.portal : undefined
 </script>
@@ -165,6 +179,7 @@ const portalTarget = () =>
       v-if="$slots.default"
       as-child
       @pointerdown="triggerPointerDown"
+      @keydown="triggerKeyDown"
       @pointerenter="hoverOpen"
       @pointerleave="hoverClose"
     >
@@ -179,7 +194,7 @@ const portalTarget = () =>
         @pointerleave="hoverClose"
         @escape-key-down="preventDismiss"
         @interact-outside="preventDismiss"
-        @open-auto-focus="keepFocus"
+        @open-auto-focus="focusPanel"
         @close-auto-focus="keepFocus"
       >
         <slot name="content" :close="close" />

@@ -56,7 +56,10 @@ export const en = {
       menu: 'Menu',
       signIn: 'Sign in',
       account: 'Account: {name}',
-      accountWithInitials: '{initials}, account: {name}'
+      accountWithInitials: '{initials}, account: {name}',
+      accountSettings: 'Account settings',
+      switchAccount: 'Switch account',
+      signOut: 'Sign out'
     },
     input: {
       maxLength: 'Must be {count} characters or fewer',
