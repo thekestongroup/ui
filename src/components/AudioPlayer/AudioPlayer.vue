@@ -39,6 +39,10 @@ import Spinner from '../Spinner/Spinner.vue'
  *
  * Only one player plays at a time: starting one pauses any other that's
  * playing (and a player pauses when a video on the page starts).
+ *
+ * It keeps track of which parts have been listened to (`v-model:listened`,
+ * ranges in seconds) and shows them in the accent colour, so a part that was
+ * skipped stays grey. Save them to show the same next time.
  */
 export interface AudioPlayerProps {
   /** The recording's address. */
@@ -61,6 +65,12 @@ export interface AudioPlayerProps {
    * The bar becomes a waveform that fills as it plays. Leave it out for a line.
    */
   waveform?: number[]
+  /**
+   * Someone else's position in seconds, e.g. a friend listening right now:
+   * shown as a line on the bar in its own colour. Pair it with their
+   * `listened` parts to show their progress live. Not seekable.
+   */
+  marker?: number
   class?: HTMLAttributes['class']
 }
 
@@ -70,6 +80,13 @@ const props = withDefaults(defineProps<AudioPlayerProps>(), {
 
 /** Playback speed. Use `v-model:rate` to keep someone's choice between recordings. */
 const rate = defineModel<number>('rate', { default: 1 })
+
+/**
+ * The parts listened to, as [start, end] in seconds, sorted and joined up.
+ * Updated as it plays (every few seconds, and on pause, seeking and the end);
+ * pass saved ones back to show them.
+ */
+const listened = defineModel<Array<[number, number]>>('listened', { default: () => [] })
 
 const emit = defineEmits<{
   play: []
@@ -153,9 +170,51 @@ watch(rate, (r) => audio.value && (audio.value.playbackRate = r))
 // (`timeupdate` only comes four times a second).
 let frame = 0
 function follow() {
-  if (audio.value && !dragging.value && !measuring) position.value = audio.value.currentTime
+  if (audio.value && !dragging.value && !measuring) {
+    position.value = audio.value.currentTime
+    hear(position.value)
+  }
   frame = requestAnimationFrame(follow)
 }
+
+// ── Listened ────────────────────────────────────────────────────────────────
+// The part being heard right now, from where playing started (or carried on
+// from) to the position. It joins `listened` every few seconds, and when
+// playing stops or jumps.
+const hearing = ref<[number, number]>()
+// Joins ranges that overlap or nearly touch (a frame apart).
+function joined(ranges: Array<[number, number]>) {
+  const sorted = ranges.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0])
+  const out: Array<[number, number]> = []
+  for (const [a, b] of sorted) {
+    const last = out.at(-1)
+    if (last && a <= last[1] + 0.25) last[1] = Math.max(last[1], b)
+    else out.push([a, b])
+  }
+  return out
+}
+function keep() {
+  const h = hearing.value
+  if (h && h[1] - h[0] > 0.05) listened.value = joined([...listened.value, [h[0], h[1]]])
+  hearing.value = h ? [h[1], h[1]] : undefined
+}
+function hear(at: number) {
+  const h = hearing.value
+  // A jump (seeking, or the browser skipping): start a new part.
+  if (!h || at < h[1] - 0.05 || at - h[1] > 1.5) {
+    keep()
+    hearing.value = [at, at]
+    return
+  }
+  hearing.value = [h[0], at]
+  if (at - h[0] >= 3) keep()
+}
+function stopHearing() {
+  keep()
+  hearing.value = undefined
+}
+const heard = computed(() => joined([...listened.value, ...(hearing.value ? [hearing.value] : [])]))
+const isHeard = (seconds: number) => heard.value.some(([a, b]) => seconds >= a && seconds <= b)
 
 const on = {
   play() {
@@ -174,6 +233,7 @@ const on = {
     if (audio.value?.paused) waiting.value = false
   },
   pause() {
+    stopHearing()
     playing.value = false
     waiting.value = false
     cancelAnimationFrame(frame)
@@ -181,6 +241,9 @@ const on = {
     emit('pause')
   },
   ended() {
+    // Heard to the very end (the last frame may not have been followed).
+    if (hearing.value && length.value) hearing.value = [hearing.value[0], length.value]
+    stopHearing()
     // Back to the start, ready to play again.
     if (audio.value) audio.value.currentTime = 0
     position.value = 0
@@ -230,6 +293,7 @@ watch(
 
 onMounted(() => audio.value && register(audio.value))
 onBeforeUnmount(() => {
+  stopHearing()
   cancelAnimationFrame(frame)
   if (audio.value) unregister(audio.value)
 })
@@ -238,6 +302,7 @@ onBeforeUnmount(() => {
 function seek(seconds: number) {
   if (!length.value) return
   const to = Math.min(Math.max(seconds, 0), length.value)
+  stopHearing()
   position.value = to
   // Before anything has loaded, the browser keeps this as where to start.
   if (audio.value) audio.value.currentTime = to
@@ -283,12 +348,25 @@ function onPointerup(event: PointerEvent) {
 }
 
 // ── Waveform ────────────────────────────────────────────────────────────────
-// A bar is played once the position has reached its middle.
+// A bar is heard once its middle has been listened to.
 const bars = computed(() =>
   (props.waveform ?? []).map((h, i, all) => ({
     height: `${Math.round(Math.min(Math.max(h, 0.08), 1) * 100)}%`,
-    played: fraction.value > 0 && fraction.value >= (i + 0.5) / all.length
+    heard: !!length.value && isHeard(((i + 0.5) / all.length) * length.value)
   }))
+)
+// Someone else's position, as a percentage along the bar.
+const markerAt = computed(() =>
+  props.marker !== undefined && length.value ? `${(Math.min(Math.max(props.marker, 0), length.value) / length.value) * 100}%` : undefined
+)
+// The heard parts of the line, as start and width percentages.
+const heardParts = computed(() =>
+  length.value
+    ? heard.value.map(([a, b]) => ({
+        start: `${(Math.min(a, length.value!) / length.value!) * 100}%`,
+        width: `${((Math.min(b, length.value!) - Math.min(a, length.value!)) / length.value!) * 100}%`
+      }))
+    : []
 )
 </script>
 
@@ -361,21 +439,37 @@ const bars = computed(() =>
       @pointerup="onPointerup"
       @pointercancel="onPointerup"
     >
-      <div v-if="waveform?.length" ref="rail" class="flex h-6 w-full items-center justify-between gap-0.5" aria-hidden="true">
+      <div v-if="waveform?.length" ref="rail" class="relative flex h-6 w-full items-center justify-between gap-0.5" aria-hidden="true">
         <span
           v-for="(bar, i) in bars"
           :key="i"
           :class="
             cn(
               'max-w-0.5 min-w-px flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none',
-              bar.played ? 'bg-accent' : 'bg-ink/25'
+              bar.heard ? 'bg-accent' : 'bg-ink/25'
             )
           "
           :style="{ height: bar.height }"
         />
+        <!-- Where it's up to. -->
+        <span
+          v-if="length && (playing || position > 0)"
+          class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-ink rtl:translate-x-1/2"
+          :style="{ insetInlineStart: `${fraction * 100}%` }"
+        />
+        <span
+          v-if="markerAt"
+          class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-green-fg ring-2 ring-surface transition-[inset-inline-start] duration-1000 ease-linear motion-reduce:transition-none rtl:translate-x-1/2"
+          :style="{ insetInlineStart: markerAt }"
+        />
       </div>
       <div v-else ref="rail" class="relative h-1 w-full rounded-full bg-ink/15" aria-hidden="true">
-        <div class="absolute inset-y-0 start-0 rounded-full bg-accent" :style="{ width: `${fraction * 100}%` }" />
+        <div
+          v-for="(part, i) in heardParts"
+          :key="i"
+          class="absolute inset-y-0 rounded-full bg-accent"
+          :style="{ insetInlineStart: part.start, width: part.width }"
+        />
         <div
           :class="
             cn(
@@ -386,6 +480,11 @@ const bars = computed(() =>
             )
           "
           :style="{ insetInlineStart: `${fraction * 100}%` }"
+        />
+        <div
+          v-if="markerAt"
+          class="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-fg ring-2 ring-surface transition-[inset-inline-start] duration-1000 ease-linear motion-reduce:transition-none rtl:translate-x-1/2"
+          :style="{ insetInlineStart: markerAt }"
         />
       </div>
     </div>

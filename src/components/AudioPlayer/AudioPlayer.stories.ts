@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import Card from '../Card/Card.vue'
 import AudioPlayer, { type AudioPlayerProps } from './AudioPlayer.vue'
 // Short spoken clips to try it with (Storybook only; not in the package).
@@ -29,9 +29,50 @@ type Story = StoryObj<typeof meta>
 /** Playground: a voice message. Press play, drag or click the bar, or focus it and use the arrow keys. */
 export const Default: Story = {}
 
-/** With `waveform`: the bar is the recording's shape and fills as it plays. */
+/** With `waveform`: the bar is the recording's shape, and the parts listened to are coloured in as it plays. */
 export const Waveform: Story = {
   args: { waveform },
+}
+
+/**
+ * Watching a friend listen: their `listened` parts and `marker` (their
+ * position), updated live as they play it, e.g. from your app's live events.
+ * Here a timer stands in for them.
+ */
+export const FriendListening: Story = {
+  render: (args) => ({
+    components: { AudioPlayer },
+    setup() {
+      const at = ref(0)
+      const listened = ref<Array<[number, number]>>([])
+      const timer = setInterval(() => {
+        at.value = at.value >= 10.5 ? 0 : at.value + 1
+        if (at.value) listened.value = [[0, at.value]]
+        else listened.value = []
+      }, 1000)
+      onUnmounted(() => clearInterval(timer))
+      return { args, at, listened, waveform }
+    },
+    template: `<AudioPlayer v-bind="args" :waveform="waveform" :listened="listened" :marker="at" />`,
+  }),
+}
+
+/**
+ * Listened to before: `v-model:listened` (here the start and a bit in the
+ * middle) shows what's been heard, and skipped parts stay grey. It updates as
+ * it plays; save it to show the same next time.
+ */
+export const Listened: Story = {
+  render: (args) => ({
+    components: { AudioPlayer },
+    setup: () => ({ args, listened: ref<Array<[number, number]>>([[0, 3], [5.5, 7]]) }),
+    template: `<div class="flex flex-col gap-3">
+      <AudioPlayer v-bind="args" :waveform="waveform" v-model:listened="listened" />
+      <AudioPlayer v-bind="args" label="Voice message from Sam (line)" v-model:listened="listened" />
+      <p class="text-xs text-ink/65">Listened: {{ listened.map(([a, b]) => a.toFixed(1) + '–' + b.toFixed(1) + 's').join(', ') || 'nothing yet' }}</p>
+    </div>`,
+    data: () => ({ waveform }),
+  }),
 }
 
 /**
