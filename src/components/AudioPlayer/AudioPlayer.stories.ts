@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { ref } from 'vue'
+import Card from '../Card/Card.vue'
 import AudioPlayer, { type AudioPlayerProps } from './AudioPlayer.vue'
 // Short spoken clips to try it with (Storybook only; not in the package).
 import voiceNote from '../../../.storybook/assets/voice-note.m4a?url'
@@ -57,4 +58,34 @@ export const Conversation: Story = {
 /** The recording couldn't be loaded: pressing play tries again. */
 export const Failed: Story = {
   args: { src: '/missing-recording.m4a', label: 'Voice message from Sam' },
+}
+
+/**
+ * Its outline and surface make it fit anywhere: on the page background, in a
+ * chat message (shown hovered), and on a card.
+ */
+export const Placements: Story = {
+  render: () => ({
+    components: { AudioPlayer, Card },
+    setup: () => ({ voiceNote, shortNote }),
+    template: `
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-2 rounded-lg bg-background p-4">
+          <p class="text-xs text-ink/65">Page background</p>
+          <AudioPlayer :src="voiceNote" label="Voice message from Sam" class="max-w-sm" />
+        </div>
+        <div class="flex rounded-lg bg-hover p-3">
+          <div class="flex min-w-0 flex-1 flex-col gap-1">
+            <p class="text-sm font-bold">Sam Patel <span class="text-xs font-normal text-ink/65">Today at 09:41</span></p>
+            <AudioPlayer :src="shortNote" label="Voice message from Sam" class="max-w-sm" />
+          </div>
+        </div>
+        <Card>
+          <div class="flex flex-col gap-2">
+            <p class="text-sm font-bold">Recording from the meeting</p>
+            <AudioPlayer :src="voiceNote" label="Recording from the meeting" />
+          </div>
+        </Card>
+      </div>`,
+  }),
 }

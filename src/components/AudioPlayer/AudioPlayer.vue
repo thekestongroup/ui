@@ -34,6 +34,9 @@ import Spinner from '../Spinner/Spinner.vue'
  * 2×). Use it instead of the browser's own `<audio controls>`, which looks
  * different in every browser and can't be translated.
  *
+ * It's an outlined pill with its own surface, so it looks the same on the
+ * page background, in a hovered message row or on a card.
+ *
  * Only one player plays at a time: starting one pauses any other that's
  * playing (and a player pauses when a video on the page starts).
  */
@@ -294,7 +297,14 @@ const bars = computed(() =>
     role="group"
     :aria-label="label"
     :aria-busy="waiting || undefined"
-    :class="cn('flex w-full min-w-0 items-center gap-2', props.class)"
+    :class="
+      cn(
+        // A self-contained pill: its own outline and surface, so it sits
+        // well on the page, in a hovered message row or on a card.
+        'flex w-full min-w-0 items-center gap-2 rounded-full border border-ink/10 bg-surface py-1 ps-1 pe-2 text-ink',
+        props.class
+      )
+    "
   >
     <audio
       ref="audio"
@@ -316,7 +326,7 @@ const bars = computed(() =>
     <Button
       variant="primary"
       square
-      class="shrink-0"
+      class="shrink-0 rounded-full"
       :aria-label="playing ? t('ui.audioPlayer.pause') : t('ui.audioPlayer.play')"
       @click="toggle"
     >
@@ -387,7 +397,7 @@ const bars = computed(() =>
     <Button
       variant="ghost"
       size="sm"
-      class="shrink-0 tabular-nums"
+      class="shrink-0 rounded-full tabular-nums"
       :aria-label="t('ui.audioPlayer.speed', { rate: rateText })"
       @click="cycleRate"
     >
