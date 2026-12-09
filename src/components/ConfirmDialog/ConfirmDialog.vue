@@ -63,6 +63,8 @@ const emit = defineEmits<{
 defineSlots<{
   default?(): unknown
   description?(): unknown
+  /** Under the buttons, e.g. a quiet link: "No, don't ask me again". */
+  footer?(): unknown
 }>()
 
 const busy = computed(() => props.status === 'loading')
@@ -125,6 +127,9 @@ function onOpenChange(value: boolean) {
           >
             {{ confirmLabel ?? t('ui.confirmDialog.confirm') }}
           </Button>
+        </div>
+        <div v-if="$slots.footer" class="flex justify-center text-sm sm:justify-end">
+          <slot name="footer" />
         </div>
       </AlertDialogContent>
     </AlertDialogPortal>

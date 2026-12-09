@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { Trash2 } from '@lucide/vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 import Button from '../Button/Button.vue'
+import Link from '../Link/Link.vue'
 import type { ButtonStatus } from '../Button/Button.vue'
 
 const meta = {
@@ -51,4 +52,27 @@ export const NotDangerous: Story = {
     confirmLabel: 'Leave',
     danger: false,
   },
+}
+
+/** A quiet way out under the buttons (the `footer` slot), e.g. "No, don't ask me again". */
+export const WithFooter: Story = {
+  args: {
+    title: 'Don’t miss out',
+    description: 'Turn on notifications to stay connected. We’ll let you know when friends message you or mention you.',
+    confirmLabel: 'Turn on notifications',
+    cancelLabel: 'Not now',
+    danger: false,
+  },
+  render: (args) => ({
+    components: { ConfirmDialog, Button, Link },
+    setup() {
+      const open = ref(false)
+      return { args, open }
+    },
+    template: `
+      <ConfirmDialog v-bind="args" v-model:open="open" @confirm="open = false">
+        <Button>Ask about notifications</Button>
+        <template #footer><Link as="button" @click="open = false">No, don’t ask me again</Link></template>
+      </ConfirmDialog>`,
+  }),
 }
