@@ -422,8 +422,31 @@ function onPointerup(event: PointerEvent) {
 
 // ── Waveform ────────────────────────────────────────────────────────────────
 // A bar is heard once its middle has been listened to.
+// As many bars as fit (at least 1px each with a 2px gap): in a narrow space
+// neighbouring levels are merged (the loudest of them), so the waveform
+// never runs under the time.
+const railWidth = ref(0)
+let resize: ResizeObserver | undefined
+// The rail changes when a waveform arrives (the line becomes bars).
+watch(rail, (el) => {
+  resize?.disconnect()
+  if (!el || typeof ResizeObserver === 'undefined') return
+  resize ??= new ResizeObserver(([e]) => (railWidth.value = e?.contentRect.width ?? 0))
+  resize.observe(el)
+})
+onBeforeUnmount(() => resize?.disconnect())
+const levels = computed(() => {
+  const all = props.waveform ?? []
+  const fit = railWidth.value ? Math.max(Math.floor((railWidth.value + 2) / 3), 1) : all.length
+  if (all.length <= fit) return all
+  return Array.from({ length: fit }, (_, i) => {
+    const a = Math.floor((i * all.length) / fit)
+    const b = Math.max(Math.floor(((i + 1) * all.length) / fit), a + 1)
+    return Math.max(...all.slice(a, b))
+  })
+})
 const bars = computed(() =>
-  (props.waveform ?? []).map((h, i, all) => ({
+  levels.value.map((h, i, all) => ({
     height: `${Math.round(Math.min(Math.max(h, 0.08), 1) * 100)}%`,
     heard: !!length.value && within(heard.value, ((i + 0.5) / all.length) * length.value),
     theirs: !!length.value && within(theirs.value, ((i + 0.5) / all.length) * length.value),
@@ -589,7 +612,7 @@ const loadedParts = computed(() => parts(buffered.value))
       @pointerup="onPointerup"
       @pointercancel="onPointerup"
     >
-      <div v-if="waveform?.length" ref="rail" class="relative flex h-6 w-full items-center justify-between gap-0.5" aria-hidden="true">
+      <div v-if="waveform?.length" ref="rail" class="relative flex h-6 w-full min-w-0 items-center justify-between gap-0.5" aria-hidden="true">
         <span
           v-for="(bar, i) in bars"
           :key="i"
