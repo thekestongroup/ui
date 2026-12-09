@@ -16,6 +16,15 @@ export const en = {
       birthdayTomorrow: 'Birthday tomorrow',
       birthdayInDays: 'Birthday in {days} days'
     },
+    audioPlayer: {
+      play: 'Play',
+      pause: 'Pause',
+      seek: 'Position',
+      position: '{current} of {total}',
+      // Start with what the button shows, so voice control ("click 1.5×") finds it.
+      speed: '{rate} speed',
+      failed: "Couldn't play this recording"
+    },
     appShell: {
       menu: 'Menu',
       expandSidebar: 'Expand sidebar',

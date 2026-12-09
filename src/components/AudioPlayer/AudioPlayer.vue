@@ -1,0 +1,397 @@
+<script lang="ts">
+// Only one player plays at a time. Every AudioPlayer's <audio> is listed here,
+// and when any audio or video on the page starts (another player, a video),
+// the players that aren't it pause. `play` doesn't bubble, so listen while
+// capturing, once for the whole page.
+const players = new Set<HTMLAudioElement>()
+let listening = false
+function pauseOthers(event: Event) {
+  for (const audio of players) if (audio !== event.target && !audio.paused) audio.pause()
+}
+function register(audio: HTMLAudioElement) {
+  players.add(audio)
+  if (!listening && typeof document !== 'undefined') {
+    document.addEventListener('play', pauseOthers, true)
+    listening = true
+  }
+}
+function unregister(audio: HTMLAudioElement) {
+  players.delete(audio)
+}
+</script>
+
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { computed, onBeforeUnmount, onMounted, ref, watch, type HTMLAttributes } from 'vue'
+import { Pause, Play } from '@lucide/vue'
+import { cn } from '../../lib/cn'
+import Button from '../Button/Button.vue'
+import Spinner from '../Spinner/Spinner.vue'
+
+/**
+ * Plays a short recording, such as a voice message: a play / pause button, a
+ * bar to see and move the position, the time, and a speed button (1×, 1.5×,
+ * 2×). Use it instead of the browser's own `<audio controls>`, which looks
+ * different in every browser and can't be translated.
+ *
+ * Only one player plays at a time: starting one pauses any other that's
+ * playing (and a player pauses when a video on the page starts).
+ */
+export interface AudioPlayerProps {
+  /** The recording's address. */
+  src: string
+  /** What it is, e.g. "Voice message from Sam". Its accessible name; not shown. */
+  label: string
+  /**
+   * Its length in seconds, if you know it. Shown before the recording loads
+   * (with `preload="none"` nothing loads until play), and used when the file
+   * doesn't say (recordings straight from a browser often don't).
+   */
+  duration?: number
+  /**
+   * How much to load before play: `metadata` (the length, the default),
+   * `none` (nothing, e.g. to save mobile data) or `auto` (the whole file).
+   */
+  preload?: 'none' | 'metadata' | 'auto'
+  /**
+   * Heights of the recording's waveform, each from 0 to 1, e.g. 40 of them.
+   * The bar becomes a waveform that fills as it plays. Leave it out for a line.
+   */
+  waveform?: number[]
+  class?: HTMLAttributes['class']
+}
+
+const props = withDefaults(defineProps<AudioPlayerProps>(), {
+  preload: 'metadata'
+})
+
+/** Playback speed. Use `v-model:rate` to keep someone's choice between recordings. */
+const rate = defineModel<number>('rate', { default: 1 })
+
+const emit = defineEmits<{
+  play: []
+  pause: []
+  ended: []
+}>()
+
+const { t, locale } = useI18n()
+
+const RATES = [1, 1.5, 2]
+// Arrow keys move 5 seconds; Page Up / Page Down a tenth of the recording.
+const STEP = 5
+
+const audio = ref<HTMLAudioElement>()
+const track = ref<HTMLElement>()
+// The line or waveform inside the bar, measured for pointer positions.
+const rail = ref<HTMLElement>()
+const playing = ref(false)
+// Asked to play, but the audio isn't ready yet.
+const waiting = ref(false)
+const failed = ref(false)
+const position = ref(0)
+const fileDuration = ref<number>()
+const dragging = ref(false)
+// Working out the length of a file that doesn't give it (see below).
+let measuring = false
+
+const length = computed(() => {
+  const d = fileDuration.value
+  if (d !== undefined && Number.isFinite(d) && d > 0) return d
+  return props.duration && props.duration > 0 ? props.duration : undefined
+})
+const fraction = computed(() => (length.value ? Math.min(position.value / length.value, 1) : 0))
+
+// ── Time ────────────────────────────────────────────────────────────────────
+function clock(seconds: number) {
+  const s = Math.max(0, Math.floor(seconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const ss = String(s % 60).padStart(2, '0')
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
+}
+const shownTime = computed(() =>
+  length.value === undefined ? clock(position.value) : `${clock(position.value)} / ${clock(length.value)}`
+)
+const valueText = computed(() =>
+  length.value === undefined
+    ? clock(position.value)
+    : t('ui.audioPlayer.position', { current: clock(position.value), total: clock(length.value) })
+)
+const rateText = computed(() => `${new Intl.NumberFormat(locale.value).format(rate.value)}×`)
+
+// ── Playing ─────────────────────────────────────────────────────────────────
+async function toggle() {
+  const el = audio.value
+  if (!el) return
+  if (playing.value) {
+    el.pause()
+    return
+  }
+  if (failed.value) {
+    failed.value = false
+    el.load()
+  }
+  waiting.value = true
+  try {
+    await el.play()
+  } catch (error) {
+    // Paused before it started (another player, or pressed again) isn't a failure.
+    waiting.value = false
+    if ((error as DOMException)?.name !== 'AbortError') failed.value = true
+  }
+}
+
+function cycleRate() {
+  rate.value = RATES[(RATES.indexOf(rate.value) + 1) % RATES.length] ?? 1
+}
+watch(rate, (r) => audio.value && (audio.value.playbackRate = r))
+
+// While playing, follow the position every frame so the bar moves smoothly
+// (`timeupdate` only comes four times a second).
+let frame = 0
+function follow() {
+  if (audio.value && !dragging.value && !measuring) position.value = audio.value.currentTime
+  frame = requestAnimationFrame(follow)
+}
+
+const on = {
+  play() {
+    playing.value = true
+    emit('play')
+  },
+  playing() {
+    waiting.value = false
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(follow)
+  },
+  waiting() {
+    waiting.value = true
+  },
+  canplay() {
+    if (audio.value?.paused) waiting.value = false
+  },
+  pause() {
+    playing.value = false
+    waiting.value = false
+    cancelAnimationFrame(frame)
+    if (audio.value && !measuring) position.value = audio.value.currentTime
+    emit('pause')
+  },
+  ended() {
+    // Back to the start, ready to play again.
+    if (audio.value) audio.value.currentTime = 0
+    position.value = 0
+    emit('ended')
+  },
+  timeupdate() {
+    if (audio.value && !dragging.value && !measuring && !playing.value) position.value = audio.value.currentTime
+  },
+  loadedmetadata() {
+    const el = audio.value
+    if (!el) return
+    el.playbackRate = rate.value
+    if (Number.isFinite(el.duration)) {
+      fileDuration.value = el.duration
+    } else if (!props.duration) {
+      // Recordings made in a browser (MediaRecorder) often don't say how long
+      // they are. Seeking far past the end makes the browser find out.
+      measuring = true
+      el.currentTime = 1e9
+    }
+  },
+  durationchange() {
+    const el = audio.value
+    if (!el || !Number.isFinite(el.duration)) return
+    fileDuration.value = el.duration
+    if (measuring) {
+      measuring = false
+      el.currentTime = position.value
+    }
+  },
+  error() {
+    failed.value = true
+    waiting.value = false
+    playing.value = false
+  }
+}
+
+watch(
+  () => props.src,
+  () => {
+    failed.value = false
+    position.value = 0
+    fileDuration.value = undefined
+    measuring = false
+  }
+)
+
+onMounted(() => audio.value && register(audio.value))
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frame)
+  if (audio.value) unregister(audio.value)
+})
+
+// ── Seeking ─────────────────────────────────────────────────────────────────
+function seek(seconds: number) {
+  if (!length.value) return
+  const to = Math.min(Math.max(seconds, 0), length.value)
+  position.value = to
+  // Before anything has loaded, the browser keeps this as where to start.
+  if (audio.value) audio.value.currentTime = to
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (!length.value) return
+  const keys: Record<string, number> = {
+    ArrowRight: position.value + STEP,
+    ArrowUp: position.value + STEP,
+    ArrowLeft: position.value - STEP,
+    ArrowDown: position.value - STEP,
+    PageUp: position.value + length.value / 10,
+    PageDown: position.value - length.value / 10,
+    Home: 0,
+    End: length.value
+  }
+  if (!(event.key in keys)) return
+  event.preventDefault()
+  seek(keys[event.key]!)
+}
+
+function fromPointer(event: PointerEvent) {
+  const rect = rail.value?.getBoundingClientRect()
+  if (!rect || !length.value) return
+  let x = (event.clientX - rect.left) / rect.width
+  if (getComputedStyle(track.value!).direction === 'rtl') x = 1 - x
+  seek(Math.min(Math.max(x, 0), 1) * length.value)
+}
+function onPointerdown(event: PointerEvent) {
+  if (!length.value || event.button !== 0) return
+  dragging.value = true
+  track.value?.setPointerCapture(event.pointerId)
+  fromPointer(event)
+}
+function onPointermove(event: PointerEvent) {
+  if (dragging.value) fromPointer(event)
+}
+function onPointerup(event: PointerEvent) {
+  if (!dragging.value) return
+  dragging.value = false
+  track.value?.releasePointerCapture(event.pointerId)
+}
+
+// ── Waveform ────────────────────────────────────────────────────────────────
+// A bar is played once the position has reached its middle.
+const bars = computed(() =>
+  (props.waveform ?? []).map((h, i, all) => ({
+    height: `${Math.round(Math.min(Math.max(h, 0.08), 1) * 100)}%`,
+    played: fraction.value > 0 && fraction.value >= (i + 0.5) / all.length
+  }))
+)
+</script>
+
+<template>
+  <div
+    role="group"
+    :aria-label="label"
+    :aria-busy="waiting || undefined"
+    :class="cn('flex w-full min-w-0 items-center gap-2', props.class)"
+  >
+    <audio
+      ref="audio"
+      :src="src"
+      :preload="preload"
+      class="hidden"
+      @play="on.play"
+      @playing="on.playing"
+      @waiting="on.waiting"
+      @canplay="on.canplay"
+      @pause="on.pause"
+      @ended="on.ended"
+      @timeupdate="on.timeupdate"
+      @loadedmetadata="on.loadedmetadata"
+      @durationchange="on.durationchange"
+      @error="on.error"
+    />
+
+    <Button
+      variant="primary"
+      square
+      class="shrink-0"
+      :aria-label="playing ? t('ui.audioPlayer.pause') : t('ui.audioPlayer.play')"
+      @click="toggle"
+    >
+      <Spinner v-if="waiting" size="sm" />
+      <Pause v-else-if="playing" class="size-4" fill="currentColor" aria-hidden="true" />
+      <Play v-else class="size-4" fill="currentColor" aria-hidden="true" />
+    </Button>
+
+    <!-- The bar: a slider. 24px tall to be easy to hit, around a thin line or
+         the waveform. -->
+    <div
+      ref="track"
+      role="slider"
+      :tabindex="length ? 0 : -1"
+      :aria-label="t('ui.audioPlayer.seek')"
+      aria-valuemin="0"
+      :aria-valuemax="Math.round(length ?? 0)"
+      :aria-valuenow="Math.round(position)"
+      :aria-valuetext="valueText"
+      :aria-disabled="!length || undefined"
+      :class="
+        cn(
+          'group relative flex h-8 min-w-12 flex-1 touch-none items-center rounded-sm px-1.5 select-none',
+          'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus',
+          length ? 'cursor-pointer' : 'cursor-default'
+        )
+      "
+      @keydown="onKeydown"
+      @pointerdown="onPointerdown"
+      @pointermove="onPointermove"
+      @pointerup="onPointerup"
+      @pointercancel="onPointerup"
+    >
+      <div v-if="waveform?.length" ref="rail" class="flex h-6 w-full items-center gap-px" aria-hidden="true">
+        <span
+          v-for="(bar, i) in bars"
+          :key="i"
+          :class="
+            cn(
+              'min-w-0.5 flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none',
+              bar.played ? 'bg-accent' : 'bg-ink/25'
+            )
+          "
+          :style="{ height: bar.height }"
+        />
+      </div>
+      <div v-else ref="rail" class="relative h-1 w-full rounded-full bg-ink/15" aria-hidden="true">
+        <div class="absolute inset-y-0 start-0 rounded-full bg-accent" :style="{ width: `${fraction * 100}%` }" />
+        <div
+          :class="
+            cn(
+              'absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent rtl:translate-x-1/2',
+              'transition-transform duration-150 group-hover:scale-125 motion-reduce:transition-none',
+              dragging && 'scale-125',
+              !length && 'opacity-0'
+            )
+          "
+          :style="{ insetInlineStart: `${fraction * 100}%` }"
+        />
+      </div>
+    </div>
+
+    <span v-if="failed" class="shrink-0 text-xs text-red-fg" role="status">
+      {{ t('ui.audioPlayer.failed') }}
+    </span>
+    <span v-else class="shrink-0 text-xs text-ink/65 tabular-nums" aria-hidden="true">{{ shownTime }}</span>
+
+    <Button
+      variant="ghost"
+      size="sm"
+      class="shrink-0 tabular-nums"
+      :aria-label="t('ui.audioPlayer.speed', { rate: rateText })"
+      @click="cycleRate"
+    >
+      {{ rateText }}
+    </Button>
+  </div>
+</template>
