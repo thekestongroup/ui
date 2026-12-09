@@ -301,7 +301,7 @@ const bars = computed(() =>
       cn(
         // A box of its own, like an attachment: its own outline and surface, so it sits
         // well on the page, in a hovered message row or on a card.
-        'flex w-full min-w-0 items-center gap-2 rounded-lg border border-ink/10 bg-surface p-2 text-ink',
+        'flex w-full min-w-0 items-center gap-2 rounded-lg border border-ink/10 bg-surface p-1 pe-1.5 text-ink',
         props.class
       )
     "
@@ -325,14 +325,15 @@ const bars = computed(() =>
 
     <Button
       variant="primary"
+      size="sm"
       square
       class="shrink-0"
       :aria-label="playing ? t('ui.audioPlayer.pause') : t('ui.audioPlayer.play')"
       @click="toggle"
     >
       <Spinner v-if="waiting" size="sm" />
-      <Pause v-else-if="playing" class="size-4" fill="currentColor" aria-hidden="true" />
-      <Play v-else class="size-4" fill="currentColor" aria-hidden="true" />
+      <Pause v-else-if="playing" class="size-3.5" fill="currentColor" aria-hidden="true" />
+      <Play v-else class="size-3.5" fill="currentColor" aria-hidden="true" />
     </Button>
 
     <!-- The bar: a slider. 24px tall to be easy to hit, around a thin line or

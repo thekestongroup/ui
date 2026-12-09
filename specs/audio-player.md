@@ -19,7 +19,7 @@
 | Part | Required | Notes |
 |---|---|---|
 | container | Yes | A box: card radius (`rounded-lg`), 1px `ink 10%` outline, `surface` background, so it fits on any background. |
-| play button | Yes | Primary, square. Play, Pause, or a spinner while the recording loads. |
+| play button | Yes | Primary, small, square (44px on touch screens). Play, Pause, or a spinner while the recording loads. |
 | bar | Yes | A slider. A thin line with a fill and a handle, or a waveform with `waveform`. |
 | time | Yes | Position / length, e.g. `0:04 / 0:11`. "Couldn't play this recording" if it fails to load. |
 | speed button | Yes | Ghost, small. 1×, 1.5×, 2×, in turn. |
