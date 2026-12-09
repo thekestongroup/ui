@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.29.1
+
+### Patch Changes
+
+- b47aacd: AudioPlayer: the waveform fits a narrow space (neighbouring levels merge, keeping the loudest) instead of running under the time.
+
 ## 0.29.0
 
 ### Minor Changes
