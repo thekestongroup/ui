@@ -398,7 +398,7 @@ const bars = computed(() =>
     <Button
       variant="ghost"
       size="sm"
-      class="min-w-6.5 shrink-0 tabular-nums"
+      class="w-10 shrink-0 justify-center px-0 tabular-nums pointer-coarse:w-14 pointer-coarse:px-0"
       :aria-label="t('ui.audioPlayer.speed', { rate: rateText })"
       @click="cycleRate"
     >
