@@ -67,14 +67,20 @@ export interface AudioPlayerProps {
   waveform?: number[]
   /**
    * Someone else's position in seconds, e.g. a friend listening right now:
-   * shown as a line on the bar in its own colour. Pair it with their
-   * `listened` parts to show their progress live. Not seekable.
+   * a blue line on the bar. Not seekable.
    */
   marker?: number
   /**
-   * They're playing it now (at `markerRate`, default 1): between updates the
-   * marker moves on smoothly by itself, and their heard part fills in with it,
-   * so updates every second or so are enough.
+   * Their heard parts, as [start, end] seconds: a light blue overlay (yours,
+   * `listened`, are the accent colour on top).
+   */
+  markerListened?: Array<[number, number]>
+  /**
+   * They're playing it now, at `markerRate` (default 1): the marker moves on
+   * by itself from `marker`, and their heard part fills in behind it, so
+   * start, stop and jump events are enough (no stream of positions). When an
+   * event shows it guessed wrong (they'd paused, or gone back), the marker
+   * and their heard part slide to where they really are.
    */
   markerPlaying?: boolean
   markerRate?: number
@@ -149,9 +155,38 @@ const valueText = computed(() =>
 const rateText = computed(() => `${new Intl.NumberFormat(locale.value).format(rate.value)}×`)
 
 // ── Playing ─────────────────────────────────────────────────────────────────
+// Pressing the spinner while it's loading cancels: it stops playing and
+// drops the download (a long recording on a slow connection), keeping where
+// it was up to. Playing again picks up from there.
+let cancelled = false
+function cancelLoading(el: HTMLAudioElement) {
+  const at = position.value
+  el.pause()
+  // load() drops the pause event that's on its way, so do what it would.
+  stopHearing()
+  playing.value = false
+  cancelAnimationFrame(frame)
+  emit('pause')
+  cancelled = true
+  el.removeAttribute('src')
+  el.load()
+  position.value = at
+  waiting.value = false
+  buffered.value = []
+}
+
 async function toggle() {
   const el = audio.value
   if (!el) return
+  if (waiting.value) {
+    cancelLoading(el)
+    return
+  }
+  if (cancelled) {
+    cancelled = false
+    el.src = props.src
+    el.currentTime = position.value
+  }
   if (playing.value) {
     el.pause()
     return
@@ -222,19 +257,34 @@ function stopHearing() {
   keep()
   hearing.value = undefined
 }
-const heard = computed(() =>
+// Yours (the accent colour).
+const heard = computed(() => joined([...listened.value, ...(hearing.value ? [hearing.value] : [])]))
+// Theirs (light blue): what they've said, and while they're playing (or the
+// marker's sliding to a correction), from their last event to the marker.
+const theirs = computed(() =>
   joined([
-    ...listened.value,
-    ...(hearing.value ? [hearing.value] : []),
-    // Theirs, moving on since their last update.
-    ...(props.markerPlaying && props.marker !== undefined && markerNow.value !== undefined
-      ? [[props.marker, markerNow.value] as [number, number]]
+    ...(props.markerListened ?? []),
+    ...(markerTail.value !== undefined && markerNow.value !== undefined
+      ? [[Math.min(markerTail.value, markerNow.value), Math.max(markerTail.value, markerNow.value)] as [number, number]]
       : [])
   ])
 )
-const isHeard = (seconds: number) => heard.value.some(([a, b]) => seconds >= a && seconds <= b)
+const within = (spans: Array<[number, number]>, seconds: number) => spans.some(([a, b]) => seconds >= a && seconds <= b)
+
+// What's downloaded so far, as [start, end] seconds. A long recording
+// streams as it plays (the browser asks for parts, not the whole file), and
+// the bar shows how much is ready in a slightly darker grey, like a video
+// player's buffer bar.
+const buffered = ref<Array<[number, number]>>([])
+function readBuffered() {
+  const b = audio.value?.buffered
+  const out: Array<[number, number]> = []
+  if (b) for (let i = 0; i < b.length; i++) out.push([b.start(i), b.end(i)])
+  buffered.value = out
+}
 
 const on = {
+  progress: readBuffered,
   play() {
     playing.value = true
     emit('play')
@@ -255,7 +305,7 @@ const on = {
     playing.value = false
     waiting.value = false
     cancelAnimationFrame(frame)
-    if (audio.value && !measuring) position.value = audio.value.currentTime
+    if (audio.value && !measuring && !cancelled) position.value = audio.value.currentTime
     emit('pause')
   },
   ended() {
@@ -268,7 +318,8 @@ const on = {
     emit('ended')
   },
   timeupdate() {
-    if (!audio.value || measuring) return
+    if (!audio.value || measuring || cancelled) return
+    readBuffered()
     if (!dragging.value && !playing.value) position.value = audio.value.currentTime
     emit('timeupdate', audio.value.currentTime)
   },
@@ -295,6 +346,7 @@ const on = {
     }
   },
   error() {
+    if (cancelled) return
     failed.value = true
     waiting.value = false
     playing.value = false
@@ -305,6 +357,7 @@ watch(
   () => props.src,
   () => {
     failed.value = false
+    cancelled = false
     position.value = 0
     fileDuration.value = undefined
     measuring = false
@@ -372,34 +425,77 @@ function onPointerup(event: PointerEvent) {
 const bars = computed(() =>
   (props.waveform ?? []).map((h, i, all) => ({
     height: `${Math.round(Math.min(Math.max(h, 0.08), 1) * 100)}%`,
-    heard: !!length.value && isHeard(((i + 0.5) / all.length) * length.value)
+    heard: !!length.value && within(heard.value, ((i + 0.5) / all.length) * length.value),
+    theirs: !!length.value && within(theirs.value, ((i + 0.5) / all.length) * length.value),
+    loaded: !!length.value && within(buffered.value, ((i + 0.5) / all.length) * length.value)
   }))
 )
-// Someone else's position. While they're playing it moves on from their last
-// update at their speed, every frame (at most a few seconds past it, in case
-// updates stop), so it glides rather than jumping from update to update.
+// Someone else's position. While they're playing it moves on from their
+// last event at their speed, every frame, to the end. When an event says
+// otherwise (paused, or somewhere else), it slides there over a moment
+// rather than jumping, and their heard part follows it.
 const markerNow = ref<number>()
+// Where the heard part being drawn up to the marker starts (their last
+// event's position), while playing or sliding; undefined otherwise.
+const markerTail = ref<number>()
 let markerFrame = 0
-let markerFrom = { at: 0, time: 0 }
-function moveMarker() {
-  const ahead = ((performance.now() - markerFrom.time) / 1000) * (props.markerRate ?? 1)
-  markerNow.value = Math.min(markerFrom.at + Math.min(ahead, 3), length.value ?? Infinity)
-  markerFrame = requestAnimationFrame(moveMarker)
+const SLIDE = 400
+const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+function playFrom(at: number) {
+  const start = performance.now()
+  const step = () => {
+    const ahead = ((performance.now() - start) / 1000) * (props.markerRate ?? 1)
+    markerNow.value = Math.min(at + ahead, length.value ?? Infinity)
+    markerFrame = requestAnimationFrame(step)
+  }
+  step()
+}
+function slideTo(to: number, then?: () => void) {
+  const from = markerNow.value
+  if (from === undefined || Math.abs(from - to) < 0.05 || reducedMotion()) {
+    markerNow.value = to
+    then?.()
+    return
+  }
+  const start = performance.now()
+  const step = () => {
+    const k = Math.min((performance.now() - start) / SLIDE, 1)
+    const eased = 1 - (1 - k) ** 3
+    markerNow.value = from + (to - from) * eased
+    if (k < 1) markerFrame = requestAnimationFrame(step)
+    else then?.()
+  }
+  step()
 }
 watch(
   () => [props.marker, props.markerPlaying, props.markerRate] as const,
   ([at, moving]) => {
     cancelAnimationFrame(markerFrame)
+    if (at === undefined) {
+      markerNow.value = markerTail.value = undefined
+      return
+    }
     const shown = markerNow.value
-    markerNow.value = at
-    if (at === undefined || !moving) return
-    // An update a moment behind what's already shown (it took a while to
-    // arrive) carries on from what's shown rather than stepping back; a real
-    // jump back (they went back) is shown.
-    const from = shown !== undefined && shown > at && shown - at < 0.75 ? shown : at
-    markerNow.value = from
-    markerFrom = { at: from, time: performance.now() }
-    markerFrame = requestAnimationFrame(moveMarker)
+    if (moving) {
+      // Just behind what's shown (the event took a moment to arrive): carry
+      // on from what's shown. Anything else: slide there, then carry on.
+      if (shown !== undefined && shown > at && shown - at < 0.75) {
+        markerTail.value = at
+        playFrom(shown)
+      } else {
+        // A jump: nothing's heard along the way, so no blue while it slides.
+        markerTail.value = undefined
+        slideTo(at, () => {
+          markerTail.value = at
+          playFrom(at)
+        })
+      }
+      return
+    }
+    // Stopped: slide to where they stopped; the guessed part beyond it
+    // shrinks away with the marker.
+    markerTail.value = Math.min(at, shown ?? at)
+    slideTo(at, () => (markerTail.value = undefined))
   },
   { immediate: true }
 )
@@ -409,15 +505,18 @@ const markerAt = computed(() =>
     ? `${(Math.min(Math.max(markerNow.value, 0), length.value) / length.value) * 100}%`
     : undefined
 )
-// The heard parts of the line, as start and width percentages.
-const heardParts = computed(() =>
-  length.value
-    ? heard.value.map(([a, b]) => ({
-        start: `${(Math.min(a, length.value!) / length.value!) * 100}%`,
-        width: `${((Math.min(b, length.value!) - Math.min(a, length.value!)) / length.value!) * 100}%`
-      }))
-    : []
-)
+// Heard parts of the line, as start and width percentages.
+function parts(spans: Array<[number, number]>) {
+  const l = length.value
+  if (!l) return []
+  return spans.map(([a, b]) => ({
+    start: `${(Math.min(a, l) / l) * 100}%`,
+    width: `${((Math.min(b, l) - Math.min(a, l)) / l) * 100}%`
+  }))
+}
+const heardParts = computed(() => parts(heard.value))
+const theirParts = computed(() => parts(theirs.value))
+const loadedParts = computed(() => parts(buffered.value))
 </script>
 
 <template>
@@ -446,6 +545,7 @@ const heardParts = computed(() =>
       @pause="on.pause"
       @ended="on.ended"
       @timeupdate="on.timeupdate"
+      @progress="on.progress"
       @loadedmetadata="on.loadedmetadata"
       @durationchange="on.durationchange"
       @error="on.error"
@@ -456,7 +556,7 @@ const heardParts = computed(() =>
       size="sm"
       square
       class="shrink-0"
-      :aria-label="playing ? t('ui.audioPlayer.pause') : t('ui.audioPlayer.play')"
+      :aria-label="waiting ? t('ui.audioPlayer.cancel') : playing ? t('ui.audioPlayer.pause') : t('ui.audioPlayer.play')"
       @click="toggle"
     >
       <Spinner v-if="waiting" size="sm" />
@@ -495,8 +595,8 @@ const heardParts = computed(() =>
           :key="i"
           :class="
             cn(
-              'max-w-0.5 min-w-px flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none',
-              bar.heard ? 'bg-accent' : 'bg-ink/25'
+              'max-w-0.5 min-w-px flex-1 rounded-full transition-colors duration-300 motion-reduce:transition-none',
+              bar.heard ? 'bg-accent' : bar.theirs ? 'bg-blue-fg/55' : bar.loaded ? 'bg-ink/40' : 'bg-ink/25'
             )
           "
           :style="{ height: bar.height }"
@@ -509,11 +609,23 @@ const heardParts = computed(() =>
         />
         <span
           v-if="markerAt"
-          class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-green-fg ring-2 ring-surface rtl:translate-x-1/2"
+          class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-blue-fg ring-2 ring-surface rtl:translate-x-1/2"
           :style="{ insetInlineStart: markerAt }"
         />
       </div>
       <div v-else ref="rail" class="relative h-1 w-full rounded-full bg-ink/15" aria-hidden="true">
+        <div
+          v-for="(part, i) in loadedParts"
+          :key="`loaded-${i}`"
+          class="absolute inset-y-0 rounded-full bg-ink/15"
+          :style="{ insetInlineStart: part.start, width: part.width }"
+        />
+        <div
+          v-for="(part, i) in theirParts"
+          :key="`theirs-${i}`"
+          class="absolute inset-y-0 rounded-full bg-blue-fg/40"
+          :style="{ insetInlineStart: part.start, width: part.width }"
+        />
         <div
           v-for="(part, i) in heardParts"
           :key="i"
@@ -533,7 +645,7 @@ const heardParts = computed(() =>
         />
         <div
           v-if="markerAt"
-          class="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-fg ring-2 ring-surface rtl:translate-x-1/2"
+          class="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-fg ring-2 ring-surface rtl:translate-x-1/2"
           :style="{ insetInlineStart: markerAt }"
         />
       </div>
