@@ -1,5 +1,15 @@
 # @thekestongroup/ui
 
+## 0.29.0
+
+### Minor Changes
+
+- 4f15ad6: AudioPlayer:
+  - Someone else's progress: `markerListened` (their heard parts) shows as a light blue overlay, and `marker` is a blue line; your own stays the accent colour. While `markerPlaying`, it moves on by itself, so start / stop / jump events are enough; when one shows it guessed wrong, the line and their heard part slide to where they really are.
+  - How much has downloaded shows in a darker grey, like a video player's buffer bar (long recordings stream as they play).
+  - While it's loading the play button shows a spinner; pressing it stops loading.
+- a8ac685: TypingIndicator: who's typing in a chat, like Discord. Three bouncing dots and "**Sam** is typing…" (bold names, up to three, then "Several people are typing…"), translatable, read out by screen readers, and it keeps its height when nobody's typing so the page doesn't jump.
+
 ## 0.28.0
 
 ### Minor Changes
