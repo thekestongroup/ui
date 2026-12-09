@@ -62,7 +62,7 @@ Events: `play`, `pause`, `ended`.
 - The whole player is a group named by `label`.
 - The bar is a `slider` named "Position", valued in seconds, read as "0:04 of 0:11".
 - The play button is named Play or Pause; the speed button starts with what it shows ("1.5× speed") so voice control finds it.
-- Targets: the play button is a normal button, the bar is 32px tall.
+- Targets: the play button is a normal button, the bar is as tall as the buttons (26px, 44px on touch screens), so the padding is even all round.
 
 ## Platform adaptation
 

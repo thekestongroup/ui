@@ -301,7 +301,7 @@ const bars = computed(() =>
       cn(
         // A box of its own, like an attachment: its own outline and surface, so it sits
         // well on the page, in a hovered message row or on a card.
-        'flex w-full min-w-0 items-center gap-2 rounded-lg border border-ink/10 bg-surface p-1 pe-1.5 text-ink',
+        'flex w-full min-w-0 items-center gap-2 rounded-lg border border-ink/10 bg-surface p-1 text-ink',
         props.class
       )
     "
@@ -336,8 +336,8 @@ const bars = computed(() =>
       <Play v-else class="size-3.5" fill="currentColor" aria-hidden="true" />
     </Button>
 
-    <!-- The bar: a slider. 24px tall to be easy to hit, around a thin line or
-         the waveform. -->
+    <!-- The bar: a slider, as tall as the buttons, around a thin line or the
+         waveform. -->
     <div
       ref="track"
       role="slider"
@@ -350,7 +350,7 @@ const bars = computed(() =>
       :aria-disabled="!length || undefined"
       :class="
         cn(
-          'group relative flex h-8 min-w-12 flex-1 touch-none items-center rounded-sm px-1.5 select-none',
+          'group relative flex h-6.5 min-w-12 pointer-coarse:h-11 flex-1 touch-none items-center rounded-sm px-1.5 select-none',
           'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus',
           length ? 'cursor-pointer' : 'cursor-default'
         )
@@ -398,7 +398,7 @@ const bars = computed(() =>
     <Button
       variant="ghost"
       size="sm"
-      class="shrink-0 tabular-nums"
+      class="min-w-6.5 shrink-0 tabular-nums"
       :aria-label="t('ui.audioPlayer.speed', { rate: rateText })"
       @click="cycleRate"
     >
