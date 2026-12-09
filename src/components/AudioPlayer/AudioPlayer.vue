@@ -71,6 +71,13 @@ export interface AudioPlayerProps {
    * `listened` parts to show their progress live. Not seekable.
    */
   marker?: number
+  /**
+   * They're playing it now (at `markerRate`, default 1): between updates the
+   * marker moves on smoothly by itself, and their heard part fills in with it,
+   * so updates every second or so are enough.
+   */
+  markerPlaying?: boolean
+  markerRate?: number
   class?: HTMLAttributes['class']
 }
 
@@ -213,7 +220,16 @@ function stopHearing() {
   keep()
   hearing.value = undefined
 }
-const heard = computed(() => joined([...listened.value, ...(hearing.value ? [hearing.value] : [])]))
+const heard = computed(() =>
+  joined([
+    ...listened.value,
+    ...(hearing.value ? [hearing.value] : []),
+    // Theirs, moving on since their last update.
+    ...(props.markerPlaying && props.marker !== undefined && markerNow.value !== undefined
+      ? [[props.marker, markerNow.value] as [number, number]]
+      : [])
+  ])
+)
 const isHeard = (seconds: number) => heard.value.some(([a, b]) => seconds >= a && seconds <= b)
 
 const on = {
@@ -355,9 +371,39 @@ const bars = computed(() =>
     heard: !!length.value && isHeard(((i + 0.5) / all.length) * length.value)
   }))
 )
-// Someone else's position, as a percentage along the bar.
+// Someone else's position. While they're playing it moves on from their last
+// update at their speed, every frame (at most a few seconds past it, in case
+// updates stop), so it glides rather than jumping from update to update.
+const markerNow = ref<number>()
+let markerFrame = 0
+let markerFrom = { at: 0, time: 0 }
+function moveMarker() {
+  const ahead = ((performance.now() - markerFrom.time) / 1000) * (props.markerRate ?? 1)
+  markerNow.value = Math.min(markerFrom.at + Math.min(ahead, 3), length.value ?? Infinity)
+  markerFrame = requestAnimationFrame(moveMarker)
+}
+watch(
+  () => [props.marker, props.markerPlaying, props.markerRate] as const,
+  ([at, moving]) => {
+    cancelAnimationFrame(markerFrame)
+    const shown = markerNow.value
+    markerNow.value = at
+    if (at === undefined || !moving) return
+    // An update a moment behind what's already shown (it took a while to
+    // arrive) carries on from what's shown rather than stepping back; a real
+    // jump back (they went back) is shown.
+    const from = shown !== undefined && shown > at && shown - at < 0.75 ? shown : at
+    markerNow.value = from
+    markerFrom = { at: from, time: performance.now() }
+    markerFrame = requestAnimationFrame(moveMarker)
+  },
+  { immediate: true }
+)
+onBeforeUnmount(() => cancelAnimationFrame(markerFrame))
 const markerAt = computed(() =>
-  props.marker !== undefined && length.value ? `${(Math.min(Math.max(props.marker, 0), length.value) / length.value) * 100}%` : undefined
+  markerNow.value !== undefined && length.value
+    ? `${(Math.min(Math.max(markerNow.value, 0), length.value) / length.value) * 100}%`
+    : undefined
 )
 // The heard parts of the line, as start and width percentages.
 const heardParts = computed(() =>
@@ -459,7 +505,7 @@ const heardParts = computed(() =>
         />
         <span
           v-if="markerAt"
-          class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-green-fg ring-2 ring-surface transition-[inset-inline-start] duration-1000 ease-linear motion-reduce:transition-none rtl:translate-x-1/2"
+          class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-green-fg ring-2 ring-surface rtl:translate-x-1/2"
           :style="{ insetInlineStart: markerAt }"
         />
       </div>
@@ -483,7 +529,7 @@ const heardParts = computed(() =>
         />
         <div
           v-if="markerAt"
-          class="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-fg ring-2 ring-surface transition-[inset-inline-start] duration-1000 ease-linear motion-reduce:transition-none rtl:translate-x-1/2"
+          class="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-fg ring-2 ring-surface rtl:translate-x-1/2"
           :style="{ insetInlineStart: markerAt }"
         />
       </div>

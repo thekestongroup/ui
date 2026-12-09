@@ -37,7 +37,8 @@ export const Waveform: Story = {
 /**
  * Watching a friend listen: their `listened` parts and `marker` (their
  * position), updated live as they play it, e.g. from your app's live events.
- * Here a timer stands in for them.
+ * With `marker-playing` the marker glides on between updates, so once a second
+ * is enough. Here a timer stands in for them.
  */
 export const FriendListening: Story = {
   render: (args) => ({
@@ -53,7 +54,7 @@ export const FriendListening: Story = {
       onUnmounted(() => clearInterval(timer))
       return { args, at, listened, waveform }
     },
-    template: `<AudioPlayer v-bind="args" :waveform="waveform" :listened="listened" :marker="at" />`,
+    template: `<AudioPlayer v-bind="args" :waveform="waveform" :listened="listened" :marker="at" marker-playing />`,
   }),
 }
 
