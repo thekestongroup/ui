@@ -361,13 +361,13 @@ const bars = computed(() =>
       @pointerup="onPointerup"
       @pointercancel="onPointerup"
     >
-      <div v-if="waveform?.length" ref="rail" class="flex h-6 w-full items-center gap-px" aria-hidden="true">
+      <div v-if="waveform?.length" ref="rail" class="flex h-6 w-full items-center justify-between gap-0.5" aria-hidden="true">
         <span
           v-for="(bar, i) in bars"
           :key="i"
           :class="
             cn(
-              'min-w-0.5 flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none',
+              'max-w-0.5 min-w-px flex-1 rounded-full transition-colors duration-150 motion-reduce:transition-none',
               bar.played ? 'bg-accent' : 'bg-ink/25'
             )
           "
