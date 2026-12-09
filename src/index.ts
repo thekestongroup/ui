@@ -58,6 +58,8 @@ export { default as Collapsible } from './components/Collapsible/Collapsible.vue
 export type { CollapsibleProps } from './components/Collapsible/Collapsible.vue'
 export { default as Prose } from './components/Prose/Prose.vue'
 export type { ProseProps } from './components/Prose/Prose.vue'
+export { default as AudioPlayer } from './components/AudioPlayer/AudioPlayer.vue'
+export type { AudioPlayerProps } from './components/AudioPlayer/AudioPlayer.vue'
 
 // Form
 export { default as FormField } from './components/FormField/FormField.vue'

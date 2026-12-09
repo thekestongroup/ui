@@ -128,6 +128,7 @@ Every component can be changed in these ways, and only these ways:
 | Where someone is in a set of steps | `Steps` (or Slideover's built-in progress) |
 | How far along something is | `Progress` |
 | That something's loading, inline | `Spinner` (or a Button's `status="loading"`) |
+| A recording to play, such as a voice message | `AudioPlayer`. Never the browser's own `<audio controls>` |
 | A person | `Avatar`; several people: `AvatarGroup` |
 | A time ("3 hours ago") | `RelativeTime` |
 | Things that happened, in order: history, an incident's updates, a changelog | `Timeline` |
