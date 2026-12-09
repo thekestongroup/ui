@@ -16,6 +16,12 @@ export const en = {
       birthdayTomorrow: 'Birthday tomorrow',
       birthdayInDays: 'Birthday in {days} days'
     },
+    typingIndicator: {
+      one: '{a} is typing…',
+      two: '{a} and {b} are typing…',
+      three: '{a}, {b} and {c} are typing…',
+      many: 'Several people are typing…'
+    },
     audioPlayer: {
       play: 'Play',
       pause: 'Pause',

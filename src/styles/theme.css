@@ -180,6 +180,14 @@
     70%, to { translate: 230% 0; }
   }
 
+  /* TypingIndicator: three dots bouncing one after another. */
+  --animate-typing-dot: typing-dot 1.2s var(--ease-in-out) infinite;
+
+  @keyframes typing-dot {
+    0%, 60%, to { translate: 0 0; opacity: 0.45; }
+    30% { translate: 0 -0.1875rem; opacity: 1; }
+  }
+
   /* The NotificationPane's empty state arriving after the last one goes: it
      rises into place, then the bell gives a little wobble. */
   --animate-empty-in: empty-in 300ms var(--ease-out);
