@@ -1,5 +1,17 @@
 # @thekestongroup/ui
 
+## 0.28.0
+
+### Minor Changes
+
+- 2acb3de: AudioPlayer: a new component for voice messages and other short recordings, in place of the browser's own `<audio controls>`. Play / pause (with a spinner while it loads), a bar you can drag, click or move with the arrow keys, the time, and a 1× / 1.5× / 2× speed button. Only one plays at a time, it can show a waveform, and its words are translatable. It tracks which parts have been listened to (`v-model:listened`) and colours them in, so skipped parts stay grey, and `marker` shows someone else's position live (a friend listening).
+- 2b591e6: New `Picture`: a picture that keeps its space and, while it loads, shows a very blurry version of itself (from a ThumbHash the server makes), which fades away as the picture arrives. While it's loading, a soft streak of light sweeps across now and then to show it's on its way (a gentle pulse with reduced motion). Leave out `src` to hold it back, with a button over the blur. Also exports `thumbHashToDataURL`.
+
+### Patch Changes
+
+- 120fec1: Account menu: the name sits level with the avatar when there's no email, Switch account and Sign out share the row equally, and its labels are translated (`ui.header.accountSettings`, `switchAccount`, `signOut`). Popover: opened with a mouse or finger, focus stays on the button that opened it (Tab still goes into the panel), so nothing in it shows a focus ring you didn't ask for; from the keyboard it's unchanged.
+- 120fec1: Button: icon-only (`square`) buttons stay square on touch screens. The wider touch side padding of small and medium buttons was left on them, so they came out wider than tall; it's taken off again, leaving an even 44px square.
+
 ## 0.27.0
 
 ### Minor Changes
