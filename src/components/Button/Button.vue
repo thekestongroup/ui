@@ -204,10 +204,12 @@ const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
 
 // Icon-only: the same height as a normal button of that size (padding + one
 // line of text + border: 26 / 38 / 50px), and the same width. The icon is
-// centred, so the space around it is equal on all four sides.
+// centred, so the space around it is equal on all four sides. On touch
+// screens it's 44px square: the wider touch side padding is taken off
+// again (pointer-coarse:p-0), or it would be wider than tall.
 const squareSizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'size-6.5 p-0 pointer-coarse:size-11',
-  md: 'size-9.5 p-0 pointer-coarse:size-11',
+  sm: 'size-6.5 p-0 pointer-coarse:size-11 pointer-coarse:p-0',
+  md: 'size-9.5 p-0 pointer-coarse:size-11 pointer-coarse:p-0',
   lg: 'size-12.5 p-0'
 }
 </script>

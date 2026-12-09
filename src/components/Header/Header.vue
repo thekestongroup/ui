@@ -268,10 +268,10 @@ function runAction(action: HeaderUserAction, close: () => void) {
                   </p>
                 </slot>
               </div>
-              <!-- Two columns: the avatar at the top left, beside the name and
-                   email; Account settings sits under them in the text column,
-                   without moving the avatar. -->
-              <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 p-3">
+              <!-- Who is signed in: the avatar beside their name and email (the
+                   same in every app), centred on the avatar when there's no
+                   email. Account settings sits under them in the text column. -->
+              <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-3">
                 <Avatar :user="user" size="lg" decorative />
                 <div class="flex min-w-0 flex-col">
                   <span class="truncate font-bold" :title="user.name">{{ user.name }}</span>
@@ -284,14 +284,13 @@ function runAction(action: HeaderUserAction, close: () => void) {
                   @click="runAction('account-settings', close)"
                 >
                   <template #leading><Settings /></template>
-                  Account settings
+                  {{ t('ui.header.accountSettings') }}
                 </Button>
               </div>
 
               <slot name="account-menu" :close="close" />
 
-              <!-- Switch account and Sign out fill the row, each growing from its
-                   own text width (so Switch account stays the wider), with the
+              <!-- Switch account and Sign out share the row equally, with the
                    same 12px around them on every side, like the rest of the menu. -->
               <div
                 v-if="userActions.includes('switch-account') || userActions.includes('log-out')"
@@ -299,19 +298,19 @@ function runAction(action: HeaderUserAction, close: () => void) {
               >
                 <Button
                   v-if="userActions.includes('switch-account')"
-                  class="flex-auto"
+                  class="min-w-0 flex-1"
                   @click="runAction('switch-account', close)"
                 >
                   <template #leading><ArrowLeftRight /></template>
-                  Switch account
+                  {{ t('ui.header.switchAccount') }}
                 </Button>
                 <Button
                   v-if="userActions.includes('log-out')"
-                  class="flex-auto"
+                  class="min-w-0 flex-1"
                   @click="runAction('log-out', close)"
                 >
                   <template #leading><LogOut /></template>
-                  Sign out
+                  {{ t('ui.header.signOut') }}
                 </Button>
               </div>
             </div>
