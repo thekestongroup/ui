@@ -7,7 +7,8 @@ import { thumbHashBytes, thumbHashRatio, thumbHashToDataURL } from '../../lib/th
  * A picture that keeps its space, and shows a very blurry version of itself
  * while it loads, like it's badly out of focus; when it's loaded, the blur
  * fades away (straight away with reduced motion, or if it was already
- * loaded).
+ * loaded). While it's loading, a soft streak of light sweeps across now and
+ * then, to show it's on its way (a gentle pulse instead with reduced motion).
  *
  * The blurry version comes from `placeholder`, a ThumbHash (about 25 bytes
  * of base64 the server makes from the picture). Without one, the space is a
@@ -53,6 +54,7 @@ const ratio = computed(() => {
 const img = ref<HTMLImageElement>()
 const loaded = ref(false)
 const gone = ref(false)
+const failed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
 function onLoad(event: Event) {
@@ -67,6 +69,7 @@ watch(
   () => {
     loaded.value = false
     gone.value = false
+    failed.value = false
   },
 )
 
@@ -94,7 +97,7 @@ onMounted(() => {
       decoding="async"
       :class="cn('block size-full', fit === 'cover' ? 'object-cover' : 'object-contain', ui?.image)"
       @load="onLoad"
-      @error="(e) => emit('error', e)"
+      @error="(e) => ((failed = true), emit('error', e))"
     >
     <img
       v-if="blur && !gone"
@@ -106,6 +109,14 @@ onMounted(() => {
         loaded && 'opacity-0',
       ]"
     >
+    <!-- Loading: a streak of light across it (a pulse with reduced motion). -->
+    <div
+      v-if="src && !loaded && !failed"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:animate-pulse motion-reduce:bg-white/10"
+    >
+      <div class="absolute inset-y-0 left-0 w-1/2 -skew-x-12 animate-shine bg-linear-to-r from-transparent via-white/35 to-transparent motion-reduce:hidden" />
+    </div>
     <div v-if="$slots.default" class="absolute inset-0 flex items-center justify-center p-2">
       <slot />
     </div>
