@@ -35,26 +35,41 @@ export const Waveform: Story = {
 }
 
 /**
- * Watching a friend listen: their `listened` parts and `marker` (their
- * position), updated live as they play it, e.g. from your app's live events.
- * With `marker-playing` the marker glides on between updates, so once a second
- * is enough. Here a timer stands in for them.
+ * Watching a friend listen, from start / stop / jump events only: their
+ * heard parts are a light blue overlay, their playhead a blue line that moves
+ * by itself while they play, and yours stay the accent colour (press play).
+ * Here a script stands in for them: they play from the start, pause at 3.2s
+ * (the event arrives late, so the guess overshoots and slides back), jump to
+ * 6s and play, then stop at 9s.
  */
 export const FriendListening: Story = {
   render: (args) => ({
     components: { AudioPlayer },
     setup() {
-      const at = ref(0)
-      const listened = ref<Array<[number, number]>>([])
-      const timer = setInterval(() => {
-        at.value = at.value >= 10.5 ? 0 : at.value + 1
-        if (at.value) listened.value = [[0, at.value]]
-        else listened.value = []
-      }, 1000)
-      onUnmounted(() => clearInterval(timer))
-      return { args, at, listened, waveform }
+      const marker = ref<number>()
+      const playing = ref(false)
+      const theirs = ref<Array<[number, number]>>([])
+      const mine = ref<Array<[number, number]>>([])
+      const script: Array<[number, () => void]> = [
+        [0, () => ((theirs.value = []), (marker.value = 0), (playing.value = true))],
+        [4000, () => ((theirs.value = [[0, 3.2]]), (marker.value = 3.2), (playing.value = false))],
+        [6000, () => ((marker.value = 6), (playing.value = true))],
+        [9000, () => ((theirs.value = [[0, 3.2], [6, 9]]), (marker.value = 9), (playing.value = false))],
+        [12000, () => (marker.value = undefined)],
+      ]
+      const timers: ReturnType<typeof setTimeout>[] = []
+      const run = () => {
+        for (const [at, act] of script) timers.push(setTimeout(act, at))
+        timers.push(setTimeout(run, 13000))
+      }
+      run()
+      onUnmounted(() => timers.forEach(clearTimeout))
+      return { args, marker, playing, theirs, mine, waveform }
     },
-    template: `<AudioPlayer v-bind="args" :waveform="waveform" :listened="listened" :marker="at" marker-playing />`,
+    template: `<div class="flex flex-col gap-3">
+      <AudioPlayer v-bind="args" :waveform="waveform" v-model:listened="mine" :marker="marker" :marker-playing="playing" :marker-listened="theirs" />
+      <AudioPlayer v-bind="args" label="Voice message from Sam (line)" :marker="marker" :marker-playing="playing" :marker-listened="theirs" />
+    </div>`,
   }),
 }
 

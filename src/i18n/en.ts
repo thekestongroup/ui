@@ -25,6 +25,7 @@ export const en = {
     audioPlayer: {
       play: 'Play',
       pause: 'Pause',
+      cancel: 'Stop loading',
       seek: 'Position',
       position: '{current} of {total}',
       // Start with what the button shows, so voice control ("click 1.5×") finds it.
