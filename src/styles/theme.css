@@ -171,6 +171,15 @@
     to { translate: 250% 0; }
   }
 
+  /* Picture loading: a soft streak of light sweeping across the blur, now
+     and then, to show it's on its way. */
+  --animate-shine: shine 1.8s var(--ease-in-out) infinite;
+
+  @keyframes shine {
+    from { translate: -130% 0; }
+    70%, to { translate: 230% 0; }
+  }
+
   /* The NotificationPane's empty state arriving after the last one goes: it
      rises into place, then the bell gives a little wobble. */
   --animate-empty-in: empty-in 300ms var(--ease-out);
