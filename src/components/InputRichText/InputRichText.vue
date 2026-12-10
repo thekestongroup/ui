@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { defineComponent, onBeforeUnmount, ref, watch, watchEffect, type HTMLAttributes, type PropType } from 'vue'
+import { computed, defineComponent, onBeforeUnmount, ref, watch, watchEffect, type HTMLAttributes, type PropType } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import type { Editor } from '@tiptap/core'
 import Document from '@tiptap/extension-document'
@@ -19,6 +19,8 @@ import Button from '../Button/Button.vue'
 import Tooltip from '../Tooltip/Tooltip.vue'
 import Popover from '../Popover/Popover.vue'
 import Input from '../Input/Input.vue'
+import { Selection } from '@tiptap/pm/state'
+import { EmojiNode, emojiTransaction, offsetAt, plainText, posAt, textToDoc } from './emojiNode'
 
 /**
  * Several lines of text with bold, italic, underline and links, e.g. notes
@@ -34,6 +36,17 @@ import Input from '../Input/Input.vue'
  * The value is HTML using only <p>, <br>, <strong>, <em>, <u> and
  * <a href rel>. Sanitise it on the server like any HTML from a browser
  * before showing it elsewhere.
+ *
+ * Emoji are drawn with Twemoji, as everywhere else in Keston UI (Emoji,
+ * EmojiText), whether typed, pasted or added from an EmojiPicker; in the value
+ * they're just the emoji.
+ *
+ * `plain`: plain text with emoji drawn the same way, e.g. a chat's message
+ * box: no toolbar or formatting, and the value is the text (lines separated
+ * by \n). Shift+Enter starts a new line. For the app's own suggestions (e.g.
+ * :name: emoji, @mentions) it has `selection()`, `setSelection()`,
+ * `replace()` and `caretRect()`, in offsets into the text; `keydown` comes
+ * before the editor's own, so preventing Enter (e.g. to send) stops a new line.
  */
 export interface InputRichTextProps {
   /** Visible label. Always set it: it is also the editor's accessible name. */
@@ -52,6 +65,10 @@ export interface InputRichTextProps {
   statusText?: string
   /** Shown in the empty editor, e.g. "Add a note…". */
   placeholder?: string
+  /** Plain text (no toolbar or formatting); the value is the text, not HTML. */
+  plain?: boolean
+  /** Plain: shows an error as soon as the text is too long. Typing is not blocked. */
+  maxLength?: number
   disabled?: boolean
   class?: HTMLAttributes['class']
 }
@@ -61,23 +78,44 @@ const props = withDefaults(defineProps<InputRichTextProps>(), {
   helperPlacement: 'below'
 })
 
-/** The text as HTML; an empty string when there's nothing in it. */
+const emit = defineEmits<{
+  /** Before the editor's own handling: prevent it to stop it (e.g. Enter to send). */
+  keydown: [event: KeyboardEvent]
+  focus: [event: FocusEvent]
+  blur: [event: FocusEvent]
+}>()
+
+/** The text as HTML (plain: the text); an empty string when there's nothing in it. */
 const model = defineModel<string>({ default: '' })
+
+const lengthError = computed(() =>
+  props.plain && props.maxLength !== undefined && model.value.length > props.maxLength
+    ? t('ui.input.maxLength', { count: props.maxLength })
+    : undefined
+)
+const fieldStatus = computed(() => props.status ?? (lengthError.value ? 'error' : undefined))
+const fieldStatusText = computed(() => props.statusText ?? lengthError.value)
+
+// The app's keys first (handleKeyDown runs before the editor's keymaps).
+const editorProps = {
+  handleKeyDown: (_view: unknown, event: KeyboardEvent) => {
+    emit('keydown', event)
+    return event.defaultPrevented
+  }
+}
 
 // Addresses a link may have: secure web pages, email and phone.
 const SAFE_LINK = /^(https:\/\/[^\s]+|mailto:[^\s]+|tel:[+\d][\d\s()-]*)$/i
 
 // An empty editor still holds an empty paragraph; report that as ''.
-const html = () => (editor.value?.isEmpty ? '' : (editor.value?.getHTML() ?? ''))
+const html = () => {
+  const e = editor.value
+  if (!e) return ''
+  if (props.plain) return plainText(e.state.doc)
+  return e.isEmpty ? '' : e.getHTML()
+}
 
-const editor = useEditor({
-  content: model.value,
-  editable: !props.disabled,
-  extensions: [
-    Document,
-    Paragraph,
-    Text,
-    HardBreak,
+const formatting = () => [
     Bold,
     Italic,
     Underline,
@@ -99,15 +137,42 @@ const editor = useEditor({
       shouldAutoLink: (url) => /^https:\/\//i.test(url),
       // Same tab, no referrer; no target, so no unannounced new tabs.
       HTMLAttributes: { rel: 'noopener noreferrer nofollow', target: null, class: null }
-    }),
+    })
+]
+
+const editor = useEditor({
+  // Its look comes from the classes below (editable), not a <style> Tiptap
+  // would add to the page.
+  injectCSS: false,
+  content: props.plain ? textToDoc(model.value) : model.value,
+  editable: !props.disabled,
+  editorProps,
+  extensions: [
+    Document,
+    Paragraph,
+    Text,
+    HardBreak,
+    EmojiNode,
+    ...(props.plain ? [] : formatting()),
     UndoRedo,
     Placeholder.configure({ placeholder: () => props.placeholder ?? '' })
   ],
   onUpdate: () => {
     model.value = html()
   },
+  onFocus: ({ event }) => emit('focus', event),
+  onBlur: ({ event }) => emit('blur', event),
   // Every change, including moving the cursor, updates the toolbar.
-  onCreate: ({ editor }) => updateActive(editor),
+  onCreate: ({ editor }) => {
+    // Emoji in the starting text, as pictures (not an edit: no undo, no update).
+    const tr = emojiTransaction(editor.state)
+    if (tr) editor.view.updateState(editor.state.apply(tr))
+    // The caret starts at the end, so something added before the box has
+    // been used (e.g. an emoji from a picker) goes after what's there.
+    const end = Selection.atEnd(editor.state.doc)
+    editor.view.updateState(editor.state.apply(editor.state.tr.setSelection(end)))
+    updateActive(editor)
+  },
   onTransaction: ({ editor }) => updateActive(editor)
 })
 
@@ -166,7 +231,48 @@ function removeLink() {
 // A value set from outside (e.g. a form reset) replaces the text; the
 // editor's own updates come back unchanged and are skipped.
 watch(model, (value) => {
-  if (editor.value && value !== html()) editor.value.commands.setContent(value, { emitUpdate: false })
+  if (editor.value && value !== html()) editor.value.commands.setContent(props.plain ? textToDoc(value) : value, { emitUpdate: false })
+})
+
+// ── For the app (plain text): the caret and changes, as offsets into the text ──
+defineExpose({
+  focus: () => editor.value?.commands.focus(),
+  blur: () => editor.value?.commands.blur(),
+  /** The editable element. */
+  element: () => editor.value?.view.dom as HTMLElement | undefined,
+  /** Where the selection starts and ends, in the text. */
+  selection: () => {
+    const e = editor.value
+    if (!e) return { start: model.value.length, end: model.value.length }
+    const { from, to } = e.state.selection
+    return { start: offsetAt(e.state.doc, from), end: offsetAt(e.state.doc, to) }
+  },
+  /** Moves the caret (or selects from start to end). */
+  setSelection: (start: number, end = start) => {
+    const e = editor.value
+    if (!e) return
+    const doc = e.state.doc
+    e.commands.setTextSelection({ from: posAt(doc, start), to: posAt(doc, end) })
+  },
+  /** Replaces the text from start to end (e.g. ":jo" with 😂), leaving the caret after it. Undoable. */
+  replace: (start: number, end: number, text: string) => {
+    const e = editor.value
+    if (!e) return
+    const doc = e.state.doc
+    const from = posAt(doc, start)
+    const to = posAt(doc, end)
+    const lines = text.split('\n')
+    const content = lines.flatMap((line, i) => [...(i ? [{ type: 'hardBreak' }] : []), ...(line ? [{ type: 'text', text: line }] : [])])
+    e.chain().insertContentAt({ from, to }, content).run()
+  },
+  /** Where on screen the caret would be at an offset in the text (default: the caret). */
+  caretRect: (offset?: number) => {
+    const e = editor.value
+    if (!e) return undefined
+    const pos = offset === undefined ? e.state.selection.head : posAt(e.state.doc, offset)
+    const c = e.view.coordsAtPos(pos)
+    return new DOMRect(c.left, c.top, 0, c.bottom - c.top)
+  }
 })
 
 watch(
@@ -188,6 +294,7 @@ const EditorAttributes = defineComponent({
       const { id, labelId, describedBy, invalid } = attrs.ids
       editor.value?.setOptions({
         editorProps: {
+          ...editorProps,
           attributes: {
             id,
             role: 'textbox',
@@ -220,6 +327,16 @@ const editable = [
   // 16px on touch screens, so iPhone doesn't zoom in when it's tapped.
   'min-h-24 max-h-80 overflow-y-auto px-3 py-2 text-sm pointer-coarse:text-base outline-none cursor-text',
   '[&_p+p]:mt-2',
+  // What Tiptap's own stylesheet does (it isn't injected: apps whose
+  // Content-Security-Policy forbids inline styles would never get it):
+  // spaces and line breaks kept, long words wrapped, no ligatures, and the
+  // <img class="ProseMirror-separator"> ProseMirror puts between two
+  // pictures in a row (two emoji) kept inline and empty. (Tailwind makes
+  // every img a block, which would break the line there.)
+  'relative break-words whitespace-break-spaces [font-variant-ligatures:none] [font-feature-settings:"liga"_0]',
+  '[&_[contenteditable=false]]:whitespace-normal',
+  '[&_.ProseMirror-separator]:inline! [&_.ProseMirror-separator]:m-0! [&_.ProseMirror-separator]:size-0! [&_.ProseMirror-separator]:border-none!',
+  '[&.ProseMirror-hideselection]:caret-transparent [&.ProseMirror-hideselection_*::selection]:bg-transparent',
   '[&_a]:text-primary-fg [&_a]:underline [&_a]:underline-offset-2',
   '[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-left',
   '[&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-ink/55',
@@ -234,8 +351,8 @@ const editable = [
     :helper-placement="helperPlacement"
     :hide-label="hideLabel"
     :error-text="errorText"
-    :status="status"
-    :status-text="statusText"
+    :status="fieldStatus"
+    :status-text="fieldStatusText"
     :disabled="disabled"
     :class="props.class"
   >
@@ -245,6 +362,7 @@ const editable = [
       <div class="-mx-3 -my-2 flex min-w-0 flex-1 flex-col self-stretch">
         <!-- Pressing a button keeps focus (and the selection) in the text. -->
         <div
+          v-if="!plain"
           role="toolbar"
           :aria-label="t('ui.inputRichText.formattingFor', { label })"
           :aria-controls="field.id"

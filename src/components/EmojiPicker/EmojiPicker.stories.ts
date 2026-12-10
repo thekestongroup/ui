@@ -38,3 +38,19 @@ export const Phone: Story = {
   args: { nav: 'bottom', backspace: true, recent: ['😂', '👍', '❤️', '🔥', '👀'], class: 'w-[23rem] h-[28rem]' },
   globals: { viewport: { value: 'mobile1' } },
 }
+
+/**
+ * `flush`: no space at the sides of the search box, inside a panel with its
+ * own padding. The search box's focus ring isn't cut off at its edges.
+ */
+export const Flush: Story = {
+  args: { flush: true },
+  render: (args) => ({
+    components: { EmojiPicker, Card },
+    setup: () => ({ args }),
+    template: `<Card class="w-fit"><EmojiPicker v-bind="args" /></Card>`,
+  }),
+  play: async ({ canvasElement }) => {
+    canvasElement.querySelector<HTMLInputElement>('input')?.focus()
+  },
+}

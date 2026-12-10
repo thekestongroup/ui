@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmojiText from '../EmojiText/EmojiText.vue'
 import { useI18n } from 'vue-i18n'
 import { computed, nextTick, ref, useId, watch, type Component, type HTMLAttributes } from 'vue'
 import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
@@ -300,7 +301,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
             >
               <ChevronLeft aria-hidden="true" />
               <span :class="cn('min-w-0 flex-1 truncate', fade, collapsed && 'opacity-0')">
-                <span class="sr-only">Back from </span>{{ current.label }}
+                <span class="sr-only">Back from </span><EmojiText :text="current.label" :jumbo="false" />
               </span>
             </button>
           </div>
@@ -336,7 +337,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
                   <slot name="item" :item="item" :active="!!item.active" :collapsed="collapsed">
                     <component :is="item.icon" v-if="item.icon" aria-hidden="true" />
                     <span :class="cn('min-w-0 flex-1 truncate', fade, collapsed && 'opacity-0')">
-                      {{ item.label }}<span v-if="item.children?.length" class="sr-only">, more options</span>
+                      <EmojiText :text="item.label" :jumbo="false" /><span v-if="item.children?.length" class="sr-only">, more options</span>
                     </span>
                     <Badge
                       v-if="item.badge !== undefined && item.badge !== ''"

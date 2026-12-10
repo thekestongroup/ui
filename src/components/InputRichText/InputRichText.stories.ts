@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { ref, watch } from "vue";
+import { waitFor } from "storybook/test";
 import InputRichText, { type InputRichTextProps } from "./InputRichText.vue";
 
 const meta = {
@@ -116,4 +117,39 @@ export const WithLink: Story = {
     }),
     template: `<div class="max-w-xl"><InputRichText v-bind="args" v-model="value" /></div>`,
   }),
+};
+
+/**
+ * Plain text, e.g. a chat's message box: no toolbar, and the value is the
+ * text. Emoji are drawn with Twemoji, as they will be once sent.
+ */
+export const Plain: Story = {
+  args: { label: "Message", hideLabel: true, plain: true, placeholder: "Message Jo", maxLength: 200 },
+  render: (args) => ({
+    components: { InputRichText },
+    setup: () => ({ args, value: ref("See you at 3 😂🎉\nBring snacks 🍕") }),
+    template: `<div class="flex max-w-xl flex-col gap-2"><InputRichText v-bind="args" v-model="value" /><pre class="text-xs text-ink/65">{{ JSON.stringify(value) }}</pre></div>`,
+  }),
+};
+
+/** Emoji in a row stay on one line (ProseMirror puts a separator between them). */
+export const ConsecutiveEmoji: Story = {
+  args: { label: "Message", hideLabel: true, plain: true },
+  render: (args) => ({
+    components: { InputRichText },
+    setup: () => ({ args, value: ref("So funny 😂🔥🎉 yes") }),
+    template: `<div class="max-w-xl"><InputRichText v-bind="args" v-model="value" /></div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const find = () => [...canvasElement.querySelectorAll<HTMLImageElement>('[contenteditable] img:not(.ProseMirror-separator)')];
+    await waitFor(() => {
+      if (find().length !== 3) throw new Error("waiting for the editor");
+    });
+    const emoji = find();
+    const tops = new Set(emoji.map((e) => Math.round(e.getBoundingClientRect().top)));
+    if (document.querySelector('style[data-tiptap-style]')) throw new Error("Tiptap's own stylesheet was added to the page");
+    const separators = [...canvasElement.querySelectorAll('.ProseMirror-separator')].filter((e) => getComputedStyle(e).display !== 'inline');
+    if (separators.length) throw new Error(`${separators.length} separators between emoji aren't inline, so they break the line`);
+    if (emoji.length !== 3 || tops.size !== 1) throw new Error(`Expected 3 emoji on one line, got ${emoji.length} on ${tops.size} lines`);
+  },
 };

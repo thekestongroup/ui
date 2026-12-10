@@ -23,6 +23,17 @@ export interface TabsProps {
   tabs: Tab[]
   /** The tab list's accessible name, e.g. "User details". */
   label: string
+  /** The tabs share the width, e.g. in a narrow panel like an emoji picker. */
+  block?: boolean
+  /**
+   * Layout of the parts, e.g. `content: 'min-h-0 flex-1'` for a tab's
+   * content to fill a panel of a set height. Space between the tabs and the
+   * content: a gap `class` on the Tabs, e.g. `gap-3`.
+   */
+  ui?: {
+    list?: HTMLAttributes['class']
+    content?: HTMLAttributes['class']
+  }
   class?: HTMLAttributes['class']
 }
 
@@ -53,8 +64,8 @@ const trigger = [
     @update:model-value="model = String($event)"
   >
     <!-- Scrolls sideways on narrow screens rather than wrapping. -->
-    <TabsList :aria-label="label" class="relative flex overflow-x-auto overflow-y-hidden border-b border-ink/10">
-      <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value" :disabled="t.disabled" :class="trigger">
+    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden border-b border-ink/10', ui?.list)">
+      <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value" :disabled="t.disabled" :class="cn(trigger, block && 'flex-1 justify-center')">
         <component :is="t.icon" v-if="t.icon" aria-hidden="true" />
         {{ t.label }}
       </TabsTrigger>
@@ -64,7 +75,7 @@ const trigger = [
         <span class="block size-full rounded-full bg-accent" />
       </TabsIndicator>
     </TabsList>
-    <TabsContent v-for="t in tabs" :key="t.value" :value="t.value" class="outline-none">
+    <TabsContent v-for="t in tabs" :key="t.value" :value="t.value" :class="cn('outline-none', ui?.content)">
       <slot :name="t.value" />
     </TabsContent>
   </TabsRoot>
