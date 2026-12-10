@@ -21,11 +21,29 @@
 @import "@fontsource/lato/700.css";
 @import "@fontsource/lato/700-italic.css";
 
+/*
+ * Twemoji for every emoji, everywhere: buttons, titles, menus, toasts,
+ * inputs and placeholders too (where a picture can't go). A colour font
+ * (Twemoji 15, OFL: fonts/twemoji-LICENSE.txt) used only for emoji
+ * characters, so letters, digits and symbols like arrows stay in Lato.
+ * Emoji newer than the font fall back to the system's. The Emoji and
+ * EmojiText components still draw pictures (crisper when large).
+ */
+@font-face {
+  font-family: "Keston Emoji";
+  src: url("./fonts/twemoji.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+00A9, U+00AE, U+200D, U+203C, U+2049, U+20E3, U+2122, U+2139, U+231A-231B, U+2328, U+23CF,
+    U+23E9-23F3, U+23F8-23FA, U+24C2, U+25AA-25AB, U+25B6, U+25C0, U+25FB-25FE, U+2600-27BF, U+2934-2935,
+    U+2B05-2B07, U+2B1B-2B1C, U+2B50, U+2B55, U+3030, U+303D, U+3297, U+3299, U+FE0F, U+1F000-1FAFF, U+E0020-E007F;
+}
+
 /* Let Tailwind find the classes used inside the library's components. */
 @source "../components";
 
 @theme {
-  --font-sans: "Lato", sans-serif;
+  --font-sans: "Keston Emoji", "Lato", sans-serif;
+  --font-mono: "Keston Emoji", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   /*
    * Colours
