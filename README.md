@@ -124,3 +124,8 @@ prop, component or token).
 
 If staging on npm fails, run **Publish** again by hand on the release's tag
 (e.g. `v0.4.0`); it skips a version that's already on npm.
+
+## Credits
+
+- Emoji pictures: [Twemoji](https://github.com/discord/twemoji) (Discord's copy), © Twitter, Inc. and other contributors, licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Emoji names from [Emojibase](https://emojibase.dev) (MIT).
+- Lato: © Łukasz Dziedzic, [SIL Open Font License](https://openfontlicense.org).

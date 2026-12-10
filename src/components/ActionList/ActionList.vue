@@ -31,6 +31,8 @@ export interface ActionListItem {
   loading?: boolean
   /** A short note at the top right of the row, e.g. "Signed out" or "Needs a code". */
   note?: string
+  /** Something that can't be undone, e.g. Delete: red. */
+  danger?: boolean
 }
 
 /**
@@ -144,11 +146,11 @@ const row = [
         @click="onClick(item)"
       >
         <slot name="leading" :item="item">
-          <component :is="item.icon" v-if="item.icon" class="size-5 shrink-0 text-ink/65" aria-hidden="true" />
+          <component :is="item.icon" v-if="item.icon" :class="['size-5 shrink-0', item.danger ? 'text-red-fg' : 'text-ink/65']" aria-hidden="true" />
         </slot>
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="flex min-w-0 items-center gap-2">
-            <span class="truncate text-sm font-bold">{{ item.label }}</span>
+            <span :class="['truncate text-sm font-bold', item.danger && 'text-red-fg']">{{ item.label }}</span>
             <slot name="badges" :item="item" />
           </span>
           <span v-if="item.description" class="truncate text-xs text-ink/65">{{ item.description }}</span>

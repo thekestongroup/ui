@@ -35,6 +35,8 @@ export interface SegmentedControlProps {
    */
   iconOnly?: boolean
   size?: 'sm' | 'md'
+  /** Fill the width, the options sharing it equally (e.g. tabs along the top of a phone panel). */
+  block?: boolean
   disabled?: boolean
   /** Name for native form submission. */
   name?: string
@@ -56,7 +58,7 @@ const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} jus
 </script>
 
 <template>
-  <div :class="cn('inline-flex flex-col gap-1.5', props.class)">
+  <div :class="cn('inline-flex flex-col gap-1.5', block && 'flex w-full', props.class)">
     <span :id="labelId" :class="hideLabel ? 'sr-only' : 'text-sm font-bold text-ink'">{{ label }}</span>
     <RadioGroupRoot
       v-model="model"
@@ -65,7 +67,7 @@ const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} jus
       :name="name"
       orientation="horizontal"
       loop
-      class="inline-flex w-max max-w-full gap-0.5 rounded-lg bg-ink/5 p-0.5"
+      :class="['inline-flex max-w-full gap-0.5 rounded-lg bg-ink/5 p-0.5', block ? 'w-full' : 'w-max']"
     >
       <!-- The chosen one is raised like a basic button (control colours: a
            step above the track in light and dark). Keyed off aria-checked,
@@ -83,7 +85,8 @@ const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} jus
               'not-disabled:hover:text-ink focus-visible:outline-focus',
               'aria-checked:bg-control aria-checked:text-ink aria-checked:shadow-xs',
               'disabled:cursor-not-allowed disabled:opacity-40',
-              itemSize
+              itemSize,
+              block && 'min-w-0 flex-1 justify-center'
             )
           "
         >
