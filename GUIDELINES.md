@@ -107,9 +107,11 @@ Every component can be changed in these ways, and only these ways:
 | Any action: Save, Cancel, Export, Delete, open a panel | `Button` |
 | Going to another page or site, in a sentence or list | `Link` |
 | A few actions on one row or record, out of the way | `Menu` (the ⋯ button) |
+| The same actions on right-click, e.g. on a message | `ContextMenu`, as well as a Menu or hover bar (never the only way) |
 | Picking one thing to go to: an account, an organisation | `ActionList` |
 | "Are you sure?" before deleting, leaving or removing access | `ConfirmDialog` |
 | Editing or adding something without leaving the page | `Slideover` |
+| A panel from the bottom on a phone, people can drag taller (a sheet; emoji in place of the keyboard) | `Drawer` (`:modal="false"` beside the page) |
 | A form in several steps | `Slideover` with `steps` (or `Steps` on a page you drive yourself) |
 | Saving a page of settings that people edit freely | `UnsavedChangesBar` |
 

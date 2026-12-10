@@ -165,6 +165,12 @@ export const en = {
       expand: 'Expand sidebar',
       collapse: 'Collapse sidebar'
     },
+    drawer: {
+      /** The handle, at the lower height. */
+      taller: 'Make taller',
+      /** The handle, at full height. */
+      shorter: 'Make shorter'
+    },
     slideover: {
       close: 'Close',
       cancel: 'Cancel',

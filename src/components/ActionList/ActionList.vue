@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmojiText from '../EmojiText/EmojiText.vue'
 import type { Component, HTMLAttributes } from 'vue'
 import { computed } from 'vue'
 import { ChevronRight } from '@lucide/vue'
@@ -150,7 +151,7 @@ const row = [
         </slot>
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="flex min-w-0 items-center gap-2">
-            <span :class="['truncate text-sm font-bold', item.danger && 'text-red-fg']">{{ item.label }}</span>
+            <span :class="['truncate text-sm font-bold', item.danger && 'text-red-fg']"><EmojiText :text="item.label" :jumbo="false" /></span>
             <slot name="badges" :item="item" />
           </span>
           <span v-if="item.description" class="truncate text-xs text-ink/65">{{ item.description }}</span>

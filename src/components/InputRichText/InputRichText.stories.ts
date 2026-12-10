@@ -117,3 +117,16 @@ export const WithLink: Story = {
     template: `<div class="max-w-xl"><InputRichText v-bind="args" v-model="value" /></div>`,
   }),
 };
+
+/**
+ * Plain text, e.g. a chat's message box: no toolbar, and the value is the
+ * text. Emoji are drawn with Twemoji, as they will be once sent.
+ */
+export const Plain: Story = {
+  args: { label: "Message", hideLabel: true, plain: true, placeholder: "Message Jo", maxLength: 200 },
+  render: (args) => ({
+    components: { InputRichText },
+    setup: () => ({ args, value: ref("See you at 3 😂🎉\nBring snacks 🍕") }),
+    template: `<div class="flex max-w-xl flex-col gap-2"><InputRichText v-bind="args" v-model="value" /><pre class="text-xs text-ink/65">{{ JSON.stringify(value) }}</pre></div>`,
+  }),
+};
