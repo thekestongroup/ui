@@ -198,6 +198,8 @@ async function toggle() {
     cancelLoading(el)
     return
   }
+  // At (or right by) the end: Play starts it again from the beginning.
+  if (!playing.value && length.value && position.value >= length.value - 0.1) position.value = 0
   if (cancelled) {
     cancelled = false
     el.src = props.src
@@ -220,6 +222,13 @@ async function toggle() {
     if ((error as DOMException)?.name !== 'AbortError') failed.value = true
   }
 }
+
+defineExpose({
+  /** Starts playing (from the start if it's at the end), e.g. the next voice message after this one. */
+  play: () => (playing.value || waiting.value ? undefined : toggle()),
+  /** Pauses it. */
+  pause: () => audio.value?.pause()
+})
 
 function cycleRate() {
   rate.value = RATES[(RATES.indexOf(rate.value) + 1) % RATES.length] ?? 1
@@ -299,6 +308,20 @@ function readBuffered() {
   buffered.value = out
 }
 
+// Played to the end: back to the start, ready to play again.
+let finishedAt = 0
+function finished() {
+  // Once only, whichever of pause and ended comes first.
+  if (Date.now() - finishedAt < 500) return
+  finishedAt = Date.now()
+  // Heard to the very end (the last frame may not have been followed).
+  if (hearing.value && length.value) hearing.value = [hearing.value[0], length.value]
+  stopHearing()
+  if (audio.value && !cancelled) audio.value.currentTime = 0
+  position.value = 0
+  emit('ended')
+}
+
 const on = {
   progress: readBuffered,
   play() {
@@ -317,24 +340,22 @@ const on = {
     if (audio.value?.paused) waiting.value = false
   },
   pause() {
+    // At the end the browser pauses just before "ended", and letting go of
+    // the file here means "ended" never comes: finish it now.
+    const atEnd = !!audio.value?.ended && !measuring && !cancelled
+    if (atEnd) finished()
     stopHearing()
     playing.value = false
     waiting.value = false
     cancelAnimationFrame(frame)
     if (audio.value && !measuring && !cancelled) {
-      position.value = audio.value.currentTime
+      if (!atEnd) position.value = audio.value.currentTime
       release(audio.value)
     }
     emit('pause')
   },
   ended() {
-    // Heard to the very end (the last frame may not have been followed).
-    if (hearing.value && length.value) hearing.value = [hearing.value[0], length.value]
-    stopHearing()
-    // Back to the start, ready to play again.
-    if (audio.value) audio.value.currentTime = 0
-    position.value = 0
-    emit('ended')
+    finished()
   },
   timeupdate() {
     if (!audio.value || measuring || cancelled) return

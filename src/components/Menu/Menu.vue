@@ -77,6 +77,13 @@ const item = [
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
 ]
+
+// An action that moved focus somewhere (e.g. "Reply" focusing a message
+// box): closing the menu leaves it there, not back on what opened the menu.
+function keepMovedFocus(e: Event) {
+  const a = typeof document !== 'undefined' ? document.activeElement : null
+  if (a && a !== document.body && !a.closest('[role="menu"]')) e.preventDefault()
+}
 </script>
 
 <template>
@@ -88,6 +95,7 @@ const item = [
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent
+        @close-auto-focus="keepMovedFocus"
         align="end"
         :side-offset="4"
         :collision-padding="8"

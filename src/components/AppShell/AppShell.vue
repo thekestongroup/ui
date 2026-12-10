@@ -103,6 +103,10 @@ defineSlots<{
 
 /** Sidebar collapsed to icons (wide screens). Use v-model:collapsed to keep it, e.g. in localStorage. */
 const collapsed = defineModel<boolean>('collapsed', { default: false })
+// A red dot on the menu button (phones) and the collapse button (when
+// collapsed): a sidebar item has a red badge, e.g. unread messages, that
+// can't be seen.
+const attention = computed(() => props.sections.some((s) => s.items.some((i) => i.badgeColor === 'red' && i.badge !== undefined && i.badge !== '' && i.badge !== 0)))
 
 /** Mobile menu open. Optional: use v-model:menu-open to control it. */
 const menuOpen = defineModel<boolean>('menuOpen', { default: false })
@@ -151,6 +155,7 @@ const brandLockup = computed(() => image(props.header?.lockup))
       menu
       sticky
       :menu-open="menuOpen"
+      :menu-badge="attention"
       :user="user"
       :user-actions="userActions"
       :sign-in="signIn"
@@ -173,13 +178,14 @@ const brandLockup = computed(() => image(props.header?.lockup))
           v-if="collapsible"
           variant="ghost"
           square
-          :aria-label="collapsed ? t('ui.appShell.expandSidebar') : t('ui.appShell.collapseSidebar')"
+          :aria-label="collapsed ? (attention ? t('ui.appShell.expandSidebarNew') : t('ui.appShell.expandSidebar')) : t('ui.appShell.collapseSidebar')"
           :aria-expanded="!collapsed"
           :aria-controls="sidebarId"
-          :class="cn('max-lg:hidden', launcher ? 'ml-0' : '-ml-2.5')"
+          :class="cn('relative max-lg:hidden', launcher ? 'ml-0' : '-ml-2.5')"
           @click="collapsed = !collapsed"
         >
           <Menu />
+          <span v-if="attention && collapsed" class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red-fg ring-2 ring-surface" aria-hidden="true" />
         </Button>
         <slot name="header-leading" />
       </template>

@@ -70,6 +70,7 @@ export const en = {
     appShell: {
       menu: 'Menu',
       expandSidebar: 'Expand sidebar',
+      expandSidebarNew: 'Expand sidebar, something new',
       collapseSidebar: 'Collapse sidebar'
     },
     avatar: {
@@ -105,6 +106,7 @@ export const en = {
     formField: { about: 'About {label}' },
     header: {
       menu: 'Menu',
+      menuNew: 'Menu, something new',
       signIn: 'Sign in',
       account: 'Account: {name}',
       accountWithInitials: '{initials}, account: {name}',

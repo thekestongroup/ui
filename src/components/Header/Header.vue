@@ -76,6 +76,8 @@ export interface HeaderProps {
   menuControls?: string
   /** Accessible name of the menu button. */
   menuLabel?: string
+  /** A red dot on the menu button: something new behind it (e.g. unread messages). */
+  menuBadge?: boolean
   /**
    * The signed-in user. Shows their picture or initials on the right, which
    * opens the account menu. Without it, a Sign in button is shown instead
@@ -191,13 +193,14 @@ function runAction(action: HeaderUserAction, close: () => void) {
       v-if="menu"
       variant="ghost"
       square
-      :aria-label="menuLabel ?? t('ui.header.menu')"
+      :aria-label="menuLabel ?? (menuBadge ? t('ui.header.menuNew') : t('ui.header.menu'))"
       :aria-expanded="menuOpen"
       :aria-controls="menuControls"
-      :class="cn('-ml-2.5', ui?.menu)"
+      :class="cn('relative -ml-2.5', ui?.menu)"
       @click="emit('menu')"
     >
       <Menu />
+      <span v-if="menuBadge" class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red-fg ring-2 ring-surface" aria-hidden="true" />
     </Button>
 
     <slot name="leading" />

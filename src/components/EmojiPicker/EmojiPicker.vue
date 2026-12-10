@@ -48,6 +48,12 @@ export interface EmojiPickerProps {
    * (e.g. a popover with padding, under other controls it lines up with).
    */
   flush?: boolean
+  /**
+   * Put the cursor in the search box when it opens, so typing searches
+   * (e.g. picking a reaction). Not on touch screens, where it would bring up
+   * the keyboard over the emoji.
+   */
+  autofocus?: boolean
   class?: HTMLAttributes['class']
 }
 
@@ -125,6 +131,13 @@ function setSkin(i: number, close: () => void) {
 
 // ── Categories down the side ────────────────────────────────────────────────
 const scroller = ref<HTMLElement>()
+const searchBox = ref<HTMLElement>()
+// Typing goes straight into the search (after the popover or menu that
+// holds it has put focus where it wants).
+onMounted(() => {
+  if (!props.autofocus || typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) return
+  requestAnimationFrame(() => searchBox.value?.querySelector('input')?.focus())
+})
 const current = ref<Section['id']>()
 async function jump(id: Section['id']) {
   // Drawn up to there (and the one after), so it lands in the right place.
@@ -207,7 +220,7 @@ function enterGrid() {
 <template>
   <!-- Not overflow-hidden: the search box's focus ring reaches past its edges. -->
   <div :class="cn('flex h-96 w-[23rem] max-w-[calc(100vw-2rem)] flex-col', props.class)">
-    <div :class="['flex items-end gap-2 p-2', flush && 'px-0']">
+    <div ref="searchBox" :class="['flex items-end gap-2 p-2', flush && 'px-0']">
       <Input
         v-model="query"
         :label="t('ui.emojiPicker.search')"
