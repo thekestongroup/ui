@@ -52,7 +52,9 @@ export const en = {
       position: '{current} of {total}',
       // Start with what the button shows, so voice control ("click 1.5×") finds it.
       speed: '{rate} speed',
-      failed: "Couldn't play this recording"
+      failed: "Couldn't play this recording",
+      trimStart: 'Start',
+      trimEnd: 'End'
     },
     imageCropper: {
       label: 'Crop picture',
@@ -70,6 +72,7 @@ export const en = {
     appShell: {
       menu: 'Menu',
       expandSidebar: 'Expand sidebar',
+      expandSidebarNew: 'Expand sidebar, something new',
       collapseSidebar: 'Collapse sidebar'
     },
     avatar: {
@@ -105,6 +108,7 @@ export const en = {
     formField: { about: 'About {label}' },
     header: {
       menu: 'Menu',
+      menuNew: 'Menu, something new',
       signIn: 'Sign in',
       account: 'Account: {name}',
       accountWithInitials: '{initials}, account: {name}',

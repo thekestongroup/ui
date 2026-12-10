@@ -158,6 +158,13 @@ const square = [
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
 ]
+
+// An action that moved focus somewhere (e.g. "Reply" focusing a message
+// box): closing the menu leaves it there, not back on what opened the menu.
+function keepMovedFocus(e: Event) {
+  const a = typeof document !== 'undefined' ? document.activeElement : null
+  if (a && a !== document.body && !a.closest('[role="menu"]')) e.preventDefault()
+}
 </script>
 
 <template>
@@ -167,8 +174,9 @@ const square = [
     </ContextMenuTrigger>
     <ContextMenuPortal>
       <ContextMenuContent
+        @close-auto-focus="keepMovedFocus"
         :collision-padding="8"
-        :class="cn(popoverContent, panel ? 'p-1' : 'min-w-52 overflow-hidden py-1', ui?.content)"
+        :class="cn(popoverContent, panel ? 'overflow-hidden p-0' : 'min-w-52 overflow-hidden py-1', ui?.content)"
       >
         <div v-if="panel" ref="panelEl" tabindex="-1" :class="cn('outline-none', ui?.panel)" @keydown="panelKeydown">
           <slot name="panel" :close="close" />

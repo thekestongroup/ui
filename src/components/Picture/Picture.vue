@@ -74,8 +74,10 @@ watch(
 )
 
 // Already there (it was cached): no fade.
+const instant = ref(false)
 onMounted(() => {
   if (img.value?.complete && img.value.naturalWidth > 0) {
+    instant.value = true
     loaded.value = true
     gone.value = true
   }
@@ -95,7 +97,16 @@ onMounted(() => {
       :height="height"
       :loading="loading"
       decoding="async"
-      :class="cn('block size-full', fit === 'cover' ? 'object-cover' : 'object-contain', ui?.image)"
+      :class="
+        cn(
+          'block size-full',
+          fit === 'cover' ? 'object-cover' : 'object-contain',
+          // Without a blurry version to fade from, it fades in itself.
+          !blur && !instant && 'transition-opacity duration-500 ease-out motion-reduce:transition-none',
+          !blur && !loaded && 'opacity-0',
+          ui?.image,
+        )
+      "
       @load="onLoad"
       @error="(e) => ((failed = true), emit('error', e))"
     >

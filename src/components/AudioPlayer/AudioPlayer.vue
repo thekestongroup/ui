@@ -101,6 +101,13 @@ const rate = defineModel<number>('rate', { default: 1 })
  */
 const listened = defineModel<Array<[number, number]>>('listened', { default: () => [] })
 
+/**
+ * Trimming, e.g. a voice message before it's sent: `[start, end]` in
+ * seconds. Two handles on the bar set them; the parts outside are dimmed
+ * and skipped when it plays. Leave it out (undefined) for no trimming.
+ */
+const trim = defineModel<[number, number] | undefined>('trim', { default: undefined })
+
 const emit = defineEmits<{
   play: []
   pause: []
@@ -135,6 +142,63 @@ const length = computed(() => {
   return props.duration && props.duration > 0 ? props.duration : undefined
 })
 const fraction = computed(() => (length.value ? Math.min(position.value / length.value, 1) : 0))
+
+// ── Trimming ────────────────────────────────────────────────────────────────
+// What plays: all of it, or the trimmed part.
+const bounds = computed<[number, number]>(() => {
+  const len = length.value ?? 0
+  const [a, b] = trim.value ?? [0, len]
+  return [Math.min(Math.max(a, 0), len), Math.min(Math.max(b, 0), len || b)]
+})
+const trimming = computed(() => trim.value !== undefined && !!length.value)
+// At least half a second is kept.
+const MIN_TRIM = 0.5
+const trimDragging = ref<'start' | 'end'>()
+function setTrim(which: 'start' | 'end', seconds: number) {
+  const len = length.value
+  if (!len) return
+  let [a, b] = bounds.value
+  if (which === 'start') a = Math.min(Math.max(seconds, 0), b - MIN_TRIM)
+  else b = Math.max(Math.min(seconds, len), a + MIN_TRIM)
+  trim.value = [Math.round(a * 100) / 100, Math.round(b * 100) / 100]
+  // Hear where it now starts, or the last moment before it ends.
+  if (audio.value && !audio.value.paused) audio.value.pause()
+  seek(which === 'start' ? a : Math.max(a, b - 1.5))
+}
+function trimFromPointer(event: PointerEvent) {
+  const rect = rail.value?.getBoundingClientRect()
+  if (!rect || !length.value || !trimDragging.value) return
+  let x = (event.clientX - rect.left) / rect.width
+  if (getComputedStyle(rail.value!).direction === 'rtl') x = 1 - x
+  setTrim(trimDragging.value, Math.min(Math.max(x, 0), 1) * length.value)
+}
+function onTrimDown(which: 'start' | 'end', event: PointerEvent) {
+  if (event.button !== 0) return
+  event.stopPropagation()
+  trimDragging.value = which
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+}
+function onTrimMove(event: PointerEvent) {
+  if (trimDragging.value) trimFromPointer(event)
+}
+function onTrimUp(event: PointerEvent) {
+  if (!trimDragging.value) return
+  trimDragging.value = undefined
+  ;(event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId)
+}
+// Arrow keys: a tenth of a second (a second with Shift).
+function onTrimKey(which: 'start' | 'end', event: KeyboardEvent) {
+  const step = event.shiftKey ? 1 : 0.1
+  const at = which === 'start' ? bounds.value[0] : bounds.value[1]
+  const len = length.value ?? 0
+  const keys: Record<string, number> = { ArrowRight: at + step, ArrowUp: at + step, ArrowLeft: at - step, ArrowDown: at - step, Home: 0, End: len }
+  if (!(event.key in keys)) return
+  event.preventDefault()
+  event.stopPropagation()
+  setTrim(which, keys[event.key]!)
+}
+const trimStartAt = computed(() => `${length.value ? (bounds.value[0] / length.value) * 100 : 0}%`)
+const trimEndAt = computed(() => `${length.value ? (bounds.value[1] / length.value) * 100 : 100}%`)
 
 // ── Time ────────────────────────────────────────────────────────────────────
 function clock(seconds: number) {
@@ -198,9 +262,18 @@ async function toggle() {
     cancelLoading(el)
     return
   }
+  // At (or right by) the end: Play starts it again from the beginning (of
+  // the trimmed part, when trimming; and from there if it's outside it).
+  if (!playing.value && length.value) {
+    const [a, b] = bounds.value
+    const outside = trimming.value && (position.value < a || position.value >= b - 0.05)
+    if (outside || position.value >= length.value - 0.1) position.value = a
+  }
   if (cancelled) {
     cancelled = false
     el.src = props.src
+    el.currentTime = position.value
+  } else if (!playing.value && Math.abs(el.currentTime - position.value) > 0.05) {
     el.currentTime = position.value
   }
   if (playing.value) {
@@ -221,6 +294,13 @@ async function toggle() {
   }
 }
 
+defineExpose({
+  /** Starts playing (from the start if it's at the end), e.g. the next voice message after this one. */
+  play: () => (playing.value || waiting.value ? undefined : toggle()),
+  /** Pauses it. */
+  pause: () => audio.value?.pause()
+})
+
 function cycleRate() {
   rate.value = RATES[(RATES.indexOf(rate.value) + 1) % RATES.length] ?? 1
 }
@@ -233,6 +313,11 @@ function follow() {
   if (audio.value && !dragging.value && !measuring) {
     position.value = audio.value.currentTime
     hear(position.value)
+    // The end of the trimmed part: stop there.
+    if (trimming.value && position.value >= bounds.value[1]) {
+      audio.value.pause()
+      return
+    }
   }
   frame = requestAnimationFrame(follow)
 }
@@ -299,6 +384,20 @@ function readBuffered() {
   buffered.value = out
 }
 
+// Played to the end: back to the start, ready to play again.
+let finishedAt = 0
+function finished() {
+  // Once only, whichever of pause and ended comes first.
+  if (Date.now() - finishedAt < 500) return
+  finishedAt = Date.now()
+  // Heard to the very end (the last frame may not have been followed).
+  if (hearing.value && length.value) hearing.value = [hearing.value[0], length.value]
+  stopHearing()
+  if (audio.value && !cancelled) audio.value.currentTime = 0
+  position.value = 0
+  emit('ended')
+}
+
 const on = {
   progress: readBuffered,
   play() {
@@ -317,24 +416,22 @@ const on = {
     if (audio.value?.paused) waiting.value = false
   },
   pause() {
+    // At the end the browser pauses just before "ended", and letting go of
+    // the file here means "ended" never comes: finish it now.
+    const atEnd = !!audio.value?.ended && !measuring && !cancelled
+    if (atEnd) finished()
     stopHearing()
     playing.value = false
     waiting.value = false
     cancelAnimationFrame(frame)
     if (audio.value && !measuring && !cancelled) {
-      position.value = audio.value.currentTime
+      if (!atEnd) position.value = audio.value.currentTime
       release(audio.value)
     }
     emit('pause')
   },
   ended() {
-    // Heard to the very end (the last frame may not have been followed).
-    if (hearing.value && length.value) hearing.value = [hearing.value[0], length.value]
-    stopHearing()
-    // Back to the start, ready to play again.
-    if (audio.value) audio.value.currentTime = 0
-    position.value = 0
-    emit('ended')
+    finished()
   },
   timeupdate() {
     if (!audio.value || measuring || cancelled) return
@@ -631,7 +728,7 @@ const loadedParts = computed(() => parts(buffered.value))
       @pointerup="onPointerup"
       @pointercancel="onPointerup"
     >
-      <div v-if="waveform?.length" ref="rail" class="relative flex h-6 w-full min-w-0 items-center justify-between gap-0.5" aria-hidden="true">
+      <div v-if="waveform?.length" ref="rail" class="relative flex h-6 w-full min-w-0 items-center justify-between gap-0.5" :aria-hidden="!trimming || undefined">
         <span
           v-for="(bar, i) in bars"
           :key="i"
@@ -654,8 +751,39 @@ const loadedParts = computed(() => parts(buffered.value))
           class="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-blue-fg ring-2 ring-surface rtl:translate-x-1/2"
           :style="{ insetInlineStart: markerAt }"
         />
+        <!-- Trimming: the parts left out dimmed, and a handle at each end. -->
+        <template v-if="trimming">
+          <span class="pointer-events-none absolute -inset-y-1 start-0 rounded-s-sm bg-surface/75" :style="{ width: trimStartAt }" />
+          <span class="pointer-events-none absolute -inset-y-1 end-0 rounded-e-sm bg-surface/75" :style="{ insetInlineStart: trimEndAt }" />
+          <span
+            v-for="which in (['start', 'end'] as const)"
+            :key="which"
+            role="slider"
+            tabindex="0"
+            :aria-label="which === 'start' ? t('ui.audioPlayer.trimStart') : t('ui.audioPlayer.trimEnd')"
+            aria-valuemin="0"
+            :aria-valuemax="Math.round((length ?? 0) * 10) / 10"
+            :aria-valuenow="Math.round(bounds[which === 'start' ? 0 : 1] * 10) / 10"
+            :aria-valuetext="clock(bounds[which === 'start' ? 0 : 1])"
+            :class="
+              cn(
+                'absolute top-1/2 z-10 flex h-7 w-3 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-sm bg-accent shadow-sm rtl:translate-x-1/2',
+                'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus pointer-coarse:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-2',
+                trimDragging === which && 'scale-110'
+              )
+            "
+            :style="{ insetInlineStart: which === 'start' ? trimStartAt : trimEndAt }"
+            @pointerdown="onTrimDown(which, $event)"
+            @pointermove="onTrimMove"
+            @pointerup="onTrimUp"
+            @pointercancel="onTrimUp"
+            @keydown="onTrimKey(which, $event)"
+          >
+            <span class="h-3 w-0.5 rounded-full bg-accent-contrast/80" aria-hidden="true" />
+          </span>
+        </template>
       </div>
-      <div v-else ref="rail" class="relative h-1 w-full rounded-full bg-ink/15" aria-hidden="true">
+      <div v-else ref="rail" class="relative h-1 w-full rounded-full bg-ink/15" :aria-hidden="!trimming || undefined">
         <div
           v-for="(part, i) in loadedParts"
           :key="`loaded-${i}`"
@@ -690,6 +818,37 @@ const loadedParts = computed(() => parts(buffered.value))
           class="absolute top-1/2 h-3 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-fg ring-2 ring-surface rtl:translate-x-1/2"
           :style="{ insetInlineStart: markerAt }"
         />
+        <!-- Trimming: the parts left out dimmed, and a handle at each end. -->
+        <template v-if="trimming">
+          <span class="pointer-events-none absolute -inset-y-1 start-0 rounded-s-sm bg-surface/75" :style="{ width: trimStartAt }" />
+          <span class="pointer-events-none absolute -inset-y-1 end-0 rounded-e-sm bg-surface/75" :style="{ insetInlineStart: trimEndAt }" />
+          <span
+            v-for="which in (['start', 'end'] as const)"
+            :key="which"
+            role="slider"
+            tabindex="0"
+            :aria-label="which === 'start' ? t('ui.audioPlayer.trimStart') : t('ui.audioPlayer.trimEnd')"
+            aria-valuemin="0"
+            :aria-valuemax="Math.round((length ?? 0) * 10) / 10"
+            :aria-valuenow="Math.round(bounds[which === 'start' ? 0 : 1] * 10) / 10"
+            :aria-valuetext="clock(bounds[which === 'start' ? 0 : 1])"
+            :class="
+              cn(
+                'absolute top-1/2 z-10 flex h-7 w-3 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-sm bg-accent shadow-sm rtl:translate-x-1/2',
+                'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus pointer-coarse:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-2',
+                trimDragging === which && 'scale-110'
+              )
+            "
+            :style="{ insetInlineStart: which === 'start' ? trimStartAt : trimEndAt }"
+            @pointerdown="onTrimDown(which, $event)"
+            @pointermove="onTrimMove"
+            @pointerup="onTrimUp"
+            @pointercancel="onTrimUp"
+            @keydown="onTrimKey(which, $event)"
+          >
+            <span class="h-3 w-0.5 rounded-full bg-accent-contrast/80" aria-hidden="true" />
+          </span>
+        </template>
       </div>
     </div>
 
