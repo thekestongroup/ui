@@ -175,6 +175,22 @@ function cancelLoading(el: HTMLAudioElement) {
   buffered.value = []
 }
 
+// Not in the phone's or computer's media controls once it stops: a paused or
+// finished recording lets go of its file, so it doesn't stay on the lock
+// screen (or in Control Centre) as "now playing". Playing again picks it up,
+// from where it was.
+function release(el: HTMLAudioElement) {
+  if (cancelled || !el.getAttribute('src')) return
+  cancelled = true
+  el.removeAttribute('src')
+  el.load()
+  buffered.value = []
+  if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
+    navigator.mediaSession.metadata = null
+    navigator.mediaSession.playbackState = 'none'
+  }
+}
+
 async function toggle() {
   const el = audio.value
   if (!el) return
@@ -305,7 +321,10 @@ const on = {
     playing.value = false
     waiting.value = false
     cancelAnimationFrame(frame)
-    if (audio.value && !measuring && !cancelled) position.value = audio.value.currentTime
+    if (audio.value && !measuring && !cancelled) {
+      position.value = audio.value.currentTime
+      release(audio.value)
+    }
     emit('pause')
   },
   ended() {
