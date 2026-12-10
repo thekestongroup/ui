@@ -54,6 +54,19 @@ export const en = {
       speed: '{rate} speed',
       failed: "Couldn't play this recording"
     },
+    imageCropper: {
+      label: 'Crop picture',
+      hint: 'Drag the picture to move it, and drag the corners or edges of the crop area to crop. With the keyboard, the arrow keys move the picture, and plus and minus zoom.',
+      area: 'Crop area',
+      areaHint: 'The arrow keys move the crop area. Shift and the arrow keys make it bigger or smaller.',
+      zoom: 'Zoom',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      reset: 'Start again',
+      status: '{width} by {height} pixels, zoom {zoom}',
+      loading: 'Loading picture',
+      failed: "Couldn't load this picture"
+    },
     appShell: {
       menu: 'Menu',
       expandSidebar: 'Expand sidebar',

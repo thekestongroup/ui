@@ -97,6 +97,7 @@ Every component can be changed in these ways, and only these ways:
 | Answering one yes / no question that's saved with the form | `Checkbox` | Switch |
 | Turning a setting on or off straight away, with no Save | `Switch` | Checkbox |
 | Choosing files to upload | `FileUpload` (add `drop` for a drop area) | a raw `<input type="file">` |
+| Choosing the part of a picture to keep, e.g. a profile picture | `ImageCropper` (`aspect` 1 and `overlay="circle"` for a profile picture) | uploading the whole picture and cropping it with CSS |
 | Choosing the language | `LanguageSwitcher` (already in the Footer) | |
 | Choosing light / dark / device | `ThemeSwitcher` (already in the Footer) | |
 
@@ -589,6 +590,11 @@ Every component: what it's for, what it isn't for, and what you may change. Ever
 #### FileUpload
 - **Use for:** choosing files; `drop` for a drop area.
 - **Approved:** `label`, `accept`, `multiple`, `drop`, `description`, `variant`, `size`, `status`.
+
+#### ImageCropper
+- **Use for:** choosing the part of a picture to keep before it's uploaded. Profile pictures: `aspect` 1, `overlay="circle"`, then upload `toBlob({ maxSize: 512 })`.
+- **Approved:** `src`, `aspect`, `overlay`, `label`, `maxZoom`, `crossorigin`, `v-model:crop`; a width `class`.
+- **Not allowed:** a circle overlay on a picture that isn't shown round; uploading before the crop is confirmed.
 
 #### FormField
 - **Use for:** only building a new kind of field in Keston UI.
