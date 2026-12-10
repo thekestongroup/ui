@@ -12,7 +12,7 @@ export const emojiSkin = moduleRef<number>(
 
 <script setup lang="ts">
 import { Apple, Car, Clock, Delete, Flag, Lightbulb, Search, Smile, Trees, Trophy, Heart } from '@lucide/vue'
-import { computed, nextTick, onMounted, ref, watch, type Component, type HTMLAttributes } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Component, type HTMLAttributes } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cn } from '../../lib/cn'
 import { emojiCategories, loadEmoji, searchEmoji, type EmojiCategory, type EmojiInfo } from '../../emoji'
@@ -121,12 +121,46 @@ function setSkin(i: number, close: () => void) {
 // ── Categories down the side ────────────────────────────────────────────────
 const scroller = ref<HTMLElement>()
 const current = ref<Section['id']>()
-function jump(id: Section['id']) {
+async function jump(id: Section['id']) {
+  // Drawn up to there (and the one after), so it lands in the right place.
+  const at = sections.value.findIndex((s) => s.id === id)
+  for (const s of sections.value.slice(0, at + 2)) drawn.value.add(s.id)
+  await nextTick()
   const el = scroller.value?.querySelector<HTMLElement>(`[data-section="${id}"]`)
   if (el && scroller.value) scroller.value.scrollTop = el.offsetTop - scroller.value.offsetTop
   current.value = id
 }
+
+// ── Drawn as they come near: nearly 2,000 emoji at once is slow on a phone.
+// The rest keep their space (worked out from the width), so nothing jumps.
+const drawn = ref(new Set<Section['id']>())
+const width = ref(0)
+let sizes: ResizeObserver | undefined
+onMounted(() => {
+  if (!scroller.value) return
+  sizes = new ResizeObserver(() => (width.value = scroller.value?.clientWidth ?? 0))
+  sizes.observe(scroller.value)
+})
+onBeforeUnmount(() => sizes?.disconnect())
+const isDrawn = (s: Section, i: number) => s.id === 'results' || i < 2 || drawn.value.has(s.id)
+function space(s: Section) {
+  const min = nav.value === 'bottom' ? 44 : 36
+  const w = Math.max(width.value - 16, min)
+  const cols = Math.floor(w / min)
+  return `${Math.ceil(s.items.length / cols) * (w / cols)}px`
+}
+function drawNear() {
+  const box = scroller.value
+  if (!box) return
+  const below = box.scrollTop + box.clientHeight + 600
+  for (const el of box.querySelectorAll<HTMLElement>('[data-section]')) {
+    if (el.offsetTop - box.offsetTop < below) drawn.value.add(el.dataset.section as Section['id'])
+  }
+}
+const nav = computed(() => props.nav)
+
 function onScroll() {
+  drawNear()
   const box = scroller.value
   if (!box) return
   let at: Section['id'] | undefined
@@ -239,9 +273,10 @@ function enterGrid() {
       <div ref="scroller" class="relative min-h-0 flex-1 overflow-y-auto px-2 pb-2" @scroll.passive="onScroll" @keydown="onKeydown">
         <div v-if="!all" class="flex h-full items-center justify-center"><Spinner :label="t('ui.emojiPicker.loading')" /></div>
         <p v-else-if="!flat.length" class="p-4 text-center text-sm text-ink/65">{{ t('ui.emojiPicker.noResults') }}</p>
-        <section v-for="s in sections" :key="s.id" :data-section="s.id" class="[content-visibility:auto] [contain-intrinsic-size:auto_12rem]">
+        <section v-for="(s, i) in sections" :key="s.id" :data-section="s.id">
           <h3 class="sticky top-0 z-10 bg-surface-elevated py-1.5 text-xs font-bold text-ink/65 uppercase">{{ s.title }}</h3>
-          <div :class="['grid', nav === 'bottom' ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))]']">
+          <div v-if="!isDrawn(s, i)" :style="{ height: space(s) }" />
+          <div v-else :class="['grid', nav === 'bottom' ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))]']">
             <button
               v-for="e in s.items"
               :key="`${s.id}-${e.emoji}`"
