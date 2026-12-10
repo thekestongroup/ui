@@ -54,10 +54,16 @@ export interface EmojiPickerProps {
    * the keyboard over the emoji.
    */
   autofocus?: boolean
+  /**
+   * Space around the search box and emoji: `sm` (8px, the default) or `md`
+   * (12px). In a popover with no padding of its own, `md` keeps the content
+   * well in while the lines between parts still reach the edges.
+   */
+  gutter?: 'sm' | 'md'
   class?: HTMLAttributes['class']
 }
 
-const props = withDefaults(defineProps<EmojiPickerProps>(), { nav: 'side' })
+const props = withDefaults(defineProps<EmojiPickerProps>(), { nav: 'side', gutter: 'sm' })
 const emit = defineEmits<{
   /** An emoji was picked (in the chosen skin tone), with its main name, e.g. ("😂", "joy"). */
   pick: [emoji: string, name: string]
@@ -220,7 +226,7 @@ function enterGrid() {
 <template>
   <!-- Not overflow-hidden: the search box's focus ring reaches past its edges. -->
   <div :class="cn('flex h-96 w-[23rem] max-w-[calc(100vw-2rem)] flex-col', props.class)">
-    <div ref="searchBox" :class="['flex items-end gap-2 p-2', flush && 'px-0']">
+    <div ref="searchBox" :class="['flex items-end gap-2', gutter === 'md' ? 'p-3 pb-2' : 'p-2', flush && 'px-0']">
       <Input
         v-model="query"
         :label="t('ui.emojiPicker.search')"
@@ -262,7 +268,7 @@ function enterGrid() {
         :class="
           nav === 'bottom'
             ? 'flex shrink-0 items-center gap-1 border-t border-ink/10 py-1.5'
-            : 'flex shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-ink/10 p-1'
+            : ['flex shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-ink/10', gutter === 'md' ? 'px-1.5 py-1' : 'p-1']
         "
         :aria-label="t('ui.emojiPicker.categoriesLabel')"
       >
@@ -289,7 +295,7 @@ function enterGrid() {
         </Button>
       </nav>
 
-      <div ref="scroller" class="relative min-h-0 flex-1 overflow-y-auto px-2 pb-2" @scroll.passive="onScroll" @keydown="onKeydown">
+      <div ref="scroller" :class="['relative min-h-0 flex-1 overflow-y-auto', gutter === 'md' ? 'px-3 pb-3' : 'px-2 pb-2']" @scroll.passive="onScroll" @keydown="onKeydown">
         <div v-if="!all" class="flex h-full items-center justify-center"><Spinner :label="t('ui.emojiPicker.loading')" /></div>
         <p v-else-if="!flat.length" class="p-4 text-center text-sm text-ink/65">{{ t('ui.emojiPicker.noResults') }}</p>
         <section v-for="(s, i) in sections" :key="s.id" :data-section="s.id">
