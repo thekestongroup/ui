@@ -54,7 +54,7 @@ export const NotDangerous: Story = {
   },
 }
 
-/** A quiet way out under the buttons (the `footer` slot), e.g. "No, don't ask me again". */
+/** A quiet way out beside the buttons, on the left (the `footer` slot), e.g. "Don't ask again". */
 export const WithFooter: Story = {
   args: {
     title: 'Don’t miss out',
@@ -72,7 +72,7 @@ export const WithFooter: Story = {
     template: `
       <ConfirmDialog v-bind="args" v-model:open="open" @confirm="open = false">
         <Button>Ask about notifications</Button>
-        <template #footer><Link as="button" @click="open = false">No, don’t ask me again</Link></template>
+        <template #footer><Link as="button" @click="open = false">Don’t ask again</Link></template>
       </ConfirmDialog>`,
   }),
 }

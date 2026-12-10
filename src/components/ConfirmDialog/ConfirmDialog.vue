@@ -63,7 +63,7 @@ const emit = defineEmits<{
 defineSlots<{
   default?(): unknown
   description?(): unknown
-  /** Under the buttons, e.g. a quiet link: "No, don't ask me again". */
+  /** Beside the buttons, on the left (under them on narrow screens), e.g. a quiet link: "Don't ask again". */
   footer?(): unknown
 }>()
 
@@ -112,24 +112,27 @@ function onOpenChange(value: boolean) {
             <slot name="description">{{ description }}</slot>
           </AlertDialogDescription>
         </div>
-        <!-- Cancel on the left, the action on the right; stacked on narrow
-             screens with the action on top. -->
-        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <AlertDialogCancel as-child>
-            <Button ref="cancelButton" :disabled="busy" :class="quietFocus && 'outline-transparent!'">{{ cancelLabel ?? t('ui.confirmDialog.cancel') }}</Button>
-          </AlertDialogCancel>
-          <!-- Not AlertDialogAction's own close: it stays open while the work runs. -->
-          <Button
-            :variant="danger ? 'danger' : 'primary'"
-            :status="status"
-            :loading-text="loadingText"
-            @click="emit('confirm')"
-          >
-            {{ confirmLabel ?? t('ui.confirmDialog.confirm') }}
-          </Button>
-        </div>
-        <div v-if="$slots.footer" class="flex justify-center text-sm sm:justify-end">
-          <slot name="footer" />
+        <!-- The footer (if any) on the left, then Cancel and the action on the
+             right, all centred on one line; on narrow screens stacked, the
+             action on top and the footer last. -->
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div class="flex flex-col-reverse gap-2 sm:order-2 sm:ms-auto sm:flex-row sm:justify-end">
+            <AlertDialogCancel as-child>
+              <Button ref="cancelButton" :disabled="busy" :class="quietFocus && 'outline-transparent!'">{{ cancelLabel ?? t('ui.confirmDialog.cancel') }}</Button>
+            </AlertDialogCancel>
+            <!-- Not AlertDialogAction's own close: it stays open while the work runs. -->
+            <Button
+              :variant="danger ? 'danger' : 'primary'"
+              :status="status"
+              :loading-text="loadingText"
+              @click="emit('confirm')"
+            >
+              {{ confirmLabel ?? t('ui.confirmDialog.confirm') }}
+            </Button>
+          </div>
+          <div v-if="$slots.footer" class="flex justify-center text-sm sm:order-1 sm:justify-start">
+            <slot name="footer" />
+          </div>
         </div>
       </AlertDialogContent>
     </AlertDialogPortal>
