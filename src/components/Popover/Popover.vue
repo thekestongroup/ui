@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { lastInputWasKeyboard, watchInputModality } from '../../lib/inputModality'
 import { onBeforeUnmount, ref, watch, type HTMLAttributes } from 'vue'
 import {
   PopoverAnchor,
@@ -113,6 +114,7 @@ function hoverClose(event: PointerEvent) {
 }
 // Opened with a mouse, pen or finger (not a key): see focusPanel.
 let openedByPointer = false
+watchInputModality()
 function triggerPointerDown() {
   openedByPointer = true
   if (props.mode === 'hover') pinOnNextToggle = isOpen.value && !pinned
@@ -162,7 +164,8 @@ function keepFocus(event: Event) {
 // stays on the trigger: Tab still goes into the panel, but nothing in it
 // looks selected that you didn't pick.
 function focusPanel(event: Event) {
-  if (props.mode === 'hover' || openedByPointer) event.preventDefault()
+  // (Also when it opened on its own, not from its button: only a key press shows the ring.)
+  if (props.mode === 'hover' || openedByPointer || !lastInputWasKeyboard()) event.preventDefault()
 }
 
 const portalTarget = () =>

@@ -8,13 +8,28 @@
 let pointer = false
 let listening = false
 
+let keyboard = false
+
 export function lastInputWasPointer(): boolean {
-  if (!listening && typeof document !== 'undefined') {
-    listening = true
-    document.addEventListener('pointerdown', () => (pointer = true), true)
-    document.addEventListener('keydown', () => (pointer = false), true)
-  }
+  listen()
   return pointer
+}
+
+/**
+ * Whether the last thing the person did was press a key. Until they've done
+ * anything (e.g. a dialog that opens on its own, like a prompt), it's false:
+ * the focus ring is for people moving around with the keyboard.
+ */
+export function lastInputWasKeyboard(): boolean {
+  listen()
+  return keyboard
+}
+
+function listen() {
+  if (listening || typeof document === 'undefined') return
+  listening = true
+  document.addEventListener('pointerdown', () => ((pointer = true), (keyboard = false)), true)
+  document.addEventListener('keydown', () => ((pointer = false), (keyboard = true)), true)
 }
 
 /** Start listening early, so the first click is seen. */
