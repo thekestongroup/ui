@@ -16,6 +16,27 @@ export const en = {
       birthdayTomorrow: 'Birthday tomorrow',
       birthdayInDays: 'Birthday in {days} days'
     },
+    emojiPicker: {
+      search: 'Search emoji',
+      searchPlaceholder: 'Find the perfect emoji',
+      results: 'Search results',
+      noResults: 'No emoji found',
+      loading: 'Loading emoji',
+      recent: 'Frequently used',
+      skinTone: 'Skin tone',
+      skins: ['Default', 'Light', 'Medium-light', 'Medium', 'Medium-dark', 'Dark'],
+      categoriesLabel: 'Emoji categories',
+      categories: {
+        people: 'People',
+        nature: 'Nature',
+        food: 'Food',
+        activities: 'Activities',
+        travel: 'Travel',
+        objects: 'Objects',
+        symbols: 'Symbols',
+        flags: 'Flags'
+      }
+    },
     typingIndicator: {
       one: '{a} is typing…',
       two: '{a} and {b} are typing…',

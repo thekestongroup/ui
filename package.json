@@ -1,7 +1,7 @@
 {
   "name": "@thekestongroup/ui",
   "version": "0.30.0",
-  "description": "Keston UI — Vue 3 + Reka UI + Tailwind CSS component library",
+  "description": "Keston UI \u2014 Vue 3 + Reka UI + Tailwind CSS component library",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
@@ -22,7 +22,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/keston-ui.js"
     },
-    "./theme.css": "./src/styles/theme.css"
+    "./theme.css": "./src/styles/theme.css",
+    "./vite-emoji": {
+      "types": "./src/emoji/keston-emoji.d.ts",
+      "import": "./src/emoji/keston-emoji.js"
+    }
   },
   "scripts": {
     "dev": "storybook dev -p 6006",
@@ -49,6 +53,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
+    "@discordapp/twemoji": "17.0.3",
     "@fontsource/lato": "^5.3.0",
     "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.68.0",
@@ -81,6 +86,7 @@
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
     "@vue/tsconfig": "^0.9.1",
+    "emojibase-data": "18.0.0",
     "playwright": "^1.65.1",
     "remark-gfm": "^4.0.1",
     "storybook": "^10.6.5",

@@ -2,6 +2,10 @@ import { setup, type Preview } from '@storybook/vue3-vite'
 import './preview.css'
 import { createKestonI18n } from '../src/i18n/index.ts'
 import { kestonTheme } from './theme.ts'
+import { setEmojiBase } from '../src/emoji/index.ts'
+
+// Twemoji's pictures sit beside the stories (see main.ts), wherever the docs are hosted.
+setEmojiBase('emoji/')
 
 // Keston UI's components take their words from vue-i18n, like any Keston app.
 setup((app) => {

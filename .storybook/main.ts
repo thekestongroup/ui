@@ -14,6 +14,8 @@ const config: StorybookConfig = {
   // manager-head.html), the Keston UI mark (sidebar) and app icon (tab favicon).
   staticDirs: [
     { from: '../node_modules/@fontsource/lato/files', to: '/fonts/lato' },
+    // Twemoji's pictures, for Emoji, EmojiText and EmojiPicker.
+    { from: '../node_modules/@discordapp/twemoji/dist/svg', to: '/emoji' },
     './public',
   ],
   addons: [
