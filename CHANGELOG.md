@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.30.0
+
+### Minor Changes
+
+- 344c56f: ConfirmDialog: a `footer` slot under the buttons, for a quiet way out such as a "No, don't ask me again" link.
+
 ## 0.29.1
 
 ### Patch Changes
