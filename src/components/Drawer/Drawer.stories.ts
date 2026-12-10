@@ -3,6 +3,7 @@ import { ref } from "vue";
 import Button from "../Button/Button.vue";
 import EmojiPicker from "../EmojiPicker/EmojiPicker.vue";
 import InputRichText from "../InputRichText/InputRichText.vue";
+import Tabs from "../Tabs/Tabs.vue";
 import Drawer from "./Drawer.vue";
 
 const meta = {
@@ -51,7 +52,7 @@ export const KeyboardPanel: Story = {
   args: { title: "Emoji", modal: false, showTitle: false },
   globals: { viewport: { value: "mobile1" } },
   render: (args) => ({
-    components: { Drawer, EmojiPicker, InputRichText, Button },
+    components: { Drawer, EmojiPicker, InputRichText, Button, Tabs },
     setup() {
       const open = ref(true);
       const text = ref("Hello 👋");
@@ -60,7 +61,9 @@ export const KeyboardPanel: Story = {
         const s = box.value?.selection() ?? { start: text.value.length, end: text.value.length };
         box.value?.replace(s.start, s.end, e);
       }
-      return { args, open, text, box, add };
+      const tab = ref("emoji");
+      const tabs = [{ value: "emoji", label: "Emoji" }, { value: "gifs", label: "GIFs" }, { value: "stickers", label: "Stickers" }];
+      return { args, open, text, box, add, tab, tabs };
     },
     template: `
       <div class="flex h-[calc(100dvh-2rem)] flex-col justify-end gap-2">
@@ -69,7 +72,11 @@ export const KeyboardPanel: Story = {
         <div v-if="open" class="h-[min(50dvh,26rem)] shrink-0" aria-hidden="true" />
       </div>
       <Drawer v-bind="args" v-model:open="open">
-        <EmojiPicker nav="bottom" class="h-auto min-h-0 w-full max-w-none flex-1" @pick="add" />
+        <Tabs v-model="tab" :tabs="tabs" label="Emoji, GIFs and stickers" block :ui="{ content: 'flex min-h-0 flex-1 flex-col' }" class="min-h-0 flex-1 gap-3">
+          <template #emoji><EmojiPicker nav="bottom" backspace flush class="h-auto min-h-0 w-full max-w-none flex-1" @pick="add" /></template>
+          <template #gifs><p class="text-sm text-ink/65">GIFs here.</p></template>
+          <template #stickers><p class="text-sm text-ink/65">Stickers here.</p></template>
+        </Tabs>
       </Drawer>`,
   }),
 };

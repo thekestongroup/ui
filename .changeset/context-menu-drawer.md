@@ -7,3 +7,4 @@
 - `InputRichText`: emoji are drawn with Twemoji, as everywhere else (the value still has the emoji themselves). `plain` makes it a plain-text box, e.g. a chat's message box: no toolbar, the value is the text, `maxLength`, a `keydown` event before the editor's own (prevent Enter to send), and `selection()`, `setSelection()`, `replace()` and `caretRect()` for the app's own suggestions.
 - `EmojiPicker`: the search box's focus ring is no longer cut off at its sides; `flush` takes away the space at the sides of the search box, for a panel with its own padding.
 - `ActionList`, `Sidebar`, `TypingIndicator` and `ContextMenu` draw emoji in labels and names with Twemoji.
+- `InputRichText` no longer relies on Tiptap adding a `<style>` to the page (blocked by a Content-Security-Policy without inline styles): its spacing, wrapping and the separator ProseMirror puts between two emoji in a row are in its own classes. Two emoji in a row no longer break the line.

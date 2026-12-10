@@ -141,6 +141,9 @@ const formatting = () => [
 ]
 
 const editor = useEditor({
+  // Its look comes from the classes below (editable), not a <style> Tiptap
+  // would add to the page.
+  injectCSS: false,
   content: props.plain ? textToDoc(model.value) : model.value,
   editable: !props.disabled,
   editorProps,
@@ -324,6 +327,16 @@ const editable = [
   // 16px on touch screens, so iPhone doesn't zoom in when it's tapped.
   'min-h-24 max-h-80 overflow-y-auto px-3 py-2 text-sm pointer-coarse:text-base outline-none cursor-text',
   '[&_p+p]:mt-2',
+  // What Tiptap's own stylesheet does (it isn't injected: apps whose
+  // Content-Security-Policy forbids inline styles would never get it):
+  // spaces and line breaks kept, long words wrapped, no ligatures, and the
+  // <img class="ProseMirror-separator"> ProseMirror puts between two
+  // pictures in a row (two emoji) kept inline and empty. (Tailwind makes
+  // every img a block, which would break the line there.)
+  'relative break-words whitespace-break-spaces [font-variant-ligatures:none] [font-feature-settings:"liga"_0]',
+  '[&_[contenteditable=false]]:whitespace-normal',
+  '[&_.ProseMirror-separator]:inline! [&_.ProseMirror-separator]:m-0! [&_.ProseMirror-separator]:size-0! [&_.ProseMirror-separator]:border-none!',
+  '[&.ProseMirror-hideselection]:caret-transparent [&.ProseMirror-hideselection_*::selection]:bg-transparent',
   '[&_a]:text-primary-fg [&_a]:underline [&_a]:underline-offset-2',
   '[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-left',
   '[&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-ink/55',
