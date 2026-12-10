@@ -1,5 +1,24 @@
 # @thekestongroup/ui
 
+## 0.31.0
+
+### Minor Changes
+
+- be0fcc9: - `EmojiPicker`: `nav="bottom"` (categories along the bottom, bigger emoji) and `backspace` (a delete key), for a panel in place of a phone's keyboard, like Discord's app.
+  - `SegmentedControl`: `block` fills the width, the options sharing it.
+  - `ActionList`: `danger` on an item makes it red, e.g. Delete.
+  - `Emoji` shows the device's own emoji until its Twemoji picture arrives (and keeps it if the picture can't load), so a slow connection never shows blank squares.
+  - `commonEmoji`: the 165 most used emoji, for an app to keep on the device ahead of time.
+- be0fcc9: Emoji that look the same on every device, like Discord:
+  - `Emoji` and `EmojiText`: emoji drawn with Discord's Twemoji (@discordapp/twemoji); a message of only emoji is drawn big.
+  - `EmojiPicker`: search by Discord's names (`:joy:`, `:rofl:`, `:thumbsup:` …) or other words, categories down the side, frequently used first, skin tones, and the hovered emoji's name along the bottom.
+  - `loadEmoji`, `searchEmoji`, `emojiNamed`, `replaceEmojiNames` (":joy:" → 😂) and `splitEmoji`, for typing emoji by name.
+  - `@thekestongroup/ui/vite-emoji`: a Vite plugin that serves the pictures at `/emoji/` and copies them into the build.
+
+### Patch Changes
+
+- bde787a: ConfirmDialog: the `footer` sits on the left, level with the buttons on the right (under them on narrow screens).
+
 ## 0.30.0
 
 ### Minor Changes
