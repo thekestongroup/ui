@@ -54,6 +54,7 @@ export { default as EmojiPicker, emojiSkin } from './components/EmojiPicker/Emoj
 export type { EmojiPickerProps } from './components/EmojiPicker/EmojiPicker.vue'
 export { emojiCategories, emojiNamed, emojiUrl, loadEmoji, onlyEmoji, replaceEmojiNames, searchEmoji, setEmojiBase, splitEmoji } from './emoji'
 export type { EmojiCategory, EmojiInfo } from './emoji'
+export { commonEmoji } from './emoji/common'
 export { default as TypingIndicator } from './components/TypingIndicator/TypingIndicator.vue'
 export type { TypingIndicatorProps } from './components/TypingIndicator/TypingIndicator.vue'
 export { default as Spinner } from './components/Spinner/Spinner.vue'
