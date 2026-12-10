@@ -109,6 +109,11 @@ export { default as CardSelect } from './components/CardSelect/CardSelect.vue'
 export type { CardSelectProps } from './components/CardSelect/CardSelect.vue'
 export { default as FileUpload } from './components/FileUpload/FileUpload.vue'
 export type { FileUploadProps } from './components/FileUpload/FileUpload.vue'
+export { default as ImageCropper } from './components/ImageCropper/ImageCropper.vue'
+export type { ImageCropperProps } from './components/ImageCropper/ImageCropper.vue'
+export type { Rect as CropRect } from './components/ImageCropper/cropMath'
+export { cropImage, canvasToBlob } from './components/ImageCropper/cropImage'
+export type { CropImageOptions, CropBlobOptions } from './components/ImageCropper/cropImage'
 
 // Data
 export { default as Table } from './components/Table/Table.vue'
