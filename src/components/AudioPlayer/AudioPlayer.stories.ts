@@ -92,6 +92,25 @@ export const Listened: Story = {
 }
 
 /**
+ * `v-model:trim`: two handles to trim the start and end, e.g. a voice message
+ * before it's sent. The parts left out are dimmed and skipped when it plays;
+ * moving a handle plays from there. With the keyboard, focus a handle and use
+ * the arrow keys (Shift for a second at a time).
+ */
+export const Trim: Story = {
+  render: (args) => ({
+    components: { AudioPlayer },
+    setup: () => ({ args, trim: ref<[number, number]>([1, 8]) }),
+    template: `<div class="flex flex-col gap-3">
+      <AudioPlayer v-bind="args" :waveform="waveform" v-model:trim="trim" />
+      <AudioPlayer v-bind="args" label="Voice message (line)" v-model:trim="trim" />
+      <p class="text-xs text-ink/65">Keeping {{ trim[0].toFixed(1) }}s to {{ trim[1].toFixed(1) }}s</p>
+    </div>`,
+    data: () => ({ waveform }),
+  }),
+}
+
+/**
  * `preload="none"` loads nothing until play (e.g. to save mobile data). Give
  * `duration` so the length still shows; the spinner shows while it loads.
  */

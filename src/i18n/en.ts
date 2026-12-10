@@ -52,7 +52,9 @@ export const en = {
       position: '{current} of {total}',
       // Start with what the button shows, so voice control ("click 1.5×") finds it.
       speed: '{rate} speed',
-      failed: "Couldn't play this recording"
+      failed: "Couldn't play this recording",
+      trimStart: 'Start',
+      trimEnd: 'End'
     },
     imageCropper: {
       label: 'Crop picture',
