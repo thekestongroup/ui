@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EmojiText from '../EmojiText/EmojiText.vue'
 import { I18nT } from 'vue-i18n'
 import { computed, type HTMLAttributes } from 'vue'
 import { cn } from '../../lib/cn'
@@ -43,7 +44,7 @@ const slots = computed(() => (['a', 'b', 'c'] as const).slice(0, Math.min(props.
       </span>
       <I18nT :keypath="keypath" scope="global" tag="span" class="truncate">
         <template v-for="(slot, i) in slots" :key="slot" #[slot]>
-          <strong class="font-semibold text-ink">{{ names[i] }}</strong>
+          <strong class="font-semibold text-ink"><EmojiText :text="names[i] ?? ''" :jumbo="false" /></strong>
         </template>
       </I18nT>
     </template>

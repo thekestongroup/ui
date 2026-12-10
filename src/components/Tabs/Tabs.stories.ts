@@ -45,3 +45,34 @@ export const Plain: Story = {
     ],
   },
 };
+
+/**
+ * `block`: the tabs share the width, in a narrow panel of a set height, e.g.
+ * Emoji | GIFs | Stickers over an emoji picker. The content fills the rest
+ * (`ui.content`), a small gap above it (`class`).
+ */
+export const InPanel: Story = {
+  args: {
+    label: "Emoji, GIFs and stickers",
+    block: true,
+    class: "h-[28rem] w-[23rem] gap-3",
+    ui: { content: "min-h-0 flex-1" },
+    tabs: [
+      { value: "emoji", label: "Emoji" },
+      { value: "gifs", label: "GIFs" },
+      { value: "stickers", label: "Stickers" },
+    ],
+  },
+  render: (args) => ({
+    components: { Tabs, Card },
+    setup: () => ({ args, tab: ref("emoji") }),
+    template: `
+      <Card padding="sm" class="w-fit">
+        <Tabs v-bind="args" v-model="tab">
+          <template #emoji><p class="text-sm text-ink/65">An EmojiPicker here.</p></template>
+          <template #gifs><p class="text-sm text-ink/65">GIFs here.</p></template>
+          <template #stickers><p class="text-sm text-ink/65">Stickers here.</p></template>
+        </Tabs>
+      </Card>`,
+  }),
+};

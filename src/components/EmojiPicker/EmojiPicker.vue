@@ -43,6 +43,11 @@ export interface EmojiPickerProps {
   nav?: 'side' | 'bottom'
   /** A delete key at the end of the bottom row (emits `backspace`). */
   backspace?: boolean
+  /**
+   * No space at the sides of the search box, for a panel that has its own
+   * (e.g. a popover with padding, under other controls it lines up with).
+   */
+  flush?: boolean
   class?: HTMLAttributes['class']
 }
 
@@ -200,8 +205,9 @@ function enterGrid() {
 </script>
 
 <template>
-  <div :class="cn('flex h-96 w-[23rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden', props.class)">
-    <div class="flex items-end gap-2 p-2">
+  <!-- Not overflow-hidden: the search box's focus ring reaches past its edges. -->
+  <div :class="cn('flex h-96 w-[23rem] max-w-[calc(100vw-2rem)] flex-col', props.class)">
+    <div :class="['flex items-end gap-2 p-2', flush && 'px-0']">
       <Input
         v-model="query"
         :label="t('ui.emojiPicker.search')"
