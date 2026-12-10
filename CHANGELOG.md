@@ -1,5 +1,21 @@
 # @thekestongroup/ui
 
+## 0.32.0
+
+### Minor Changes
+
+- c7b8a3d: - `ContextMenu` (new): actions on right-click, opening at the pointer, looking like `Menu`. A row of quick choices at the top (`quick`, e.g. reactions drawn with Twemoji), `danger` items last after a line, and a `panel` slot shown in the menu's place (e.g. a full EmojiPicker after "Other emoji"). Doesn't open on touch screens unless `touch`.
+  - `Drawer` (new): a panel from the bottom with a handle: drag it or tap it to switch between a lower height and the full height of the screen; dragged down, it closes. `:modal="false"` makes it a panel beside the page (no dimming or focus trap, only Escape closes it), e.g. emoji in place of a phone's keyboard.
+  - `InputRichText`: emoji are drawn with Twemoji, as everywhere else (the value still has the emoji themselves). `plain` makes it a plain-text box, e.g. a chat's message box: no toolbar, the value is the text, `maxLength`, a `keydown` event before the editor's own (prevent Enter to send), and `selection()`, `setSelection()`, `replace()` and `caretRect()` for the app's own suggestions.
+  - `EmojiPicker`: the search box's focus ring is no longer cut off at its sides; `flush` takes away the space at the sides of the search box, for a panel with its own padding.
+  - `ActionList`, `Sidebar`, `TypingIndicator` and `ContextMenu` draw emoji in labels and names with Twemoji.
+  - `InputRichText` no longer relies on Tiptap adding a `<style>` to the page (blocked by a Content-Security-Policy without inline styles): its spacing, wrapping and the separator ProseMirror puts between two emoji in a row are in its own classes. Two emoji in a row no longer break the line.
+- 663bdb0: ImageCropper: choose the part of a picture to keep before uploading it. Drag the picture to move it, zoom with the slider, scroll or a pinch, and drag the crop box's corners and edges to crop. `aspect` locks the shape (1 for a square), and `overlay="circle"` shows how a round profile picture will look, with the corners outside the circle darkened a little. Works by keyboard and with screen readers. `v-model:crop` gives the crop in the picture's pixels, and `toBlob()` / `getCanvas()` the cropped picture; `cropImage()` and `canvasToBlob()` do the same outside the component.
+
+### Patch Changes
+
+- 549e7b4: AudioPlayer: a paused or finished recording lets go of its file, so it doesn't stay in the phone's lock screen or Control Centre as "now playing". Playing again carries on from where it was.
+
 ## 0.31.1
 
 ### Patch Changes
