@@ -97,7 +97,8 @@ export function searchEmoji(list: EmojiInfo[], query: string, limit = Infinity):
   const scored: Array<[number, EmojiInfo]> = []
   for (const e of list) {
     let score = 0
-    if (e.names.some((n) => n === q)) score = 5
+    // (A flag's two-letter code, like "jo", counts as a word: :jo should find :joy: first.)
+    if (e.names.some((n) => n === q) && !(e.category === 'flags' && q.length < 3)) score = 5
     else if (e.names.some((n) => n.startsWith(q))) score = 4
     // A word of the name: "smile" finds :slight_smile:.
     else if (e.names.some((n) => n.split('_').some((w) => w.startsWith(q)))) score = 3

@@ -32,3 +32,9 @@ export const FrequentlyUsed: Story = { args: { recent: ['😂', '👍', '❤️'
 
 /** Only some emoji allowed, e.g. an organisation's set list. */
 export const Limited: Story = { args: { only: ['👍', '👎', '✅', '❌', '👀', '🎉'] } }
+
+/** On a phone, in place of the keyboard: categories along the bottom, bigger emoji, and a delete key. */
+export const Phone: Story = {
+  args: { nav: 'bottom', backspace: true, recent: ['😂', '👍', '❤️', '🔥', '👀'], class: 'w-[23rem] h-[28rem]' },
+  globals: { viewport: { value: 'mobile1' } },
+}

@@ -11,7 +11,7 @@ export const emojiSkin = moduleRef<number>(
 </script>
 
 <script setup lang="ts">
-import { Apple, Car, Clock, Flag, Lightbulb, Search, Smile, Trees, Trophy, Heart } from '@lucide/vue'
+import { Apple, Car, Clock, Delete, Flag, Lightbulb, Search, Smile, Trees, Trophy, Heart } from '@lucide/vue'
 import { computed, nextTick, onMounted, ref, watch, type Component, type HTMLAttributes } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cn } from '../../lib/cn'
@@ -29,19 +29,29 @@ import Spinner from '../Spinner/Spinner.vue'
  * same on every device.
  *
  * Arrow keys move around the grid; Enter picks.
+ *
+ * On a phone, use `nav="bottom"` (categories along the bottom, bigger emoji,
+ * like Discord's app) and `backspace` for a delete key at the end of that
+ * row, when it stands in for the keyboard.
  */
 export interface EmojiPickerProps {
   /** Emoji used lately (most used first), shown at the top as "Frequently used". */
   recent?: string[]
   /** Only these emoji may be picked (e.g. an organisation's set list). */
   only?: string[]
+  /** Where the categories go: down the side (computers) or along the bottom (phones). */
+  nav?: 'side' | 'bottom'
+  /** A delete key at the end of the bottom row (emits `backspace`). */
+  backspace?: boolean
   class?: HTMLAttributes['class']
 }
 
-const props = defineProps<EmojiPickerProps>()
+const props = withDefaults(defineProps<EmojiPickerProps>(), { nav: 'side' })
 const emit = defineEmits<{
   /** An emoji was picked (in the chosen skin tone), with its main name, e.g. ("😂", "joy"). */
   pick: [emoji: string, name: string]
+  /** The delete key (with `backspace`) was pressed. */
+  backspace: []
 }>()
 const { t } = useI18n()
 
@@ -192,23 +202,37 @@ function enterGrid() {
       </Popover>
     </div>
 
-    <div class="flex min-h-0 flex-1">
-      <!-- Categories down the side. -->
-      <nav v-if="!query.trim()" class="flex shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-ink/10 p-1" :aria-label="t('ui.emojiPicker.categoriesLabel')">
+    <div :class="['flex min-h-0 flex-1', nav === 'bottom' && 'flex-col-reverse']">
+      <!-- Categories down the side, or along the bottom on a phone. -->
+      <nav
+        v-if="!query.trim() || nav === 'bottom'"
+        :class="
+          nav === 'bottom'
+            ? 'flex shrink-0 items-center gap-1 border-t border-ink/10 py-1.5'
+            : 'flex shrink-0 flex-col gap-0.5 overflow-y-auto border-e border-ink/10 p-1'
+        "
+        :aria-label="t('ui.emojiPicker.categoriesLabel')"
+      >
+        <!-- On a phone the categories scroll sideways; the delete key stays put. -->
+        <div v-if="!query.trim()" :class="nav === 'bottom' ? 'flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]' : 'contents'">
         <Button
           v-for="s in sections"
           :key="s.id"
           variant="ghost"
-          size="sm"
+          :size="nav === 'bottom' ? 'md' : 'sm'"
           square
           :aria-label="s.title"
           :title="s.title"
           :aria-current="current === s.id || undefined"
-          :class="current === s.id && 'bg-hover text-ink'"
+          :class="[current === s.id && 'bg-hover text-ink', nav === 'bottom' && 'shrink-0 rounded-full']"
           class="text-ink/65"
           @click="jump(s.id)"
         >
           <component :is="icons[s.id as EmojiCategory | 'recent']" />
+        </Button>
+        </div>
+        <Button v-if="backspace" variant="ghost" square :aria-label="t('ui.emojiPicker.backspace')" class="ms-auto shrink-0 text-ink/65" @click="emit('backspace')">
+          <Delete />
         </Button>
       </nav>
 
@@ -217,7 +241,7 @@ function enterGrid() {
         <p v-else-if="!flat.length" class="p-4 text-center text-sm text-ink/65">{{ t('ui.emojiPicker.noResults') }}</p>
         <section v-for="s in sections" :key="s.id" :data-section="s.id" class="[content-visibility:auto] [contain-intrinsic-size:auto_12rem]">
           <h3 class="sticky top-0 z-10 bg-surface-elevated py-1.5 text-xs font-bold text-ink/65 uppercase">{{ s.title }}</h3>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))]">
+          <div :class="['grid', nav === 'bottom' ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))]']">
             <button
               v-for="e in s.items"
               :key="`${s.id}-${e.emoji}`"
@@ -230,15 +254,15 @@ function enterGrid() {
               @mouseenter="hovered = e"
               @focus="hovered = e"
             >
-              <Emoji :emoji="shown(e)" decorative class="size-7" />
+              <Emoji :emoji="shown(e)" decorative :class="nav === 'bottom' ? 'size-9' : 'size-7'" />
             </button>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- The hovered emoji's name, like Discord. -->
-    <div class="flex h-11 shrink-0 items-center gap-2 border-t border-ink/10 px-3 text-sm" aria-hidden="true">
+    <!-- The hovered emoji's name, like Discord (not on phones: nothing hovers). -->
+    <div v-if="nav === 'side'" class="flex h-11 shrink-0 items-center gap-2 border-t border-ink/10 px-3 text-sm" aria-hidden="true">
       <template v-if="hovered">
         <Emoji :emoji="shown(hovered)" decorative class="size-6" />
         <span class="truncate font-bold">:{{ hovered.names[0] }}:</span>

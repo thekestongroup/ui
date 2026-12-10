@@ -22,6 +22,7 @@ export const en = {
       results: 'Search results',
       noResults: 'No emoji found',
       loading: 'Loading emoji',
+      backspace: 'Delete',
       recent: 'Frequently used',
       skinTone: 'Skin tone',
       skins: ['Default', 'Light', 'Medium-light', 'Medium', 'Medium-dark', 'Dark'],
