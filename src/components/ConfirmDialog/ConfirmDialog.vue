@@ -12,7 +12,7 @@ import {
   AlertDialogTrigger
 } from 'reka-ui'
 import { cn } from '../../lib/cn'
-import { lastInputWasPointer, watchInputModality } from '../../lib/inputModality'
+import { lastInputWasKeyboard, watchInputModality } from '../../lib/inputModality'
 import Button, { type ButtonStatus } from '../Button/Button.vue'
 
 /**
@@ -70,13 +70,14 @@ defineSlots<{
 const busy = computed(() => props.status === 'loading')
 const cancelButton = ref<{ $el?: HTMLElement }>()
 
-// Focus starts on Cancel. After a click or tap, its ring stays hidden until
-// a key is pressed (Safari would show it, as focus was still in a field);
-// after a key, it shows, so keyboard users see where they are.
+// Focus starts on Cancel. Its ring only shows if the last thing done was a
+// key press, so keyboard users see where they are; after a click or tap, or
+// when the dialog opened on its own, it stays hidden until a key is pressed
+// (Safari would show it otherwise).
 watchInputModality()
 const quietFocus = ref(false)
 function focusCancel() {
-  quietFocus.value = lastInputWasPointer()
+  quietFocus.value = !lastInputWasKeyboard()
   cancelButton.value?.$el?.focus()
 }
 

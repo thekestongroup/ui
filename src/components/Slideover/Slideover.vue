@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { lastInputWasKeyboard, watchInputModality } from '../../lib/inputModality'
 import { useI18n } from 'vue-i18n'
 import { computed, ref, useId, watch, type HTMLAttributes } from 'vue'
 import {
@@ -298,6 +299,7 @@ const stepControlSelector = [
   '[role="combobox"]:not(:disabled)'
 ].join(', ')
 
+watchInputModality()
 function onOpenAutoFocus(event: Event) {
   const panel = event.target as HTMLElement
   if (props.initialFocus === 'close') return
@@ -313,9 +315,19 @@ function onOpenAutoFocus(event: Event) {
   const touch = window.matchMedia('(pointer: coarse)').matches
   const field = touch ? null : panel.querySelector<HTMLElement>(fieldSelector)
   const target = marked ?? field
-  if (!target) return
-  event.preventDefault()
-  target.focus()
+  if (target) {
+    event.preventDefault()
+    target.focus()
+    return
+  }
+  // Nothing to type in: after a click or tap (or opened on its own), focus
+  // the panel itself rather than its first button, so no focus ring shows
+  // on, say, Close; Tab goes on from there. After a key, the first button
+  // as usual, ring and all.
+  if (!lastInputWasKeyboard()) {
+    event.preventDefault()
+    panel.focus()
+  }
 }
 
 const portalTarget = () =>
