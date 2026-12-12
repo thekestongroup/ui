@@ -37,6 +37,11 @@ export interface SidebarSection {
   /** Heading above the section's items. */
   label?: string
   items: SidebarItem[]
+  /**
+   * At the bottom of the sidebar (e.g. your profile, settings), below the
+   * rest however short it is. Put these sections last.
+   */
+  bottom?: boolean
 }
 
 /**
@@ -128,6 +133,8 @@ const current = computed(() => opened.value[opened.value.length - 1])
 const allSections = computed<SidebarSection[]>(() =>
   current.value ? [{ items: current.value.children! }] : topSections.value
 )
+// The first section that goes at the bottom: pushed down, the rest after it.
+const firstBottom = computed(() => allSections.value.findIndex((section) => section.bottom))
 
 // Parents of the current page, so the list opens where it is, and so those
 // parents can be marked (they contain the current page).
@@ -288,7 +295,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
       )"
     >
       <Transition v-bind="slide" @leave="onLeave">
-        <div :key="levelKey" :data-level="levelKey" class="flex flex-col gap-4">
+        <div :key="levelKey" :data-level="levelKey" class="flex min-h-full flex-col gap-4">
           <!-- Inside a nested item: ‹ and its label, back to the level above.
                The divider under it keeps the list's gap-4 rhythm with sections. -->
           <div v-if="current" class="-mb-2 flex flex-col gap-1 border-b border-ink/10 pb-2">
@@ -306,7 +313,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
             </button>
           </div>
 
-          <div v-for="(section, s) in allSections" :key="s" class="flex flex-col gap-1">
+          <div v-for="(section, s) in allSections" :key="s" :class="cn('flex flex-col gap-1', s === firstBottom && 'mt-auto')">
             <!-- Section headings fade into a divider when collapsed, so the groups
                  stay visible without the text. Same height either way. -->
             <div v-if="section.label" class="relative flex h-6 items-center px-3">

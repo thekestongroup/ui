@@ -76,3 +76,21 @@ export const InPanel: Story = {
       </Card>`,
   }),
 };
+
+/**
+ * Full width: the tabs share the width (`block`), and on a phone the line
+ * runs to the screen's edges past the page's padding (`bleed`), e.g. a
+ * feed's "For you" and "Following".
+ */
+export const FullWidth: Story = {
+  args: {
+    label: "Which posts",
+    block: true,
+    bleed: true,
+    class: "p-4",
+    tabs: [
+      { value: "all", label: "For you" },
+      { value: "following", label: "Following" },
+    ],
+  },
+};

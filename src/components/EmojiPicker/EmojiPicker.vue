@@ -145,14 +145,38 @@ onMounted(() => {
   requestAnimationFrame(() => searchBox.value?.querySelector('input')?.focus())
 })
 const current = ref<Section['id']>()
+// Where a section starts in the scrolling list, measured on screen: offsetTop
+// counts from whichever parent is positioned, which differs in a popover and
+// a drawer (in a drawer it was a section early: Food landed on Nature).
+function topIn(box: HTMLElement, el: HTMLElement) {
+  return el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+}
 async function jump(id: Section['id']) {
   // Drawn up to there (and the one after), so it lands in the right place.
   const at = sections.value.findIndex((s) => s.id === id)
   for (const s of sections.value.slice(0, at + 2)) drawn.value.add(s.id)
   await nextTick()
   const el = scroller.value?.querySelector<HTMLElement>(`[data-section="${id}"]`)
-  if (el && scroller.value) scroller.value.scrollTop = el.offsetTop - scroller.value.offsetTop
+  const box = scroller.value
   current.value = id
+  if (!el || !box) return
+  // Glides there (instantly with reduced motion). Its button stays lit on
+  // the way, rather than each section passed lighting up in turn.
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  gliding = smooth
+  clearTimeout(glideEnd)
+  box.scrollTo({ top: topIn(box, el), behavior: smooth ? 'smooth' : 'auto' })
+  if (smooth) {
+    box.addEventListener('scrollend', stopGliding, { once: true })
+    // Browsers without scrollend.
+    glideEnd = setTimeout(stopGliding, 1200)
+  }
+}
+let gliding = false
+let glideEnd: ReturnType<typeof setTimeout> | undefined
+function stopGliding() {
+  clearTimeout(glideEnd)
+  gliding = false
 }
 
 // ── Drawn as they come near: nearly 2,000 emoji at once is slow on a phone.
@@ -178,7 +202,7 @@ function drawNear() {
   if (!box) return
   const below = box.scrollTop + box.clientHeight + 600
   for (const el of box.querySelectorAll<HTMLElement>('[data-section]')) {
-    if (el.offsetTop - box.offsetTop < below) drawn.value.add(el.dataset.section as Section['id'])
+    if (topIn(box, el) < below) drawn.value.add(el.dataset.section as Section['id'])
   }
 }
 const nav = computed(() => props.nav)
@@ -186,10 +210,10 @@ const nav = computed(() => props.nav)
 function onScroll() {
   drawNear()
   const box = scroller.value
-  if (!box) return
+  if (!box || gliding) return
   let at: Section['id'] | undefined
   for (const el of box.querySelectorAll<HTMLElement>('[data-section]')) {
-    if (el.offsetTop - box.offsetTop <= box.scrollTop + 8) at = el.dataset.section as Section['id']
+    if (topIn(box, el) <= box.scrollTop + 8) at = el.dataset.section as Section['id']
   }
   current.value = at
 }

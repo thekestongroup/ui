@@ -122,7 +122,12 @@ defineSlots<{
   /** The area that right-clicking opens it on. */
   default?(): unknown
   /** Shown in place of the menu after an `opensPanel` item. */
-  panel?(props: { close: () => void; drawer: boolean }): unknown
+  panel?(props: { close: () => void; back: () => void; drawer: boolean }): unknown
+  /**
+   * Under the `quick` row in the drawer, in place of `quickHint`: e.g.
+   * "Double-tap a message to ❤️ Edit", where Edit calls `openPanel`.
+   */
+  'quick-hint'?(props: { openPanel: () => void; close: () => void }): unknown
 }>()
 
 /** Whether it's open, as a menu or a drawer (it opens itself; close it with v-model:open = false). */
@@ -151,6 +156,9 @@ watch(open, (o) => {
   }
 })
 const close = () => (open.value = false)
+/** Shows the panel slot in the menu's (or drawer's) place; `back` returns. */
+const openPanel = () => (panel.value = true)
+const back = () => (panel.value = false)
 
 const regular = computed(() => props.items.filter((i) => !i.danger))
 const danger = computed(() => props.items.filter((i) => i.danger))
@@ -180,7 +188,11 @@ function panelKeydown(event: KeyboardEvent) {
 // browser's own). A long press on a touch screen (Android sends contextmenu
 // for it) is ours below, in a drawer, so Reka's menu doesn't open for it.
 const isTouch = (e: Event) => (e as PointerEvent).pointerType === 'touch'
+// One inside another (a person's name in a message): the innermost one is
+// the one for where it was pressed; the outer ones leave it alone.
+const forInner = (e: Event) => (e.target as Element | null)?.closest?.('[data-context-menu]') !== e.currentTarget
 function onContextMenu(event: MouseEvent) {
+  if (forInner(event)) return
   if (isTouch(event) || held) {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -197,7 +209,7 @@ let held = false
 function onPointerDown(event: PointerEvent) {
   cancelHold()
   held = false
-  if (!props.touch || props.disabled || !isTouch(event)) return
+  if (!props.touch || props.disabled || !isTouch(event) || forInner(event)) return
   hold = {
     x: event.clientX,
     y: event.clientY,
@@ -270,10 +282,13 @@ function drawerChoose(i: ContextMenuItem, event: Event) {
 const drawerBody = ref<HTMLElement>()
 const drawerHeight = ref<string>()
 let fits: ResizeObserver | undefined
+watch(panel, (p) => p && inDrawer.value && (drawerHeight.value = '75dvh'))
 watch(drawerBody, (el) => {
   fits?.disconnect()
   if (!el || typeof ResizeObserver === 'undefined') return
   fits = new ResizeObserver(() => {
+    // A panel fills the drawer: most of the screen, and all of it dragged up.
+    if (panel.value) return void (drawerHeight.value = '75dvh')
     const panelEl = el.closest<HTMLElement>('[role="dialog"]')
     const body = el.parentElement
     if (!panelEl || !body) return
@@ -332,7 +347,7 @@ const row = [
 ]
 // Quick choices: 36px squares, rounded, in a row.
 const square = [
-  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none select-none',
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded text-ink outline-none select-none',
   '[&_svg]:size-5',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
@@ -353,6 +368,7 @@ function keepMovedFocus(e: Event) {
       :as-child="asChild"
       :disabled="disabled"
       :class="cn(touch && !disabled && 'pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]', props.class)"
+      data-context-menu
       @contextmenu.capture="onContextMenu"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -369,7 +385,7 @@ function keepMovedFocus(e: Event) {
         :class="cn(popoverContent, panel ? 'overflow-hidden p-0' : 'min-w-52 overflow-hidden py-1', ui?.content)"
       >
         <div v-if="panel" ref="panelEl" tabindex="-1" :class="cn('outline-none', ui?.panel)" @keydown="panelKeydown">
-          <slot name="panel" :close="close" :drawer="false" />
+          <slot name="panel" :close="close" :back="back" :drawer="false" />
         </div>
         <template v-else>
           <div v-if="quick.length" role="group" :aria-label="quickLabel" class="flex gap-0.5 px-1 pb-1">
@@ -429,9 +445,10 @@ function keepMovedFocus(e: Event) {
 
   <!-- Press and hold on a phone: the same, in a drawer from the bottom. -->
   <Drawer v-if="touch" v-model:open="drawerOpen" :title="title ?? t('ui.contextMenu.title')" :show-title="!!title" :height="drawerHeight">
-    <div ref="drawerBody" class="flex flex-col gap-4 pb-2">
-      <div v-if="panel" :class="cn('min-h-0', ui?.panel)">
-        <slot name="panel" :close="close" :drawer="true" />
+    <!-- The panel (e.g. an emoji picker) fills the drawer, whatever its height. -->
+    <div ref="drawerBody" :class="panel ? 'flex min-h-0 flex-1 flex-col pb-2' : 'flex flex-col gap-4 pb-2'">
+      <div v-if="panel" :class="cn('flex min-h-0 flex-1 flex-col', ui?.panel)">
+        <slot name="panel" :close="close" :back="back" :drawer="true" />
       </div>
       <template v-else>
         <!-- A second level: back to the first. -->
@@ -460,11 +477,15 @@ function keepMovedFocus(e: Event) {
               <component :is="q.icon" v-else-if="q.icon" aria-hidden="true" />
             </Button>
           </div>
-          <p v-if="quickHint" class="mt-2 text-xs text-ink/65">{{ quickHint }}</p>
+          <div v-if="$slots['quick-hint']" class="mt-3 flex items-center justify-center gap-1.5 text-sm text-ink/65">
+            <slot name="quick-hint" :open-panel="openPanel" :close="close" />
+          </div>
+          <p v-else-if="quickHint" class="mt-2 text-xs text-ink/65">{{ quickHint }}</p>
         </div>
         <!-- Links go themselves; the drawer closes as they do. -->
         <ActionList
           v-for="(g, n) in drawerGroups"
+          class="rounded"
           @click.capture="(e: MouseEvent) => (e.target as HTMLElement).closest('a[href]') && close()"
           :key="n"
           :items="g"

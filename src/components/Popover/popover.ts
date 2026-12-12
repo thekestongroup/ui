@@ -3,7 +3,7 @@
  * Reka's popper (e.g. InputDate's calendar), so they all match.
  *
  * An elevated panel (white; a step lighter than the page in dark mode) with
- * the same border as a basic Button, 8px corners like a Card or dialog, a shadow,
+ * the same border as a basic Button, 12px corners like a Card or dialog, a shadow,
  * and the theme's fade in / out (Reka waits for the fade-out to finish
  * before removing the panel).
  */
