@@ -78,14 +78,14 @@ export const InPanel: Story = {
 };
 
 /**
- * A feed's tabs: in the middle, each the width of its label (`centered`),
- * and on a phone the line runs to the screen's edges past the page's
- * padding (`bleed`), e.g. "For you" and "Following".
+ * Full width: the tabs share the width (`block`), and on a phone the line
+ * runs to the screen's edges past the page's padding (`bleed`), e.g. a
+ * feed's "For you" and "Following".
  */
-export const Centered: Story = {
+export const FullWidth: Story = {
   args: {
     label: "Which posts",
-    centered: true,
+    block: true,
     bleed: true,
     class: "p-4",
     tabs: [

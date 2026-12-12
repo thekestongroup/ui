@@ -32,12 +32,6 @@ export interface TabsProps {
    */
   block?: boolean
   /**
-   * The tabs in the middle, each the width of its label (not stretched),
-   * e.g. a feed's "For you" and "Following". With `bleed` the line still
-   * runs the full width.
-   */
-  centered?: boolean
-  /**
    * On a phone, the tab list runs past the page's padding to the edges of
    * the screen, so its line goes edge to edge (the tabs stay in line with
    * the page). Set `--tabs-bleed` to the page's padding if it isn't 1rem
@@ -85,7 +79,7 @@ const trigger = [
     <!-- Scrolls sideways on narrow screens rather than wrapping. -->
     <!-- The line: drawn inside (an inset shadow), so it's never clipped and the
          open tab's underline lies on top of it, the full width of the list. -->
-    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--color-ink)_15%,transparent)]', centered && 'justify-center-safe', bleed && 'max-sm:-mx-(--tabs-bleed,1rem) max-sm:px-(--tabs-bleed,1rem)', ui?.list)">
+    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--color-ink)_15%,transparent)]', bleed && 'max-sm:-mx-(--tabs-bleed,1rem) max-sm:px-(--tabs-bleed,1rem)', ui?.list)">
       <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value" :disabled="t.disabled" :class="cn(trigger, block && 'flex-1 justify-center')">
         <component :is="t.icon" v-if="t.icon" aria-hidden="true" />
         {{ t.label }}
