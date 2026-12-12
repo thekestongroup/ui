@@ -184,7 +184,9 @@ export const en = {
     },
     contextMenu: {
       /** The drawer's name when press and hold opens it on a phone. */
-      title: 'Options'
+      title: 'Options',
+      /** Back from a second level (e.g. Mute's) to the first. */
+      back: 'Back'
     },
     drawer: {
       /** The handle, at the lower height. */

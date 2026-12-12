@@ -34,6 +34,8 @@ export interface ActionListItem {
   note?: string
   /** Something that can't be undone, e.g. Delete: red. */
   danger?: boolean
+  /** Show (or hide) this row's arrow, whatever the list's `chevron`. */
+  chevron?: boolean
 }
 
 /**
@@ -161,7 +163,7 @@ const row = [
              value), read with the row's name. -->
         <span v-if="item.note" data-note :class="['shrink-0 text-xs text-ink/65', inset ? 'self-center' : 'self-start']">{{ item.note }}</span>
         <Spinner v-if="item.loading" size="sm" />
-        <ChevronRight v-else-if="chevron && !item.disabled && !item.disabledReason" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
+        <ChevronRight v-else-if="(item.chevron ?? chevron) && !item.disabled && !item.disabledReason" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
       </component>
       </Tooltip>
       <div v-if="$slots.after" :class="['shrink-0 empty:hidden', inset ? 'pr-4 sm:pr-6' : 'pr-3']">

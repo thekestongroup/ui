@@ -155,8 +155,6 @@ const base = [
   // overflow-hidden: content briefly wider than the button while its width animates is clipped
   'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none overflow-hidden',
   'border border-ink/10 cursor-pointer transition',
-  // 44px tall on touch screens (Guidelines, Accessibility: targets).
-  'pointer-coarse:min-h-11',
   'disabled:cursor-not-allowed disabled:opacity-40',
   'aria-busy:cursor-progress',
   'outline-2 outline-offset-1 outline-transparent forced-colors:not-focus-visible:outline-0',
@@ -193,23 +191,20 @@ const statuses: Record<ButtonStatus, string> = {
 }
 
 // Corners: 4px for small and medium (matching form fields), 6px for large.
-// Side padding is twice the top and bottom. On touch screens small and
-// medium buttons are 44px tall (base), so their sides grow to keep that
-// shape: small 13px above and below → 26px sides, medium 11px → 22px.
+// Side padding is twice the top and bottom. The same on touch screens.
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'px-2 py-1 pointer-coarse:px-6.5 text-xs [&_svg]:size-3.5 gap-1 rounded',
-  md: 'px-4 py-2 pointer-coarse:px-5.5 text-sm [&_svg]:size-4 gap-2 rounded',
+  sm: 'px-2 py-1 text-xs [&_svg]:size-3.5 gap-1 rounded',
+  md: 'px-4 py-2 text-sm [&_svg]:size-4 gap-2 rounded',
   lg: 'px-6 py-3 text-base [&_svg]:size-5 gap-3 rounded'
 }
 
 // Icon-only: the same height as a normal button of that size (padding + one
 // line of text + border: 26 / 38 / 50px), and the same width. The icon is
-// centred, so the space around it is equal on all four sides. On touch
-// screens it's 44px square: the wider touch side padding is taken off
-// again (pointer-coarse:p-0), or it would be wider than tall.
+// centred, so the space around it is equal on all four sides. The same size
+// on touch screens (like Discord's, not enlarged).
 const squareSizes: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'size-6.5 p-0 pointer-coarse:size-11 pointer-coarse:p-0',
-  md: 'size-9.5 p-0 pointer-coarse:size-11 pointer-coarse:p-0',
+  sm: 'size-6.5 p-0',
+  md: 'size-9.5 p-0',
   lg: 'size-12.5 p-0'
 }
 </script>

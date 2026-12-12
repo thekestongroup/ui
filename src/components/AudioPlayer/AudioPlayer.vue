@@ -768,7 +768,7 @@ const loadedParts = computed(() => parts(buffered.value))
             :class="
               cn(
                 'absolute top-1/2 z-10 flex h-7 w-3 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center rounded-sm bg-accent shadow-sm rtl:translate-x-1/2',
-                'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus pointer-coarse:w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-2',
+                'outline-2 outline-offset-1 outline-transparent focus-visible:outline-focus pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-inset-y-2',
                 trimDragging === which && 'scale-110'
               )
             "
@@ -860,7 +860,7 @@ const loadedParts = computed(() => parts(buffered.value))
     <Button
       variant="ghost"
       size="sm"
-      class="w-10 shrink-0 justify-center px-0 tabular-nums pointer-coarse:w-14 pointer-coarse:px-0"
+      class="w-10 shrink-0 justify-center px-0 tabular-nums"
       :aria-label="t('ui.audioPlayer.speed', { rate: rateText })"
       @click="cycleRate"
     >

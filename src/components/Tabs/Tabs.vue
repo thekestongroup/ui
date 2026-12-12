@@ -46,7 +46,7 @@ defineSlots<Record<string, () => unknown>>()
 // Like Sidebar's items: muted until hovered or chosen; the chosen one is
 // primary, with a bar under it that slides between tabs.
 const trigger = [
-  'relative inline-flex h-10 pointer-coarse:h-11 items-center gap-2 px-3 text-sm whitespace-nowrap text-ink/65 outline-none',
+  'relative inline-flex h-10 items-center gap-2 px-3 text-sm whitespace-nowrap text-ink/65 outline-none',
   'transition-colors motion-reduce:transition-none',
   '[&_svg]:size-4 [&_svg]:shrink-0',
   // Hover darkens the others; the chosen one keeps its accent colour.

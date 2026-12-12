@@ -8,7 +8,8 @@
  * before removing the panel).
  */
 export const popoverContent = [
-  'z-50 rounded-lg border border-ink/10 bg-surface-elevated text-ink shadow-md outline-none',
+  // Lighter than the page; what's on it (lists, cards) lighter again.
+  'z-50 rounded-lg border border-ink/10 bg-surface-elevated text-ink shadow-md outline-none [--color-surface:var(--color-surface-raised)]',
   'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out'
 ]
 

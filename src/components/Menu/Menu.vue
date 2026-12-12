@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { Component, HTMLAttributes } from 'vue'
-import { Ellipsis } from '@lucide/vue'
+import { ChevronRight, Ellipsis } from '@lucide/vue'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuPortal,
   DropdownMenuRoot,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from 'reka-ui'
 import { cn } from '../../lib/cn'
@@ -29,6 +32,8 @@ export interface MenuItem {
    * old to edit". Also read out by screen readers.
    */
   hint?: string
+  /** A second level, opening beside it: e.g. Mute → For 1 hour, For 8 hours… */
+  children?: MenuItem[]
 }
 
 /**
@@ -38,7 +43,8 @@ export interface MenuItem {
  * it and focus goes back to the button.
  *
  * Items run `onSelect`, or are links (`href`, or `to` through
- * `linkComponent`).
+ * `linkComponent`), or open a second level of items beside them
+ * (`children`; arrow right or hovering opens it).
  */
 export interface MenuProps {
   items: MenuItem[]
@@ -72,7 +78,7 @@ function attrsFor(item: MenuItem) {
 // square (the panel keeps its rounded corners), text 12px from the edge,
 // tinted when highlighted.
 const item = [
-  'flex min-h-8 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
+  'flex min-h-8 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
   '[&_svg]:size-4 [&_svg]:shrink-0',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
@@ -101,7 +107,31 @@ function keepMovedFocus(e: Event) {
         :collision-padding="8"
         :class="cn(popoverContent, 'min-w-48 overflow-hidden py-1')"
       >
-        <Tooltip v-for="i in items" :key="i.label" :text="i.hint" :disabled="!i.hint" side="left">
+        <template v-for="i in items" :key="i.label">
+        <DropdownMenuSub v-if="i.children?.length">
+          <DropdownMenuSubTrigger :disabled="i.disabled" :class="cn(item, 'data-[state=open]:bg-selected')">
+            <component :is="i.icon" v-if="i.icon" aria-hidden="true" />
+            <span class="flex-1">{{ i.label }}</span>
+            <ChevronRight class="text-ink/55" aria-hidden="true" />
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent :side-offset="4" :collision-padding="8" :class="cn(popoverContent, 'min-w-44 overflow-hidden py-1')">
+              <DropdownMenuItem
+                v-for="c in i.children"
+                :key="c.label"
+                :as="tagFor(c)"
+                v-bind="attrsFor(c)"
+                :disabled="c.disabled"
+                :class="item"
+                @select="c.onSelect?.()"
+              >
+                <component :is="c.icon" v-if="c.icon" aria-hidden="true" />
+                {{ c.label }}
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+        <Tooltip v-else :text="i.hint" :disabled="!i.hint" side="left">
           <DropdownMenuItem
             :as="tagFor(i)"
             v-bind="attrsFor(i)"
@@ -114,6 +144,7 @@ function keepMovedFocus(e: Event) {
             {{ i.label }}
           </DropdownMenuItem>
         </Tooltip>
+        </template>
       </DropdownMenuContent>
     </DropdownMenuPortal>
   </DropdownMenuRoot>

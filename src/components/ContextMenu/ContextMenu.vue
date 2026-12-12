@@ -9,8 +9,12 @@ import {
   ContextMenuPortal,
   ContextMenuRoot,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger
 } from 'reka-ui'
+import { ArrowLeft, ChevronRight } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import Emoji from '../Emoji/Emoji.vue'
 import Tooltip from '../Tooltip/Tooltip.vue'
@@ -48,6 +52,11 @@ export interface ContextMenuItem {
    * choosing it, e.g. making an emoji your double-tap reaction.
    */
   onHold?: () => void
+  /**
+   * A second level: beside it in the menu (arrow right or hovering opens
+   * it), or in the drawer's place with a back button. E.g. Mute → For 1 hour…
+   */
+  children?: ContextMenuItem[]
 }
 
 /**
@@ -133,8 +142,13 @@ const drawerOpen = computed({
 })
 /** Whether the panel slot is showing in place of the menu. */
 const panel = ref(false)
+/** In the drawer: the item whose second level is showing. */
+const level = ref<ContextMenuItem>()
 watch(open, (o) => {
-  if (!o) panel.value = false
+  if (!o) {
+    panel.value = false
+    level.value = undefined
+  }
 })
 const close = () => (open.value = false)
 
@@ -207,6 +221,11 @@ function cancelHold() {
   if (hold) clearTimeout(hold.timer)
   hold = undefined
 }
+function onPointerUp() {
+  cancelHold()
+  // Only the click from this finger lifting is swallowed, not a later one.
+  if (held) setTimeout(() => (held = false), 400)
+}
 // The finger lifting after a hold isn't a tap on what's under it.
 function onClickCapture(event: MouseEvent) {
   if (!held) return
@@ -237,6 +256,7 @@ function quickTap(q: ContextMenuItem, event: Event) {
 }
 function drawerChoose(i: ContextMenuItem, event: Event) {
   if (i.disabled) return
+  if (i.children?.length) return void (level.value = i)
   if (i.opensPanel) {
     panel.value = true
     i.onSelect?.()
@@ -245,9 +265,30 @@ function drawerChoose(i: ContextMenuItem, event: Event) {
   close()
   choose(i, event)
 }
+// The drawer's as tall as what's in it (at most most of the screen), not
+// half the screen for two rows.
+const drawerBody = ref<HTMLElement>()
+const drawerHeight = ref<string>()
+let fits: ResizeObserver | undefined
+watch(drawerBody, (el) => {
+  fits?.disconnect()
+  if (!el || typeof ResizeObserver === 'undefined') return
+  fits = new ResizeObserver(() => {
+    const panelEl = el.closest<HTMLElement>('[role="dialog"]')
+    const body = el.parentElement
+    if (!panelEl || !body) return
+    // The handle and title, the body's padding, and what's in it.
+    const pad = parseFloat(getComputedStyle(body).paddingBottom) || 0
+    const need = panelEl.getBoundingClientRect().height - body.clientHeight + el.offsetHeight + pad
+    drawerHeight.value = `min(${Math.ceil(need)}px, 85dvh)`
+  })
+  fits.observe(el)
+})
+onBeforeUnmount(() => fits?.disconnect())
+
 // Edit…; then danger (Delete), each a box of rows.
 const drawerGroups = computed(() =>
-  [regular.value, danger.value]
+  (level.value ? [level.value.children ?? []] : [regular.value, danger.value])
     .filter((g) => g.length)
     .map((g) =>
       g.map(
@@ -259,13 +300,14 @@ const drawerGroups = computed(() =>
           href: i.href,
           danger: i.danger,
           disabled: i.disabled && !i.hint,
-          disabledReason: i.disabled ? i.hint : undefined
+          disabledReason: i.disabled ? i.hint : undefined,
+          chevron: !!i.children?.length
         })
       )
     )
 )
 function drawerSelect(item: ActionListItem, event?: Event) {
-  const i = props.items.find((x) => x.label === item.key)
+  const i = (level.value?.children ?? props.items).find((x) => x.label === item.key)
   if (i) drawerChoose(i, event ?? new Event('select'))
 }
 
@@ -280,17 +322,17 @@ function attrsFor(item: ContextMenuItem) {
   return {}
 }
 
-// The same rows as Menu: 32px (44px on touch screens), the full width of the
+// The same rows as Menu: 32px, the full width of the
 // panel, tinted when highlighted.
 const row = [
-  'flex min-h-8 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
+  'flex min-h-8 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
   '[&_svg]:size-4 [&_svg]:shrink-0',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
 ]
 // Quick choices: 36px squares, rounded, in a row.
 const square = [
-  'flex size-9 pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none select-none',
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none select-none',
   '[&_svg]:size-5',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
@@ -314,7 +356,7 @@ function keepMovedFocus(e: Event) {
       @contextmenu.capture="onContextMenu"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
-      @pointerup="cancelHold"
+      @pointerup="onPointerUp"
       @pointercancel="cancelHold"
       @click.capture="onClickCapture"
     >
@@ -347,7 +389,24 @@ function keepMovedFocus(e: Event) {
           <ContextMenuSeparator v-if="quick.length && items.length" class="mb-1 h-px bg-ink/10" />
           <template v-for="(group, g) in [regular, danger]" :key="g">
             <ContextMenuSeparator v-if="g === 1 && group.length && regular.length" class="my-1 h-px bg-ink/10" />
-            <Tooltip v-for="i in group" :key="i.label" :text="i.hint" :disabled="!i.hint" side="left">
+            <template v-for="i in group" :key="i.label">
+            <ContextMenuSub v-if="i.children?.length">
+              <ContextMenuSubTrigger :disabled="i.disabled" :class="cn(row, 'data-[state=open]:bg-selected')">
+                <Emoji v-if="i.emoji" :emoji="i.emoji" decorative class="size-4" />
+                <component :is="i.icon" v-else-if="i.icon" aria-hidden="true" />
+                <EmojiText :text="i.label" :jumbo="false" class="flex-1" />
+                <ChevronRight class="text-ink/55" aria-hidden="true" />
+              </ContextMenuSubTrigger>
+              <ContextMenuPortal>
+                <ContextMenuSubContent :side-offset="4" :collision-padding="8" :class="cn(popoverContent, 'min-w-44 overflow-hidden py-1')">
+                  <ContextMenuItem v-for="c in i.children" :key="c.label" :disabled="c.disabled" :class="row" @select="choose(c, $event)">
+                    <component :is="c.icon" v-if="c.icon" aria-hidden="true" />
+                    <EmojiText :text="c.label" :jumbo="false" />
+                  </ContextMenuItem>
+                </ContextMenuSubContent>
+              </ContextMenuPortal>
+            </ContextMenuSub>
+            <Tooltip v-else :text="i.hint" :disabled="!i.hint" side="left">
               <ContextMenuItem
                 :as="tagFor(i)"
                 v-bind="attrsFor(i)"
@@ -361,6 +420,7 @@ function keepMovedFocus(e: Event) {
                 <EmojiText :text="i.label" :jumbo="false" />
               </ContextMenuItem>
             </Tooltip>
+            </template>
           </template>
         </template>
       </ContextMenuContent>
@@ -368,13 +428,18 @@ function keepMovedFocus(e: Event) {
   </ContextMenuRoot>
 
   <!-- Press and hold on a phone: the same, in a drawer from the bottom. -->
-  <Drawer v-if="touch" v-model:open="drawerOpen" :title="title ?? t('ui.contextMenu.title')" :show-title="!!title">
-    <div class="flex flex-col gap-4 pb-2">
+  <Drawer v-if="touch" v-model:open="drawerOpen" :title="title ?? t('ui.contextMenu.title')" :show-title="!!title" :height="drawerHeight">
+    <div ref="drawerBody" class="flex flex-col gap-4 pb-2">
       <div v-if="panel" :class="cn('min-h-0', ui?.panel)">
         <slot name="panel" :close="close" :drawer="true" />
       </div>
       <template v-else>
-        <div v-if="quick.length">
+        <!-- A second level: back to the first. -->
+        <div v-if="level" class="-mb-2 flex items-center gap-2">
+          <Button variant="ghost" size="sm" square :aria-label="t('ui.contextMenu.back')" @click="level = undefined"><ArrowLeft /></Button>
+          <span class="font-bold select-none">{{ level.label }}</span>
+        </div>
+        <div v-if="quick.length && !level">
           <!-- One row of squares sharing the width. -->
           <div role="group" :aria-label="quickLabel" class="flex gap-2">
             <Button

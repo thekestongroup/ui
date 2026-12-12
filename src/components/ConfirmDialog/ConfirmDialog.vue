@@ -99,7 +99,7 @@ function onOpenChange(value: boolean) {
       <AlertDialogContent
         :class="cn(
           'fixed top-1/2 left-1/2 z-50 flex w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-4',
-          'rounded-lg border border-ink/10 bg-surface-elevated p-6 text-ink shadow-xl outline-none',
+          'rounded-lg border border-ink/10 bg-surface-elevated p-6 text-ink shadow-xl outline-none [--color-surface:var(--color-surface-raised)]',
           'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out',
           props.class
         )"
