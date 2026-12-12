@@ -16,6 +16,8 @@ object KestonLightColors {
     val background = Color(0xFFF5F5F5)
     /** --color-surface */
     val surface = Color(0xFFFFFFFF)
+    /** --color-surface-base */
+    val surfaceBase = Color(0xFFFFFFFF)
     /** --color-surface-elevated */
     val surfaceElevated = Color(0xFFFFFFFF)
     /** --color-surface-raised */
@@ -100,10 +102,12 @@ object KestonDarkColors {
     val background = Color(0xFF0A0A0A)
     /** --color-surface */
     val surface = Color(0xFF171717)
+    /** --color-surface-base */
+    val surfaceBase = Color(0xFF171717)
     /** --color-surface-elevated */
-    val surfaceElevated = Color(0xFF262626)
+    val surfaceElevated = Color(0xFF171717)
     /** --color-surface-raised */
-    val surfaceRaised = Color(0xFF333333)
+    val surfaceRaised = Color(0xFF262626)
     /** --color-surface-muted */
     val surfaceMuted = Color(0xFF262626)
     /** --color-kblue */

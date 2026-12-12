@@ -69,8 +69,10 @@
    *   (cards, dividers, buttons), border-ink/45 (outlines of form fields,
    *   checkboxes and radios: 3:1 contrast, WCAG 1.4.11).
    * - background: the page. surface: cards, fields, header, sidebar.
-   *   surface-elevated: things that float (popovers, menus, toasts). In dark
-   *   mode it's a step lighter, as shadows barely show on dark.
+   *   surface-elevated: things that float (popovers, menus, drawers, side
+   *   panels, toasts): the header's colour, set apart by a border and shadow.
+   *   surface-raised: what sits on them (their lists, boxes, cards), a step
+   *   lighter. Layers get lighter as they go up.
    *   surface-muted: a solid grey fill, e.g. the "+3" in an AvatarGroup.
    */
   --color-white: #fafafa;
@@ -78,11 +80,13 @@
   --color-ink: light-dark(#050505, oklch(98.5% 0 0)); /* dark: neutral-50 */
   --color-background: light-dark(oklch(97% 0 0), oklch(14.5% 0 0)); /* neutral-100 / 950 */
   --color-surface: light-dark(#ffffff, oklch(20.5% 0 0)); /* white / neutral-900 */
-  --color-surface-elevated: light-dark(#ffffff, oklch(26.9% 0 0)); /* white / neutral-800 */
+  /* The same as surface, for the app's own frame (the header and sidebar)
+     when it's shown in a layer that makes surface lighter (the phone menu). */
+  --color-surface-base: light-dark(#ffffff, oklch(20.5% 0 0)); /* white / neutral-900 */
+  --color-surface-elevated: light-dark(#ffffff, oklch(20.5% 0 0)); /* white / neutral-900: the header's */
   /* A step above surface-elevated: what sits on a popup, drawer or menu
-     (its boxes, lists, cards) is lighter again. Layers get lighter as they
-     go up: page < card < popup < what's on the popup. */
-  --color-surface-raised: light-dark(#ffffff, oklch(32% 0 0)); /* white / between neutral-800 and 700 */
+     (its boxes, lists, cards) is lighter again. */
+  --color-surface-raised: light-dark(#ffffff, oklch(26.9% 0 0)); /* white / neutral-800 */
   --color-surface-muted: light-dark(oklch(92.2% 0 0), oklch(26.9% 0 0)); /* neutral-200 / 800 */
 
   /* Brand and status colours as fills: white text on them (black on yellow).

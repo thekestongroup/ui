@@ -265,7 +265,9 @@ const brandLockup = computed(() => image(props.header?.lockup))
         side="left"
         :title="title || t('ui.appShell.menu')"
         :ui="{
-          content: 'max-w-72',
+          // The app's frame, like the header and the wide screen's sidebar:
+          // their colour, not a popup's lighter one.
+          content: 'max-w-72 bg-surface-base [--color-surface:var(--color-surface-base)]',
           // The header is a column (it also holds a Progress for steps), so
           // justify-center centres the title row vertically in the 48px bar,
           // and the row keeps the full width: title left, × right. 20px in,
