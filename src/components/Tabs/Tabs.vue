@@ -26,8 +26,18 @@ export interface TabsProps {
   tabs: Tab[]
   /** The tab list's accessible name, e.g. "User details". */
   label: string
-  /** The tabs share the width, e.g. in a narrow panel like an emoji picker. */
+  /**
+   * Full-width tabs: they share the width equally, e.g. a feed's "For you"
+   * and "Following", or a narrow panel like an emoji picker.
+   */
   block?: boolean
+  /**
+   * On a phone, the tab list runs past the page's padding to the edges of
+   * the screen, so its line goes edge to edge (the tabs stay in line with
+   * the page). Set `--tabs-bleed` to the page's padding if it isn't 1rem
+   * (Tailwind's `p-4`).
+   */
+  bleed?: boolean
   /**
    * Layout of the parts, e.g. `content: 'min-h-0 flex-1'` for a tab's
    * content to fill a panel of a set height. Space between the tabs and the
@@ -69,7 +79,7 @@ const trigger = [
     <!-- Scrolls sideways on narrow screens rather than wrapping. -->
     <!-- The line: drawn inside (an inset shadow), so it's never clipped and the
          open tab's underline lies on top of it, the full width of the list. -->
-    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--color-ink)_15%,transparent)]', ui?.list)">
+    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--color-ink)_15%,transparent)]', bleed && 'max-sm:-mx-(--tabs-bleed,1rem) max-sm:px-(--tabs-bleed,1rem)', ui?.list)">
       <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value" :disabled="t.disabled" :class="cn(trigger, block && 'flex-1 justify-center')">
         <component :is="t.icon" v-if="t.icon" aria-hidden="true" />
         {{ t.label }}
