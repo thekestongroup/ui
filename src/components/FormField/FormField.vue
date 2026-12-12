@@ -4,6 +4,7 @@ import { computed, useId, type HTMLAttributes } from 'vue'
 import { cn } from '../../lib/cn'
 import InfoTip from '../InfoTip/InfoTip.vue'
 import FieldMessage, { type FieldStatus } from './FieldMessage.vue'
+import { shouldPreventPointerDefault } from './focus'
 
 /**
  * Shared shell for form controls: label, helper text (below or behind a `?`),
@@ -84,11 +85,18 @@ const describedBy = computed(() =>
 // Clicking the box's padding or decorative icons focuses the control. Clicks
 // on the control itself or on buttons inside (e.g. − / +) are left alone.
 const focusable = 'input, textarea, [role="spinbutton"], [contenteditable="true"]'
+function focusInnerControl(container: Element, target: Element): void {
+  if (props.disabled || target.closest(`${focusable}, button`)) return
+  container.querySelector<HTMLElement>(focusable)?.focus()
+}
 function focusControl(event: PointerEvent) {
   const target = event.target as Element
   if (props.disabled || target.closest(`${focusable}, button`)) return
-  event.preventDefault()
-  ;(event.currentTarget as Element).querySelector<HTMLElement>(focusable)?.focus()
+  if (shouldPreventPointerDefault(event.pointerType)) event.preventDefault()
+  focusInnerControl(event.currentTarget as Element, target)
+}
+function focusControlOnClick(event: MouseEvent) {
+  focusInnerControl(event.currentTarget as Element, event.target as Element)
 }
 
 // A <label> only focuses form elements. Others, like InputRichText's
@@ -111,7 +119,6 @@ function focusUnlabelable() {
 // plus 8px padding), so it looks evenly placed.
 const box = [
   'flex items-center gap-2 px-3 py-2 text-sm pointer-coarse:text-base [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:opacity-70',
-  '[&>svg:first-child]:-ml-0.5 [&>svg:last-child]:-mr-0.5',
   'bg-surface text-ink border border-ink/45 rounded shadow-xs cursor-text transition',
   'outline-2 outline-offset-1 outline-transparent forced-colors:not-has-focus-visible:outline-0',
   'has-focus-visible:outline-focus',
@@ -155,15 +162,20 @@ const statusBorder: Record<FormFieldStatus, string> = {
       <div
         :class="cn(box, 'col-span-2 row-start-2', currentStatus && statusBorder[currentStatus], disabled && 'opacity-40 cursor-not-allowed')"
         @pointerdown="focusControl"
+        @click="focusControlOnClick"
       >
-        <slot name="leading" />
+        <span v-if="$slots.leading" data-slot="leading" class="inline-flex shrink-0 items-center justify-center -ml-0.5 [&_svg]:pointer-events-none">
+          <slot name="leading" />
+        </span>
         <slot
           :id="controlId"
           :label-id="labelId"
           :described-by="describedBy"
           :invalid="currentStatus === 'error' || undefined"
         />
-        <slot name="trailing" />
+        <span v-if="$slots.trailing" data-slot="trailing" class="inline-flex shrink-0 items-center justify-center -mr-0.5 [&_svg]:pointer-events-none">
+          <slot name="trailing" />
+        </span>
       </div>
 
       <div v-if="$slots['label-trailing']" class="col-start-2 row-start-1 flex h-5 items-center text-xs">

@@ -81,13 +81,14 @@ const statusText = computed(() => props.statusText ?? lengthError.value)
     <template #default="{ id, describedBy, invalid }">
       <input
         :id="id"
-        v-model="model"
+        :value="model ?? ''"
         :spellcheck="$attrs.type === 'email' ? false : undefined"
         v-bind="$attrs"
         :disabled="disabled"
         :aria-invalid="invalid"
         :aria-describedby="describedBy"
         class="h-5 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/55 disabled:cursor-not-allowed"
+        @input="model = ($event.target as HTMLInputElement).value"
         @blur="touched = true"
       />
     </template>
