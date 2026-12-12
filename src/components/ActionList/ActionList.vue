@@ -119,7 +119,7 @@ const rowPadding = computed(() => (props.inset ? 'px-4 sm:px-6' : 'px-3'))
 
 // The whole row presses; hover and press tint it, focus rings it inside the box.
 const row = [
-  'flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left text-ink no-underline transition-colors',
+  'flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left text-ink no-underline transition-colors select-none [-webkit-touch-callout:none]',
   'not-disabled:hover:bg-hover not-disabled:active:bg-pressed aria-[current=true]:bg-selected',
   'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-focus',
   // Disabled rows fade, except their note, which often says why (e.g. "Not

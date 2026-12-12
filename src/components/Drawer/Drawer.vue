@@ -106,7 +106,11 @@ function onOpenAutoFocus(event: Event) {
 // Not modal: focus isn't put back anywhere when it closes (the page decides,
 // e.g. back to the message box).
 function onCloseAutoFocus(event: Event) {
-  if (!props.modal) event.preventDefault()
+  if (!props.modal) return event.preventDefault()
+  // Something chosen in it moved focus elsewhere (e.g. Reply, into a
+  // message box): it stays there, not back on what opened the drawer.
+  const a = typeof document !== 'undefined' ? document.activeElement : null
+  if (a && a !== document.body && !a.closest('[role="dialog"]')) event.preventDefault()
 }
 
 // ── Dragging the handle ─────────────────────────────────────────────────────

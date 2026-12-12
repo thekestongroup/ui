@@ -375,7 +375,7 @@ const panel = [
         <slot name="content" :close="closePanel">
           <header
             v-if="title || description || close || steps || $slots.header || $slots.title"
-            :class="cn('flex flex-col gap-4 border-b border-ink/10 px-6 py-4', ui?.header)"
+            :class="cn('flex flex-col gap-4 border-b border-ink/10 px-6 py-4 pointer-coarse:select-none', ui?.header)"
           >
             <!-- Finished steps can be picked to go back to them. -->
             <Progress
