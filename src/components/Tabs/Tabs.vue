@@ -18,6 +18,9 @@ export interface Tab {
  * between tabs, Home / End jump), each tab's content in a slot named after
  * its value. Use v-model to know or set the open tab (e.g. to keep it in
  * the URL).
+ *
+ * A line runs the full width under the tabs (the whole list, not just the
+ * tabs), and the open tab's underline sits on it.
  */
 export interface TabsProps {
   tabs: Tab[]
@@ -64,7 +67,9 @@ const trigger = [
     @update:model-value="model = String($event)"
   >
     <!-- Scrolls sideways on narrow screens rather than wrapping. -->
-    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden border-b border-ink/10', ui?.list)">
+    <!-- The line: drawn inside (an inset shadow), so it's never clipped and the
+         open tab's underline lies on top of it, the full width of the list. -->
+    <TabsList :aria-label="label" :class="cn('relative flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--color-ink)_15%,transparent)]', ui?.list)">
       <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value" :disabled="t.disabled" :class="cn(trigger, block && 'flex-1 justify-center')">
         <component :is="t.icon" v-if="t.icon" aria-hidden="true" />
         {{ t.label }}

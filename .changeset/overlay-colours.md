@@ -11,3 +11,4 @@
 - ContextMenu's drawer: a panel (e.g. an emoji picker) fills the drawer, at either height.
 - Toasts can be pressed while a drawer, dialog or Slideover is open (they were blocked, e.g. "Switch" to a new version), and pressing one doesn't close it.
 - EmojiPicker: the category buttons glide to their section rather than jumping.
+- Tabs: the line under the tabs runs the full width of the list (a little stronger), with the open tab's underline sitting on it. Part of the spec now, in the component's docs.
