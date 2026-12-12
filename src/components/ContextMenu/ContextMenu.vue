@@ -278,10 +278,13 @@ function drawerChoose(i: ContextMenuItem, event: Event) {
 const drawerBody = ref<HTMLElement>()
 const drawerHeight = ref<string>()
 let fits: ResizeObserver | undefined
+watch(panel, (p) => p && inDrawer.value && (drawerHeight.value = '75dvh'))
 watch(drawerBody, (el) => {
   fits?.disconnect()
   if (!el || typeof ResizeObserver === 'undefined') return
   fits = new ResizeObserver(() => {
+    // A panel fills the drawer: most of the screen, and all of it dragged up.
+    if (panel.value) return void (drawerHeight.value = '75dvh')
     const panelEl = el.closest<HTMLElement>('[role="dialog"]')
     const body = el.parentElement
     if (!panelEl || !body) return
@@ -437,8 +440,9 @@ function keepMovedFocus(e: Event) {
 
   <!-- Press and hold on a phone: the same, in a drawer from the bottom. -->
   <Drawer v-if="touch" v-model:open="drawerOpen" :title="title ?? t('ui.contextMenu.title')" :show-title="!!title" :height="drawerHeight">
-    <div ref="drawerBody" class="flex flex-col gap-4 pb-2">
-      <div v-if="panel" :class="cn('min-h-0', ui?.panel)">
+    <!-- The panel (e.g. an emoji picker) fills the drawer, whatever its height. -->
+    <div ref="drawerBody" :class="panel ? 'flex min-h-0 flex-1 flex-col pb-2' : 'flex flex-col gap-4 pb-2'">
+      <div v-if="panel" :class="cn('flex min-h-0 flex-1 flex-col', ui?.panel)">
         <slot name="panel" :close="close" :back="back" :drawer="true" />
       </div>
       <template v-else>

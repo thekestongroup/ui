@@ -157,8 +157,26 @@ async function jump(id: Section['id']) {
   for (const s of sections.value.slice(0, at + 2)) drawn.value.add(s.id)
   await nextTick()
   const el = scroller.value?.querySelector<HTMLElement>(`[data-section="${id}"]`)
-  if (el && scroller.value) scroller.value.scrollTop = topIn(scroller.value, el)
+  const box = scroller.value
   current.value = id
+  if (!el || !box) return
+  // Glides there (instantly with reduced motion). Its button stays lit on
+  // the way, rather than each section passed lighting up in turn.
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  gliding = smooth
+  clearTimeout(glideEnd)
+  box.scrollTo({ top: topIn(box, el), behavior: smooth ? 'smooth' : 'auto' })
+  if (smooth) {
+    box.addEventListener('scrollend', stopGliding, { once: true })
+    // Browsers without scrollend.
+    glideEnd = setTimeout(stopGliding, 1200)
+  }
+}
+let gliding = false
+let glideEnd: ReturnType<typeof setTimeout> | undefined
+function stopGliding() {
+  clearTimeout(glideEnd)
+  gliding = false
 }
 
 // ── Drawn as they come near: nearly 2,000 emoji at once is slow on a phone.
@@ -192,7 +210,7 @@ const nav = computed(() => props.nav)
 function onScroll() {
   drawNear()
   const box = scroller.value
-  if (!box) return
+  if (!box || gliding) return
   let at: Section['id'] | undefined
   for (const el of box.querySelectorAll<HTMLElement>('[data-section]')) {
     if (topIn(box, el) <= box.scrollTop + 8) at = el.dataset.section as Section['id']

@@ -14,6 +14,7 @@ import {
   type DialogContentProps
 } from 'reka-ui'
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
+import { fromToasts } from '../../lib/toasts'
 import { cn } from '../../lib/cn'
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.vue'
 import Button, { type ButtonStatus } from '../Button/Button.vue'
@@ -272,6 +273,8 @@ function onBodyEnter(event: KeyboardEvent) {
 // leaving). Both are prevented, but close:prevent is emitted once per attempt.
 let lastPrevented = 0
 function preventDismiss(event: Event) {
+  // Pressing a toast (above everything) isn't pressing outside.
+  if (fromToasts(event)) return event.preventDefault()
   if (props.dismissible) return
   event.preventDefault()
   const now = performance.now()

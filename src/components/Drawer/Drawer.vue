@@ -10,13 +10,14 @@ import {
   DialogTitle,
   type DialogContentProps
 } from 'reka-ui'
+import { fromToasts } from '../../lib/toasts'
 import { cn } from '../../lib/cn'
 import { lastInputWasKeyboard, watchInputModality } from '../../lib/inputModality'
 
 /**
  * A panel from the bottom of the screen with a handle at its top, like a
  * phone's sheets: at a lower height (`height`) or, dragging the handle up or
- * tapping it, the full height of the screen; dragging it down again (or
+ * tapping it, nearly the full height of the screen (a little short of the top, so it still reads as a drawer); dragging it down again (or
  * tapping) brings it back. Dragged well below its lower height, it closes.
  * On a touch screen it can be dragged from anywhere on it, not just the
  * handle: down once what's under the finger is scrolled to its top, and up
@@ -77,7 +78,7 @@ defineSlots<{
 
 /** Whether it's open. */
 const open = defineModel<boolean>('open', { default: false })
-/** Whether it's at the full height of the screen. Back to the lower height each time it opens. */
+/** Whether it's at its full height. Back to the lower height each time it opens. */
 const expanded = defineModel<boolean>('expanded', { default: false })
 watch(open, (o) => {
   if (o) expanded.value = false
@@ -89,7 +90,7 @@ function preventDismiss(event: Event) {
 }
 // Not modal: it's part of the page, so pressing outside it doesn't close it.
 function onInteractOutside(event: Event) {
-  if (!props.modal || !props.dismissible) event.preventDefault()
+  if (!props.modal || !props.dismissible || fromToasts(event)) event.preventDefault()
 }
 
 watchInputModality()
@@ -120,22 +121,26 @@ function onCloseAutoFocus(event: Event) {
 // tap: it switches between the two.
 const contentRef = ref<{ $el: HTMLElement }>()
 const dragHeight = ref<number>()
-let drag: { y: number; start: number; low: number; moved: boolean; last: number; lastY: number; velocity: number } | undefined
+let drag: { y: number; start: number; low: number; full: number; moved: boolean; last: number; lastY: number; velocity: number } | undefined
 
-function lowPx() {
+// Its full height stops short of the top of the screen (below the status
+// bar, and a little more), so it still looks like a drawer over the page.
+const FULL = 'calc(100dvh - max(env(safe-area-inset-top) + 0.75rem, 2rem))'
+function px(height: string) {
   const probe = document.createElement('div')
-  probe.style.cssText = `position:fixed;visibility:hidden;height:${props.height}`
+  probe.style.cssText = `position:fixed;visibility:hidden;height:${height}`
   document.body.append(probe)
   const h = probe.getBoundingClientRect().height
   probe.remove()
   return h
 }
+const lowPx = () => px(props.height)
 
 function onPointerDown(event: PointerEvent) {
   const el = contentRef.value?.$el
   if (event.button !== 0 || !el) return
   const start = el.getBoundingClientRect().height
-  drag = { y: event.clientY, start, low: lowPx(), moved: false, last: event.timeStamp, lastY: event.clientY, velocity: 0 }
+  drag = { y: event.clientY, start, low: lowPx(), full: px(FULL), moved: false, last: event.timeStamp, lastY: event.clientY, velocity: 0 }
   ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
 }
 function onPointerMove(event: PointerEvent) {
@@ -147,7 +152,7 @@ function onPointerMove(event: PointerEvent) {
   if (dt > 0) drag.velocity = (event.clientY - drag.lastY) / dt
   drag.last = event.timeStamp
   drag.lastY = event.clientY
-  dragHeight.value = Math.max(0, Math.min(window.innerHeight, drag.start - dy))
+  dragHeight.value = Math.max(0, Math.min(drag.full, drag.start - dy))
 }
 function onPointerUp() {
   const d = drag
@@ -157,7 +162,7 @@ function onPointerUp() {
   dragHeight.value = undefined
   if (!d.moved || h === undefined) return // a tap: the click toggles
   suppressClick = true
-  const full = window.innerHeight
+  const full = d.full
   // A flick decides; otherwise wherever it's nearest.
   if (d.velocity > 0.5 || h < d.low * 0.6) {
     if (h < d.low * 0.6 && props.dismissible) return close()
@@ -207,7 +212,7 @@ function onTouchMove(event: TouchEvent) {
     touch.decided = drags ? 'drag' : 'scroll'
     if (!drags) return
     const el = contentRef.value!.$el
-    drag = { y: t.clientY, start: el.getBoundingClientRect().height, low: lowPx(), moved: false, last: event.timeStamp, lastY: t.clientY, velocity: 0 }
+    drag = { y: t.clientY, start: el.getBoundingClientRect().height, low: lowPx(), full: px(FULL), moved: false, last: event.timeStamp, lastY: t.clientY, velocity: 0 }
   }
   if (touch.decided !== 'drag' || !drag) return
   if (event.cancelable) event.preventDefault()
@@ -241,7 +246,7 @@ function onHandleKeydown(event: KeyboardEvent) {
 }
 
 const style = computed(() => ({
-  height: dragHeight.value !== undefined ? `${dragHeight.value}px` : expanded.value ? '100dvh' : props.height
+  height: dragHeight.value !== undefined ? `${dragHeight.value}px` : expanded.value ? FULL : props.height
 }))
 
 const portalTarget = () =>
@@ -268,7 +273,7 @@ const panel = [
       <DialogContent
         ref="contentRef"
         v-bind="content"
-        :class="cn(panel, dragHeight === undefined && 'transition-[height] duration-200 ease-out motion-reduce:transition-none', expanded && dragHeight === undefined && 'rounded-none pt-[env(safe-area-inset-top)]', ui?.content)"
+        :class="cn(panel, dragHeight === undefined && 'transition-[height] duration-200 ease-out motion-reduce:transition-none', ui?.content)"
         :style="style"
         @escape-key-down="preventDismiss"
         @interact-outside="onInteractOutside"

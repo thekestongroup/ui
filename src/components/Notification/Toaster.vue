@@ -387,12 +387,15 @@ const positions = {
       />
     </ToastRoot>
 
+    <!-- pointer-events-auto: still pressable while a modal (a drawer, a
+         dialog) turns presses off on the rest of the page. -->
     <ToastViewport
+      data-keston-toasts
       :label="t('ui.notifications.hotkeyRegion', { hotkey: '{hotkey}' })"
       :style="viewportStyle"
       :class="
         cn(
-          'fixed z-100 m-0 list-none p-0 outline-none',
+          'pointer-events-auto fixed z-100 m-0 list-none p-0 outline-none',
           // As tall as the toasts (so hovering anywhere on them spreads them out).
           'h-(--toast-stack-stacked) data-expanded:h-(--toast-stack-spread)',
           positions[position],
