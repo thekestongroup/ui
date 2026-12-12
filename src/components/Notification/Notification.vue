@@ -78,6 +78,16 @@ function runAction() {
   props.action?.onSelect?.()
   emit('action')
 }
+// In a list (the bell's pane), tapping anywhere on one with an action (e.g.
+// Open) does it: it goes to what the notification's about. Its buttons
+// still do their own thing, and the keyboard uses the action button.
+const rowOpens = computed(() => props.appearance === 'row' && !!props.action)
+function onRowClick(event: MouseEvent) {
+  if (!rowOpens.value || (event.target as HTMLElement).closest('a, button')) return
+  if (window.getSelection()?.toString()) return
+  if (props.action?.href) window.location.assign(props.action.href)
+  else runAction()
+}
 </script>
 
 <template>
@@ -91,9 +101,11 @@ function runAction() {
         appearance === 'row' ? 'px-4 py-3' : 'rounded-lg border border-ink/10 bg-surface shadow-xs',
         appearance === 'card' && (oneLine ? cn('py-1.5 pl-5', dismissible ? 'pr-1.5' : 'pr-4') : 'py-4 pr-4 pl-5'),
         appearance === 'row' && unread && 'bg-blue-fg/5',
+        rowOpens && 'cursor-pointer transition-colors hover:bg-hover',
         props.class
       )
     "
+    @click="onRowClick"
   >
     <component :is="types[type].icon" :class="cn('size-4 shrink-0', !oneLine && 'mt-0.5', types[type].colour)" aria-hidden="true" />
 
