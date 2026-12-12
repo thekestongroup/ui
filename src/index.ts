@@ -5,7 +5,9 @@
 
 export { cn } from './lib/cn'
 export { initTheme, useTheme } from './lib/theme'
+export { reloadOnStaleBuild } from './lib/staleBuild'
 export type { ChartPoint, ChartSeries } from './lib/chart'
+export type { StaleBuildRouter } from './lib/staleBuild'
 export type { Theme } from './lib/theme'
 
 // Layout

@@ -76,13 +76,14 @@ defineExpose({ focus: () => area.value?.focus() })
       <textarea
         :id="id"
         ref="area"
-        v-model="model"
+        :value="model ?? ''"
         v-bind="$attrs"
         :placeholder="placeholder"
         :disabled="disabled"
         :aria-invalid="invalid"
         :aria-describedby="describedBy"
         class="field-sizing-content -my-0.5 max-h-80 min-h-24 min-w-0 flex-1 resize-none bg-transparent text-sm leading-5 outline-none placeholder:text-ink/55 disabled:cursor-not-allowed pointer-coarse:text-base"
+        @input="model = ($event.target as HTMLTextAreaElement).value"
       />
     </template>
   </FormField>

@@ -717,7 +717,7 @@ const loadedParts = computed(() => parts(buffered.value))
       :aria-disabled="!length || undefined"
       :class="
         cn(
-          'group relative flex h-6.5 min-w-12 pointer-coarse:h-11 flex-1 touch-none items-center rounded-sm px-1.5 select-none',
+          'group relative flex h-6.5 min-w-12 flex-1 touch-none items-center rounded-sm px-1.5 select-none pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2 pointer-coarse:after:inset-x-0 pointer-coarse:after:content-[\'\']',
           'outline-2 outline-offset-2 outline-transparent focus-visible:outline-focus',
           length ? 'cursor-pointer' : 'cursor-default'
         )

@@ -104,7 +104,7 @@ const toggle = [
       <input
         :id="id"
         ref="input"
-        v-model="model"
+        :value="model ?? ''"
         v-bind="$attrs"
         :type="visible ? 'text' : 'password'"
         :autocomplete="autocomplete"
@@ -115,6 +115,7 @@ const toggle = [
         :aria-invalid="invalid"
         :aria-describedby="describedBy"
         class="h-5 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/55 disabled:cursor-not-allowed"
+        @input="model = ($event.target as HTMLInputElement).value"
         @keydown="checkCapsLock"
         @keyup="checkCapsLock"
         @blur="capsLock = false"
