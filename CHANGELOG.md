@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.37.0
+
+### Minor Changes
+
+- 76c8722: Live `@input` updates for Android on-screen keyboards in `Input`, `InputPassword`, and `InputTextArea`; reliable icon click/tap focus and symmetric icon padding in `FormField`; even mobile padding in `AudioPlayer`; bottom safe-area inset padding in `Sidebar` for phones with home bars; and shared `reloadOnStaleBuild` helper.
+
 ## 0.36.1
 
 ### Patch Changes
