@@ -288,6 +288,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
       :aria-label="label ?? t('ui.sidebar.main')"
       :class="cn(
         'relative flex-1 overflow-x-hidden overflow-y-auto p-2 [scrollbar-width:thin]',
+        !($slots.footer || collapsible) && 'pb-[calc(0.5rem+env(safe-area-inset-bottom))]',
         // Collapsed, a scrollbar would take a third of the 40px strip and cut
         // the icons off, so it's hidden (the list still scrolls).
         collapsed && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
@@ -371,7 +372,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
 
     <div
       v-if="$slots.footer || collapsible"
-      :class="cn('flex shrink-0 flex-col gap-1 overflow-hidden border-t border-ink/10 p-2', ui?.footer)"
+      :class="cn('flex shrink-0 flex-col gap-1 overflow-hidden border-t border-ink/10 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]', ui?.footer)"
     >
       <slot name="footer" :collapsed="collapsed" />
       <Button
