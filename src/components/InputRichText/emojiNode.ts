@@ -8,7 +8,7 @@
 import { Node } from '@tiptap/core'
 import { Plugin, PluginKey, type EditorState, type Transaction } from '@tiptap/pm/state'
 import type { DOMOutputSpec, Node as PMNode } from '@tiptap/pm/model'
-import { emojiUrl, splitEmoji } from '../../emoji'
+import { emojiUrl, nativeEmoji, splitEmoji } from '../../emoji'
 
 const key = new PluginKey('kestonEmoji')
 
@@ -35,8 +35,14 @@ export const EmojiNode = Node.create({
 
   addNodeView() {
     return ({ node }) => {
-      const img = document.createElement('img')
       const emoji = node.attrs.emoji as string
+      // The device's own emoji (iPhones and iPads): just the character.
+      if (nativeEmoji()) {
+        const span = document.createElement('span')
+        span.textContent = emoji
+        return { dom: span }
+      }
+      const img = document.createElement('img')
       img.src = emojiUrl(emoji)
       img.alt = emoji
       img.draggable = false

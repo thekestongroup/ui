@@ -200,7 +200,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
       @click="emit('menu')"
     >
       <Menu />
-      <span v-if="menuBadge" class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red-fg ring-2 ring-surface" aria-hidden="true" />
+      <span v-if="menuBadge" class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red ring-2 ring-surface" aria-hidden="true" />
     </Button>
 
     <slot name="leading" />

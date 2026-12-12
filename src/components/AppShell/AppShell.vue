@@ -185,7 +185,7 @@ const brandLockup = computed(() => image(props.header?.lockup))
           @click="collapsed = !collapsed"
         >
           <Menu />
-          <span v-if="attention && collapsed" class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red-fg ring-2 ring-surface" aria-hidden="true" />
+          <span v-if="attention && collapsed" class="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-red ring-2 ring-surface" aria-hidden="true" />
         </Button>
         <slot name="header-leading" />
       </template>

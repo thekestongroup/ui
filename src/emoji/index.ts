@@ -25,6 +25,28 @@ export const emojiCategories: EmojiCategory[] = ['people', 'nature', 'food', 'ac
 // and nature, 4 food, 5 travel, 6 activities, 7 objects, 8 symbols, 9 flags.
 const groups: EmojiCategory[] = ['people', 'people', 'people', 'nature', 'food', 'travel', 'activities', 'objects', 'symbols', 'flags']
 
+// iPhones and iPads: Apple's own emoji, which is what people there expect
+// (and what their keyboard shows). Everywhere else, Twemoji.
+const appleTouch =
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+let native = false
+/**
+ * Draw emoji with the device's own font instead of Twemoji (on by default on
+ * iPhones and iPads). Marks the page (`<html data-emoji="native">`), so the
+ * Twemoji font is left out of the theme's fonts too.
+ */
+export function setNativeEmoji(on: boolean) {
+  native = on
+  if (typeof document !== 'undefined') {
+    if (on) document.documentElement.dataset.emoji = 'native'
+    else delete document.documentElement.dataset.emoji
+  }
+}
+/** Whether emoji are drawn with the device's own font (see `setNativeEmoji`). */
+export const nativeEmoji = () => native
+setNativeEmoji(appleTouch)
+
 let base = '/emoji/'
 /** Where the pictures are, e.g. "https://cdn.example.com/emoji/". Default "/emoji/". */
 export function setEmojiBase(url: string) {

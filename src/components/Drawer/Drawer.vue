@@ -18,6 +18,9 @@ import { lastInputWasKeyboard, watchInputModality } from '../../lib/inputModalit
  * phone's sheets: at a lower height (`height`) or, dragging the handle up or
  * tapping it, the full height of the screen; dragging it down again (or
  * tapping) brings it back. Dragged well below its lower height, it closes.
+ * On a touch screen it can be dragged from anywhere on it, not just the
+ * handle: down once what's under the finger is scrolled to its top, and up
+ * while it's at the lower height (add `data-drawer-no-drag` to opt a part out).
  *
  * A Slideover from the bottom with a handle. It's a dialog: by default it's
  * modal (focus stays inside, the page behind is dimmed and doesn't scroll,
@@ -163,6 +166,58 @@ function onPointerUp() {
   }
   expanded.value = h > (d.low + full) / 2
 }
+
+// ── Dragging anywhere on it (touch) ─────────────────────────────────────────
+// Like a phone's sheets: dragging down anywhere, once what's under the finger
+// is scrolled to its top, moves the panel down; dragging up anywhere while
+// it's at the lower height makes it taller. Otherwise the content scrolls as
+// usual, and sideways swipes (e.g. a row of tabs) are left alone. Touch
+// events, not pointer events: the browser cancels pointer events once it
+// starts scrolling, and only a touchmove can stop it doing that.
+let touch: { x: number; y: number; scroller?: HTMLElement; decided?: 'drag' | 'scroll' } | undefined
+function scrollerAt(target: EventTarget | null, root: HTMLElement) {
+  for (let el = target as HTMLElement | null; el && el !== root; el = el.parentElement) {
+    const o = getComputedStyle(el).overflowY
+    if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el
+  }
+  return undefined
+}
+function onTouchStart(event: TouchEvent) {
+  const el = contentRef.value?.$el
+  const t = event.touches[0]
+  if (!el || !t || event.touches.length > 1 || drag) return
+  // The handle has its own dragging; text boxes keep their own gestures.
+  if ((event.target as HTMLElement).closest('[data-drawer-handle], input, textarea, [contenteditable="true"], [data-drawer-no-drag]')) return
+  touch = { x: t.clientX, y: t.clientY, scroller: scrollerAt(event.target, el) }
+}
+function onTouchMove(event: TouchEvent) {
+  const t = event.touches[0]
+  if (!touch || !t) return
+  if (!touch.decided) {
+    const dx = t.clientX - touch.x
+    const dy = t.clientY - touch.y
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+    const atTop = !touch.scroller || touch.scroller.scrollTop <= 0
+    const vertical = Math.abs(dy) > Math.abs(dx)
+    const drags = vertical && ((dy > 0 && atTop) || (dy < 0 && !expanded.value))
+    touch.decided = drags ? 'drag' : 'scroll'
+    if (!drags) return
+    const el = contentRef.value!.$el
+    drag = { y: t.clientY, start: el.getBoundingClientRect().height, low: lowPx(), moved: false, last: event.timeStamp, lastY: t.clientY, velocity: 0 }
+  }
+  if (touch.decided !== 'drag' || !drag) return
+  if (event.cancelable) event.preventDefault()
+  onPointerMove({ clientY: t.clientY, timeStamp: event.timeStamp } as PointerEvent)
+}
+function onTouchEnd() {
+  const was = touch?.decided
+  touch = undefined
+  if (was !== 'drag') return
+  onPointerUp()
+  // A drag that ended on a button isn't a press of it.
+  suppressClick = false
+}
+
 let suppressClick = false
 function onHandleClick() {
   if (suppressClick) {
@@ -191,6 +246,9 @@ const portalTarget = () =>
 const panel = [
   'fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col rounded-t-xl border-t border-ink/10 bg-surface-elevated text-ink shadow-xl outline-none',
   'pb-[env(safe-area-inset-bottom)]',
+  // Holding a finger on it (to drag, or on a button) doesn't select its text
+  // or bring up the phone's menu; text boxes in it still work as usual.
+  'select-none [-webkit-touch-callout:none] [&_input]:select-text [&_textarea]:select-text [&_[contenteditable=true]]:select-text',
   'data-[state=open]:animate-slide-in-bottom data-[state=closed]:animate-slide-out-bottom',
   'motion-reduce:data-[state=open]:animate-fade-in motion-reduce:data-[state=closed]:animate-fade-out'
 ]
@@ -212,6 +270,10 @@ const panel = [
         @interact-outside="onInteractOutside"
         @open-auto-focus="onOpenAutoFocus"
         @close-auto-focus="onCloseAutoFocus"
+        @touchstart.passive="onTouchStart"
+        @touchmove="onTouchMove"
+        @touchend="onTouchEnd"
+        @touchcancel="onTouchEnd"
       >
         <!-- The handle: a bar to drag, and a button (tap, Enter, ↑ / ↓) to
              switch between the lower and full height. Its touch area is the
@@ -219,6 +281,7 @@ const panel = [
              it doesn't scroll the page. -->
         <button
           type="button"
+          data-drawer-handle
           :aria-label="expanded ? t('ui.drawer.shorter') : t('ui.drawer.taller')"
           :aria-expanded="expanded"
           :class="cn(

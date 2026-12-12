@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref, watch, type HTMLAttributes } from 'vue'
 import { cn } from '../../lib/cn'
-import { emojiUrl } from '../../emoji'
+import { emojiUrl, nativeEmoji } from '../../emoji'
 
 /**
  * One emoji, drawn with Twemoji so it looks the same on every device (like
- * Discord). It's text-sized: 1.375em, sitting on the line, unless you give it
+ * Discord), or with Apple's own emoji on iPhones and iPads (`setNativeEmoji`). It's text-sized: 1.375em, sitting on the line, unless you give it
  * a size class.
  *
  * Until its picture arrives (a slow connection, or offline and never seen
@@ -24,6 +24,7 @@ export interface EmojiProps {
 }
 
 const props = defineProps<EmojiProps>()
+const native = nativeEmoji()
 
 const img = ref<HTMLImageElement>()
 const loaded = ref(false)
@@ -50,11 +51,14 @@ onMounted(() => {
       aria-hidden="true"
       :class="[
         'absolute inset-0 flex items-center justify-center overflow-hidden text-[82cqh] leading-none font-normal not-italic',
-        loaded && 'text-transparent'
+        // Hidden, not see-through: a colour emoji ignores text colour, and
+        // the device's (a little bigger) would show round the picture's edges.
+        loaded && !native && 'opacity-0'
       ]"
       >{{ emoji }}</span
     >
     <img
+      v-if="!native"
       ref="img"
       :src="emojiUrl(emoji)"
       alt=""
