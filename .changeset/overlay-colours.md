@@ -12,4 +12,4 @@
 - Toasts can be pressed while a drawer, dialog or Slideover is open (they were blocked, e.g. "Switch" to a new version), and pressing one doesn't close it.
 - EmojiPicker: the category buttons glide to their section rather than jumping.
 - Tabs: the line under the tabs runs the full width of the list (a little stronger), with the open tab's underline sitting on it. Part of the spec now, in the component's docs.
-- Tabs: `bleed`, for full-width tabs on a phone: the tab list runs past the page's padding (`--tabs-bleed`, 1rem by default) so its line goes edge to edge. `block` (the tabs share the width) is documented as the full-width option, with a FullWidth story.
+- Tabs: `centered` puts the tabs in the middle, each the width of its label; `bleed` runs the tab list past the page's padding on a phone (`--tabs-bleed`, 1rem by default) so its line goes edge to edge. With a Centered story.
