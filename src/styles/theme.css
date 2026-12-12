@@ -29,6 +29,12 @@
  * Emoji newer than the font fall back to the system's. The Emoji and
  * EmojiText components still draw pictures (crisper when large).
  */
+/* iPhones and iPads (setNativeEmoji): Apple's own emoji, not the Twemoji font. */
+:root[data-emoji="native"] {
+  --font-sans: "Lato", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
 @font-face {
   font-family: "Keston Emoji";
   src: url("./fonts/twemoji.woff2") format("woff2");
