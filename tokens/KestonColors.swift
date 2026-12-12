@@ -34,6 +34,10 @@ public struct KestonColors {
     public let surfaceElevated = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.1490, green: 0.1490, blue: 0.1490, alpha: 1)
         : UIColor(red: 1.0000, green: 1.0000, blue: 1.0000, alpha: 1) })
+    /// --color-surface-raised: light #FFFFFF, dark #333333
+    public let surfaceRaised = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.2000, green: 0.2000, blue: 0.2000, alpha: 1)
+        : UIColor(red: 1.0000, green: 1.0000, blue: 1.0000, alpha: 1) })
     /// --color-surface-muted: light #E5E5E5, dark #262626
     public let surfaceMuted = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.1490, green: 0.1490, blue: 0.1490, alpha: 1)
