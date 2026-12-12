@@ -188,7 +188,11 @@ function panelKeydown(event: KeyboardEvent) {
 // browser's own). A long press on a touch screen (Android sends contextmenu
 // for it) is ours below, in a drawer, so Reka's menu doesn't open for it.
 const isTouch = (e: Event) => (e as PointerEvent).pointerType === 'touch'
+// One inside another (a person's name in a message): the innermost one is
+// the one for where it was pressed; the outer ones leave it alone.
+const forInner = (e: Event) => (e.target as Element | null)?.closest?.('[data-context-menu]') !== e.currentTarget
 function onContextMenu(event: MouseEvent) {
+  if (forInner(event)) return
   if (isTouch(event) || held) {
     event.preventDefault()
     event.stopImmediatePropagation()
@@ -205,7 +209,7 @@ let held = false
 function onPointerDown(event: PointerEvent) {
   cancelHold()
   held = false
-  if (!props.touch || props.disabled || !isTouch(event)) return
+  if (!props.touch || props.disabled || !isTouch(event) || forInner(event)) return
   hold = {
     x: event.clientX,
     y: event.clientY,
@@ -364,6 +368,7 @@ function keepMovedFocus(e: Event) {
       :as-child="asChild"
       :disabled="disabled"
       :class="cn(touch && !disabled && 'pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]', props.class)"
+      data-context-menu
       @contextmenu.capture="onContextMenu"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"

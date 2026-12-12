@@ -90,7 +90,9 @@ const trigger = [
         <span class="block size-full rounded-full bg-accent" />
       </TabsIndicator>
     </TabsList>
-    <TabsContent v-for="t in tabs" :key="t.value" :value="t.value" :class="cn('outline-none', ui?.content)">
+    <!-- empty:hidden: tabs with their content elsewhere (a feed under them)
+         leave no gap below the tabs. -->
+    <TabsContent v-for="t in tabs" :key="t.value" :value="t.value" :class="cn('outline-none empty:hidden', ui?.content)">
       <slot :name="t.value" />
     </TabsContent>
   </TabsRoot>

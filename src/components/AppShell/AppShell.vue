@@ -124,18 +124,17 @@ onMounted(() => {
 })
 onBeforeUnmount(() => wide?.removeEventListener('change', onWide))
 
-// Phones: swiping right from the screen's left edge opens the menu, and
-// swiping left on it closes it, like a phone app's side menu. (In a phone's
+// Phones: swiping right from the screen's left edge opens the menu, like a
+// phone app's side menu (swiping it back closes it: the Slideover's own). (In a phone's
 // browser, rather than a home screen app, that edge is the browser's own
 // back gesture, which comes first.)
 const EDGE = 24
-let swipe: { x: number; y: number; opening: boolean; decided?: boolean } | undefined
+let swipe: { x: number; y: number; decided?: boolean } | undefined
 function swipeStart(e: TouchEvent) {
   const t = e.touches[0]
   swipe = undefined
   if (!t || e.touches.length > 1 || wide?.matches) return
-  if (!menuOpen.value && t.clientX <= EDGE) swipe = { x: t.clientX, y: t.clientY, opening: true }
-  else if (menuOpen.value && (e.target as HTMLElement).closest?.('[role="dialog"]')) swipe = { x: t.clientX, y: t.clientY, opening: false }
+  if (!menuOpen.value && t.clientX <= EDGE) swipe = { x: t.clientX, y: t.clientY }
 }
 function swipeMove(e: TouchEvent) {
   const t = e.touches[0]
@@ -145,12 +144,12 @@ function swipeMove(e: TouchEvent) {
   if (!swipe.decided) {
     if (Math.abs(x) < 10 && Math.abs(y) < 10) return
     // Sideways, the right way: ours. Anything else: the page's.
-    if (Math.abs(x) < Math.abs(y) * 1.5 || (swipe.opening ? x < 0 : x > 0)) return void (swipe = undefined)
+    if (Math.abs(x) < Math.abs(y) * 1.5 || x < 0) return void (swipe = undefined)
     swipe.decided = true
   }
   if (e.cancelable) e.preventDefault()
   if (Math.abs(x) > 40) {
-    menuOpen.value = swipe.opening
+    menuOpen.value = true
     swipe = undefined
   }
 }

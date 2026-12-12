@@ -13,3 +13,6 @@
 - EmojiPicker: the category buttons glide to their section rather than jumping.
 - Tabs: the line under the tabs runs the full width of the list (a little stronger), with the open tab's underline sitting on it. Part of the spec now, in the component's docs.
 - Tabs: `bleed`, for full-width tabs on a phone: the tab list runs past the page's padding (`--tabs-bleed`, 1rem by default) so its line goes edge to edge. `block` (the tabs share the width) is documented as the full-width option, with a FullWidth story.
+- Slideover: on a touch screen, swipe it back towards its edge to close it; it follows your finger (a third of the way, or a flick). AppShell's phone menu uses it.
+- ContextMenu: one inside another (e.g. a person's name inside a message) works: the innermost opens, for right-click and press and hold.
+- Tabs with no content of their own (a feed below them) leave no gap under the tabs.

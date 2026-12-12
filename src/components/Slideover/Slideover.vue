@@ -23,7 +23,8 @@ import Progress from '../Progress/Progress.vue'
 /**
  * A full-height panel that slides in from the side of the screen, e.g. to edit
  * a record without leaving the page. Built on Reka UI's Dialog: focus is kept
- * inside while open, Escape and clicking the overlay close it, the page behind
+ * inside while open, Escape, clicking the overlay and (on a touch screen)
+ * swiping it back towards its edge close it, the page behind
  * doesn't scroll, and it is announced as a dialog.
  *
  * Slots: default (the trigger, e.g. a Button), header (replaces title,
@@ -153,6 +154,72 @@ function discard() {
   openModel.value = false
 }
 const closePanel = () => setOpen(false)
+
+// ── Swipe to close (touch) ──────────────────────────────────────────────────
+// On a touch screen, swipe it back towards its edge (right for one on the
+// right, down for one at the bottom…) and it follows your finger; let go a
+// third of the way (or with a flick) and it closes, sliding on from where
+// it is. Not when it can't be dismissed, nor from fields and sliders.
+const contentRef = ref<{ $el: HTMLElement }>()
+let swipe: { x: number; y: number; decided: boolean; d: number; at: number; v: number } | undefined
+const axis = () => (props.side === 'left' || props.side === 'right' ? 'x' : 'y')
+const sign = () => (props.side === 'right' || props.side === 'bottom' ? 1 : -1)
+function setTranslate(d: number | undefined) {
+  const el = contentRef.value?.$el
+  if (!el) return
+  el.style.translate = d === undefined ? '' : axis() === 'x' ? `${d}px 0` : `0 ${d}px`
+}
+function onSwipeStart(e: TouchEvent) {
+  const t = e.touches[0]
+  swipe = undefined
+  if (!t || e.touches.length > 1 || !props.dismissible || confirmingDiscard.value) return
+  if ((e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable="true"], [role="slider"], [data-no-swipe]')) return
+  swipe = { x: t.clientX, y: t.clientY, decided: false, d: 0, at: e.timeStamp, v: 0 }
+}
+function onSwipeMove(e: TouchEvent) {
+  const t = e.touches[0]
+  if (!swipe || !t) return
+  const dx = t.clientX - swipe.x
+  const dy = t.clientY - swipe.y
+  const [along, across] = axis() === 'x' ? [dx, dy] : [dy, dx]
+  if (!swipe.decided) {
+    if (Math.hypot(dx, dy) < 10) return
+    // Mostly towards its edge: a swipe. Otherwise it's scrolling.
+    if (along * sign() <= 0 || Math.abs(along) < Math.abs(across) * 1.5) return void (swipe = undefined)
+    swipe.decided = true
+  }
+  e.preventDefault()
+  const d = Math.max(0, along * sign()) * sign()
+  const dt = e.timeStamp - swipe.at
+  if (dt > 0) swipe.v = (Math.abs(d) - Math.abs(swipe.d)) / dt
+  swipe.d = d
+  swipe.at = e.timeStamp
+  setTranslate(d)
+}
+function onSwipeEnd() {
+  const s = swipe
+  swipe = undefined
+  if (!s?.decided) return
+  const el = contentRef.value?.$el
+  const size = el ? (axis() === 'x' ? el.offsetWidth : el.offsetHeight) : 1
+  if (Math.abs(s.d) > size / 3 || s.v > 0.5) {
+    closePanel()
+    // Still open (it asked about unsaved changes): back into place.
+    if (isOpen.value) springBack()
+  } else springBack()
+}
+function springBack() {
+  const el = contentRef.value?.$el
+  if (!el) return
+  el.style.transition = 'translate 200ms ease-out'
+  setTranslate(0)
+  setTimeout(() => {
+    el.style.transition = ''
+    setTranslate(undefined)
+  }, 200)
+}
+// Opening again: from its usual place.
+watch(isOpen, (o) => o && setTranslate(undefined))
 
 // ── Steps ───────────────────────────────────────────────────────────────────
 /** Current step, from 0. Optional: use v-model:step to control it. Back to 0 each time it opens. */
@@ -370,8 +437,13 @@ const panel = [
       />
 
       <DialogContent
+        ref="contentRef"
         v-bind="content"
         :class="cn(panel, sides[side], ui?.content)"
+        @touchstart.passive="onSwipeStart"
+        @touchmove="onSwipeMove"
+        @touchend="onSwipeEnd"
+        @touchcancel="onSwipeEnd"
         @escape-key-down="preventDismiss"
         @interact-outside="preventDismiss"
         @open-auto-focus="onOpenAutoFocus"
