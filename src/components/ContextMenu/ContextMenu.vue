@@ -122,7 +122,12 @@ defineSlots<{
   /** The area that right-clicking opens it on. */
   default?(): unknown
   /** Shown in place of the menu after an `opensPanel` item. */
-  panel?(props: { close: () => void; drawer: boolean }): unknown
+  panel?(props: { close: () => void; back: () => void; drawer: boolean }): unknown
+  /**
+   * Under the `quick` row in the drawer, in place of `quickHint`: e.g.
+   * "Double-tap a message to ❤️ Edit", where Edit calls `openPanel`.
+   */
+  'quick-hint'?(props: { openPanel: () => void; close: () => void }): unknown
 }>()
 
 /** Whether it's open, as a menu or a drawer (it opens itself; close it with v-model:open = false). */
@@ -151,6 +156,9 @@ watch(open, (o) => {
   }
 })
 const close = () => (open.value = false)
+/** Shows the panel slot in the menu's (or drawer's) place; `back` returns. */
+const openPanel = () => (panel.value = true)
+const back = () => (panel.value = false)
 
 const regular = computed(() => props.items.filter((i) => !i.danger))
 const danger = computed(() => props.items.filter((i) => i.danger))
@@ -369,7 +377,7 @@ function keepMovedFocus(e: Event) {
         :class="cn(popoverContent, panel ? 'overflow-hidden p-0' : 'min-w-52 overflow-hidden py-1', ui?.content)"
       >
         <div v-if="panel" ref="panelEl" tabindex="-1" :class="cn('outline-none', ui?.panel)" @keydown="panelKeydown">
-          <slot name="panel" :close="close" :drawer="false" />
+          <slot name="panel" :close="close" :back="back" :drawer="false" />
         </div>
         <template v-else>
           <div v-if="quick.length" role="group" :aria-label="quickLabel" class="flex gap-0.5 px-1 pb-1">
@@ -431,7 +439,7 @@ function keepMovedFocus(e: Event) {
   <Drawer v-if="touch" v-model:open="drawerOpen" :title="title ?? t('ui.contextMenu.title')" :show-title="!!title" :height="drawerHeight">
     <div ref="drawerBody" class="flex flex-col gap-4 pb-2">
       <div v-if="panel" :class="cn('min-h-0', ui?.panel)">
-        <slot name="panel" :close="close" :drawer="true" />
+        <slot name="panel" :close="close" :back="back" :drawer="true" />
       </div>
       <template v-else>
         <!-- A second level: back to the first. -->
@@ -460,11 +468,15 @@ function keepMovedFocus(e: Event) {
               <component :is="q.icon" v-else-if="q.icon" aria-hidden="true" />
             </Button>
           </div>
-          <p v-if="quickHint" class="mt-2 text-xs text-ink/65">{{ quickHint }}</p>
+          <div v-if="$slots['quick-hint']" class="mt-3 flex items-center justify-center gap-1.5 text-sm text-ink/65">
+            <slot name="quick-hint" :open-panel="openPanel" :close="close" />
+          </div>
+          <p v-else-if="quickHint" class="mt-2 text-xs text-ink/65">{{ quickHint }}</p>
         </div>
         <!-- Links go themselves; the drawer closes as they do. -->
         <ActionList
           v-for="(g, n) in drawerGroups"
+          class="rounded"
           @click.capture="(e: MouseEvent) => (e.target as HTMLElement).closest('a[href]') && close()"
           :key="n"
           :items="g"
