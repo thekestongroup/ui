@@ -7,7 +7,7 @@ import { cn } from '../../lib/cn'
 /**
  * A small item someone has chosen or entered, e.g. a recipient or a filter,
  * usually shown in a row that wraps. Unlike Badge (a fully rounded status
- * label), a chip has the same 4px corners as Button and Input, and can have a
+ * label), a chip has the same 6px corners as Button and Input, and can have a
  * × to remove it.
  *
  * Slots: default (the text), leading (e.g. an icon).

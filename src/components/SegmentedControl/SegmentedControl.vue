@@ -81,7 +81,7 @@ const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} jus
           :aria-label="iconOnly ? option.label : undefined"
           :class="
             cn(
-              'inline-flex shrink-0 cursor-pointer items-center rounded-md font-bold whitespace-nowrap text-ink/65 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 motion-reduce:transition-none',
+              'inline-flex shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-lg)-0.125rem)] font-bold whitespace-nowrap text-ink/65 outline-2 outline-offset-1 outline-transparent transition-colors duration-150 motion-reduce:transition-none',
               'not-disabled:hover:text-ink focus-visible:outline-focus',
               'aria-checked:bg-control aria-checked:text-ink aria-checked:shadow-xs',
               'disabled:cursor-not-allowed disabled:opacity-40',

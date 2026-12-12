@@ -190,7 +190,7 @@ const statuses: Record<ButtonStatus, string> = {
   error: 'bg-[oklch(from_var(--color-red)_l_c_h)] text-white cursor-default'
 }
 
-// Corners: 4px for small and medium (matching form fields), 6px for large.
+// Corners: the controls step (rounded, 6px), matching form fields.
 // Side padding is twice the top and bottom. The same on touch screens.
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
   sm: 'px-2 py-1 text-xs [&_svg]:size-3.5 gap-1 rounded',

@@ -248,7 +248,7 @@ const portalTarget = () =>
   typeof props.portal === 'string' || props.portal instanceof HTMLElement ? props.portal : undefined
 
 const panel = [
-  'fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col rounded-t-xl border-t border-ink/10 bg-surface-elevated text-ink shadow-xl outline-none [--color-surface:var(--color-surface-raised)]',
+  'fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col rounded-t-2xl border-t border-ink/10 bg-surface-elevated text-ink shadow-xl outline-none [--color-surface:var(--color-surface-raised)]',
   'pb-[env(safe-area-inset-bottom)]',
   // Holding a finger on it (to drag, or on a button) doesn't select its text
   // or bring up the phone's menu; text boxes in it still work as usual.
@@ -289,7 +289,7 @@ const panel = [
           :aria-label="expanded ? t('ui.drawer.shorter') : t('ui.drawer.taller')"
           :aria-expanded="expanded"
           :class="cn(
-            'group flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center rounded-t-xl outline-none select-none active:cursor-grabbing',
+            'group flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center rounded-t-2xl outline-none select-none active:cursor-grabbing',
             ui?.handle
           )"
           @pointerdown="onPointerDown"

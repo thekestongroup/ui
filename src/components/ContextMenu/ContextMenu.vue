@@ -340,7 +340,7 @@ const row = [
 ]
 // Quick choices: 36px squares, rounded, in a row.
 const square = [
-  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none select-none',
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded text-ink outline-none select-none',
   '[&_svg]:size-5',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
