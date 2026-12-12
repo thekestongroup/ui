@@ -217,19 +217,6 @@ function onTouchEnd() {
   // A drag that ended on a button isn't a press of it.
   suppressClick = false
 }
-watch(contentRef, (now, before) => {
-  const opts = { passive: false } as AddEventListenerOptions
-  before?.$el?.removeEventListener?.('touchstart', onTouchStart)
-  before?.$el?.removeEventListener?.('touchmove', onTouchMove, opts)
-  before?.$el?.removeEventListener?.('touchend', onTouchEnd)
-  before?.$el?.removeEventListener?.('touchcancel', onTouchEnd)
-  const el = now?.$el
-  if (!el?.addEventListener) return
-  el.addEventListener('touchstart', onTouchStart, { passive: true })
-  el.addEventListener('touchmove', onTouchMove, opts)
-  el.addEventListener('touchend', onTouchEnd)
-  el.addEventListener('touchcancel', onTouchEnd)
-})
 
 let suppressClick = false
 function onHandleClick() {
@@ -283,6 +270,10 @@ const panel = [
         @interact-outside="onInteractOutside"
         @open-auto-focus="onOpenAutoFocus"
         @close-auto-focus="onCloseAutoFocus"
+        @touchstart.passive="onTouchStart"
+        @touchmove="onTouchMove"
+        @touchend="onTouchEnd"
+        @touchcancel="onTouchEnd"
       >
         <!-- The handle: a bar to drag, and a button (tap, Enter, ↑ / ↓) to
              switch between the lower and full height. Its touch area is the
