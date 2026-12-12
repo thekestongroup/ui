@@ -16,3 +16,4 @@
 - Slideover: on a touch screen, swipe it back towards its edge to close it; it follows your finger (a third of the way, or a flick). AppShell's phone menu uses it.
 - ContextMenu: one inside another (e.g. a person's name inside a message) works: the innermost opens, for right-click and press and hold.
 - Tabs with no content of their own (a feed below them) leave no gap under the tabs.
+- Sidebar: a section with `bottom: true` sits at the bottom of the sidebar (e.g. profile and settings), however short the rest is.
