@@ -79,6 +79,10 @@
   --color-background: light-dark(oklch(97% 0 0), oklch(14.5% 0 0)); /* neutral-100 / 950 */
   --color-surface: light-dark(#ffffff, oklch(20.5% 0 0)); /* white / neutral-900 */
   --color-surface-elevated: light-dark(#ffffff, oklch(26.9% 0 0)); /* white / neutral-800 */
+  /* A step above surface-elevated: what sits on a popup, drawer or menu
+     (its boxes, lists, cards) is lighter again. Layers get lighter as they
+     go up: page < card < popup < what's on the popup. */
+  --color-surface-raised: light-dark(#ffffff, oklch(32% 0 0)); /* white / between neutral-800 and 700 */
   --color-surface-muted: light-dark(oklch(92.2% 0 0), oklch(26.9% 0 0)); /* neutral-200 / 800 */
 
   /* Brand and status colours as fills: white text on them (black on yellow).
@@ -302,12 +306,11 @@ input:-webkit-autofill {
 /*
  * Touch targets
  * -------------
- * On touch screens (pointer: coarse) anything people press is at least
- * 44 × 44px. Controls that can grow do (Button, fields, Sidebar items, Tabs,
- * menu rows: pointer-coarse:min-h-11). Small controls that sit inside
+ * Controls are the same size on touch screens as with a mouse (like
+ * Discord: nothing grows on a phone). Small controls that sit inside
  * something else (Checkbox, Radio, Switch, Chip's ×) keep their look and get
- * an invisible 44px hit area round them with this utility. Use it on
- * anything small you build that people tap.
+ * an invisible 44px hit area round them on touch screens with this utility,
+ * which doesn't change how anything looks or where it sits.
  */
 @utility touch-target {
   position: relative;

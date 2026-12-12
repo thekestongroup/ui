@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import EmojiText from '../EmojiText/EmojiText.vue'
 import type { Component, HTMLAttributes } from 'vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuPortal,
   ContextMenuRoot,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger
 } from 'reka-ui'
+import { ArrowLeft, ChevronRight } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import Emoji from '../Emoji/Emoji.vue'
 import Tooltip from '../Tooltip/Tooltip.vue'
+import ActionList, { type ActionListItem } from '../ActionList/ActionList.vue'
+import Button from '../Button/Button.vue'
+import Drawer from '../Drawer/Drawer.vue'
 import { popoverContent } from '../Popover/popover'
 
 export interface ContextMenuItem {
@@ -37,18 +45,35 @@ export interface ContextMenuItem {
    * "Other emoji…" opening a full emoji picker where the menu was.
    */
   opensPanel?: boolean
+  /** Ringed, as the one that's set, e.g. your double-tap reaction (say so in `label`). */
+  current?: boolean
+  /**
+   * In the phone drawer, pressing and holding it does this instead of
+   * choosing it, e.g. making an emoji your double-tap reaction.
+   */
+  onHold?: () => void
+  /**
+   * A second level: beside it in the menu (arrow right or hovering opens
+   * it), or in the drawer's place with a back button. E.g. Mute → For 1 hour…
+   */
+  children?: ContextMenuItem[]
 }
 
 /**
- * What you can do with something, on right-click (or the keyboard's menu
- * key, or Shift+F10), opening where the pointer is: a message, a file, a row.
- * It looks like `Menu`, and is the same actions: always offer them another
- * way too (a ⋯ `Menu`, a hover bar), since right-clicking isn't discoverable
- * and phones don't have it.
+ * What you can do with something: right-click it (or the keyboard's menu
+ * key, or Shift+F10) and a menu opens where the pointer is; on a phone,
+ * press and hold it and the same things open in a Drawer from the bottom.
+ * A message, a chat, a file, a row. Always offer them another way too (a ⋯
+ * `Menu`, a hover bar), since neither is discoverable.
  *
  * Built on Reka UI's ContextMenu: arrow keys move between items, typing
- * jumps to one, Escape closes it. On touch screens it doesn't open (press
- * and hold is the app's, e.g. a Slideover from the bottom) unless `touch`.
+ * jumps to one, Escape closes it. Pressing and holding doesn't select text
+ * in the area or show the phone's own menu (callout); `touch: false` leaves
+ * press and hold alone.
+ *
+ * `canOpen(event)`: return false to not open for where it was clicked or
+ * held (a link, a picture: right-click shows the browser's own menu), or
+ * note which thing it was, for one menu over a whole list.
  *
  * - `quick`: a row of square choices at the top, e.g. your most-used
  *   reactions. Each needs a `label` for screen readers.
@@ -64,8 +89,14 @@ export interface ContextMenuProps {
   quickLabel?: string
   /** Component used for items with `to`, e.g. RouterLink or NuxtLink. */
   linkComponent?: string | Component
-  /** Open with press and hold on touch screens too. */
+  /** Press and hold on a touch screen opens it, in a drawer. Default true. */
   touch?: boolean
+  /** Called before it opens; false: it doesn't (right-click shows the browser's menu). */
+  canOpen?: (event: PointerEvent | MouseEvent) => boolean | void
+  /** The drawer's name, shown at its top on a phone, e.g. "Message from Sam". */
+  title?: string
+  /** A line under the `quick` row in the drawer, e.g. what holding one does. */
+  quickHint?: string
   /** Don't open; the browser's own menu shows instead. */
   disabled?: boolean
   /** Element wrapping the area (the default slot). Use `as-child` to make the slot's own element the area. */
@@ -82,22 +113,42 @@ const props = withDefaults(defineProps<ContextMenuProps>(), {
   items: () => [],
   quick: () => [],
   linkComponent: 'a',
-  as: 'div'
+  as: 'div',
+  touch: true
 })
+const { t } = useI18n()
 
 defineSlots<{
   /** The area that right-clicking opens it on. */
   default?(): unknown
   /** Shown in place of the menu after an `opensPanel` item. */
-  panel?(props: { close: () => void }): unknown
+  panel?(props: { close: () => void; drawer: boolean }): unknown
 }>()
 
-/** Whether it's open (it opens itself; close it with v-model:open = false). */
+/** Whether it's open, as a menu or a drawer (it opens itself; close it with v-model:open = false). */
 const open = defineModel<boolean>('open', { default: false })
+/** Opened by press and hold: a drawer, not a menu. */
+const inDrawer = ref(false)
+const menuOpen = computed({
+  get: () => open.value && !inDrawer.value,
+  set: (o) => {
+    if (o) inDrawer.value = false
+    open.value = o
+  }
+})
+const drawerOpen = computed({
+  get: () => open.value && inDrawer.value,
+  set: (o) => (open.value = o)
+})
 /** Whether the panel slot is showing in place of the menu. */
 const panel = ref(false)
+/** In the drawer: the item whose second level is showing. */
+const level = ref<ContextMenuItem>()
 watch(open, (o) => {
-  if (!o) panel.value = false
+  if (!o) {
+    panel.value = false
+    level.value = undefined
+  }
 })
 const close = () => (open.value = false)
 
@@ -125,11 +176,139 @@ function panelKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape') event.stopPropagation()
 }
 
-// On touch screens, press and hold is left to the app (the long press never
-// fires: Reka's timer is cleared when the finger lifts or moves).
-const pressDelay = computed(() => (props.touch ? 700 : 2 ** 31 - 1))
-function onContextMenu(event: Event) {
-  if (!props.touch && (event as PointerEvent).pointerType === 'touch') event.preventDefault()
+// Right-click: the menu, unless canOpen says no (then nothing stops the
+// browser's own). A long press on a touch screen (Android sends contextmenu
+// for it) is ours below, in a drawer, so Reka's menu doesn't open for it.
+const isTouch = (e: Event) => (e as PointerEvent).pointerType === 'touch'
+function onContextMenu(event: MouseEvent) {
+  if (isTouch(event) || held) {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    return
+  }
+  if (props.canOpen?.(event) === false) return event.stopImmediatePropagation()
+  inDrawer.value = false
+}
+
+// Press and hold (touch): half a second without moving opens the drawer.
+const HOLD = 500
+let hold: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | undefined
+let held = false
+function onPointerDown(event: PointerEvent) {
+  cancelHold()
+  held = false
+  if (!props.touch || props.disabled || !isTouch(event)) return
+  hold = {
+    x: event.clientX,
+    y: event.clientY,
+    timer: setTimeout(() => {
+      hold = undefined
+      if (props.canOpen?.(event) === false) return
+      held = true
+      // The finger's still down as the drawer opens under it: nothing gets
+      // selected (the phone would start selecting what it's on).
+      window.getSelection()?.removeAllRanges()
+      navigator.vibrate?.(10)
+      inDrawer.value = true
+      open.value = true
+    }, HOLD)
+  }
+}
+function onPointerMove(event: PointerEvent) {
+  if (hold && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 10) cancelHold()
+}
+function cancelHold() {
+  if (hold) clearTimeout(hold.timer)
+  hold = undefined
+}
+function onPointerUp() {
+  cancelHold()
+  // Only the click from this finger lifting is swallowed, not a later one.
+  if (held) setTimeout(() => (held = false), 400)
+}
+// The finger lifting after a hold isn't a tap on what's under it.
+function onClickCapture(event: MouseEvent) {
+  if (!held) return
+  held = false
+  event.preventDefault()
+  event.stopPropagation()
+}
+onBeforeUnmount(cancelHold)
+
+// ── The drawer ──
+// Quick choices: tap to choose; hold one that has onHold to do that instead.
+let quickTimer: ReturnType<typeof setTimeout> | undefined
+let quickHeld = false
+function quickDown(q: ContextMenuItem) {
+  quickHeld = false
+  clearTimeout(quickTimer)
+  if (!q.onHold) return
+  quickTimer = setTimeout(() => {
+    quickHeld = true
+    navigator.vibrate?.(10)
+    q.onHold?.()
+  }, HOLD)
+}
+const quickUp = () => clearTimeout(quickTimer)
+function quickTap(q: ContextMenuItem, event: Event) {
+  if (quickHeld) return void (quickHeld = false)
+  drawerChoose(q, event)
+}
+function drawerChoose(i: ContextMenuItem, event: Event) {
+  if (i.disabled) return
+  if (i.children?.length) return void (level.value = i)
+  if (i.opensPanel) {
+    panel.value = true
+    i.onSelect?.()
+    return
+  }
+  close()
+  choose(i, event)
+}
+// The drawer's as tall as what's in it (at most most of the screen), not
+// half the screen for two rows.
+const drawerBody = ref<HTMLElement>()
+const drawerHeight = ref<string>()
+let fits: ResizeObserver | undefined
+watch(drawerBody, (el) => {
+  fits?.disconnect()
+  if (!el || typeof ResizeObserver === 'undefined') return
+  fits = new ResizeObserver(() => {
+    const panelEl = el.closest<HTMLElement>('[role="dialog"]')
+    const body = el.parentElement
+    if (!panelEl || !body) return
+    // The handle and title, the body's padding, and what's in it.
+    const pad = parseFloat(getComputedStyle(body).paddingBottom) || 0
+    const need = panelEl.getBoundingClientRect().height - body.clientHeight + el.offsetHeight + pad
+    drawerHeight.value = `min(${Math.ceil(need)}px, 85dvh)`
+  })
+  fits.observe(el)
+})
+onBeforeUnmount(() => fits?.disconnect())
+
+// Edit…; then danger (Delete), each a box of rows.
+const drawerGroups = computed(() =>
+  (level.value ? [level.value.children ?? []] : [regular.value, danger.value])
+    .filter((g) => g.length)
+    .map((g) =>
+      g.map(
+        (i): ActionListItem => ({
+          key: i.label,
+          label: i.label,
+          icon: i.icon,
+          to: i.to,
+          href: i.href,
+          danger: i.danger,
+          disabled: i.disabled && !i.hint,
+          disabledReason: i.disabled ? i.hint : undefined,
+          chevron: !!i.children?.length
+        })
+      )
+    )
+)
+function drawerSelect(item: ActionListItem, event?: Event) {
+  const i = (level.value?.children ?? props.items).find((x) => x.label === item.key)
+  if (i) drawerChoose(i, event ?? new Event('select'))
 }
 
 function tagFor(item: ContextMenuItem) {
@@ -143,17 +322,17 @@ function attrsFor(item: ContextMenuItem) {
   return {}
 }
 
-// The same rows as Menu: 32px (44px on touch screens), the full width of the
+// The same rows as Menu: 32px, the full width of the
 // panel, tinted when highlighted.
 const row = [
-  'flex min-h-8 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
+  'flex min-h-8 cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink no-underline outline-none select-none',
   '[&_svg]:size-4 [&_svg]:shrink-0',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
 ]
 // Quick choices: 36px squares, rounded, in a row.
 const square = [
-  'flex size-9 pointer-coarse:size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none select-none',
+  'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink outline-none select-none',
   '[&_svg]:size-5',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
@@ -168,8 +347,19 @@ function keepMovedFocus(e: Event) {
 </script>
 
 <template>
-  <ContextMenuRoot v-model:open="open" :modal="false" :press-open-delay="pressDelay">
-    <ContextMenuTrigger :as="as" :as-child="asChild" :disabled="disabled" :class="props.class" @contextmenu="onContextMenu">
+  <ContextMenuRoot v-model:open="menuOpen" :modal="false" :press-open-delay="2 ** 31 - 1">
+    <ContextMenuTrigger
+      :as="as"
+      :as-child="asChild"
+      :disabled="disabled"
+      :class="cn(touch && !disabled && 'pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]', props.class)"
+      @contextmenu.capture="onContextMenu"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="cancelHold"
+      @click.capture="onClickCapture"
+    >
       <slot />
     </ContextMenuTrigger>
     <ContextMenuPortal>
@@ -179,7 +369,7 @@ function keepMovedFocus(e: Event) {
         :class="cn(popoverContent, panel ? 'overflow-hidden p-0' : 'min-w-52 overflow-hidden py-1', ui?.content)"
       >
         <div v-if="panel" ref="panelEl" tabindex="-1" :class="cn('outline-none', ui?.panel)" @keydown="panelKeydown">
-          <slot name="panel" :close="close" />
+          <slot name="panel" :close="close" :drawer="false" />
         </div>
         <template v-else>
           <div v-if="quick.length" role="group" :aria-label="quickLabel" class="flex gap-0.5 px-1 pb-1">
@@ -199,7 +389,24 @@ function keepMovedFocus(e: Event) {
           <ContextMenuSeparator v-if="quick.length && items.length" class="mb-1 h-px bg-ink/10" />
           <template v-for="(group, g) in [regular, danger]" :key="g">
             <ContextMenuSeparator v-if="g === 1 && group.length && regular.length" class="my-1 h-px bg-ink/10" />
-            <Tooltip v-for="i in group" :key="i.label" :text="i.hint" :disabled="!i.hint" side="left">
+            <template v-for="i in group" :key="i.label">
+            <ContextMenuSub v-if="i.children?.length">
+              <ContextMenuSubTrigger :disabled="i.disabled" :class="cn(row, 'data-[state=open]:bg-selected')">
+                <Emoji v-if="i.emoji" :emoji="i.emoji" decorative class="size-4" />
+                <component :is="i.icon" v-else-if="i.icon" aria-hidden="true" />
+                <EmojiText :text="i.label" :jumbo="false" class="flex-1" />
+                <ChevronRight class="text-ink/55" aria-hidden="true" />
+              </ContextMenuSubTrigger>
+              <ContextMenuPortal>
+                <ContextMenuSubContent :side-offset="4" :collision-padding="8" :class="cn(popoverContent, 'min-w-44 overflow-hidden py-1')">
+                  <ContextMenuItem v-for="c in i.children" :key="c.label" :disabled="c.disabled" :class="row" @select="choose(c, $event)">
+                    <component :is="c.icon" v-if="c.icon" aria-hidden="true" />
+                    <EmojiText :text="c.label" :jumbo="false" />
+                  </ContextMenuItem>
+                </ContextMenuSubContent>
+              </ContextMenuPortal>
+            </ContextMenuSub>
+            <Tooltip v-else :text="i.hint" :disabled="!i.hint" side="left">
               <ContextMenuItem
                 :as="tagFor(i)"
                 v-bind="attrsFor(i)"
@@ -213,9 +420,60 @@ function keepMovedFocus(e: Event) {
                 <EmojiText :text="i.label" :jumbo="false" />
               </ContextMenuItem>
             </Tooltip>
+            </template>
           </template>
         </template>
       </ContextMenuContent>
     </ContextMenuPortal>
   </ContextMenuRoot>
+
+  <!-- Press and hold on a phone: the same, in a drawer from the bottom. -->
+  <Drawer v-if="touch" v-model:open="drawerOpen" :title="title ?? t('ui.contextMenu.title')" :show-title="!!title" :height="drawerHeight">
+    <div ref="drawerBody" class="flex flex-col gap-4 pb-2">
+      <div v-if="panel" :class="cn('min-h-0', ui?.panel)">
+        <slot name="panel" :close="close" :drawer="true" />
+      </div>
+      <template v-else>
+        <!-- A second level: back to the first. -->
+        <div v-if="level" class="-mb-2 flex items-center gap-2">
+          <Button variant="ghost" size="sm" square :aria-label="t('ui.contextMenu.back')" @click="level = undefined"><ArrowLeft /></Button>
+          <span class="font-bold select-none">{{ level.label }}</span>
+        </div>
+        <div v-if="quick.length && !level">
+          <!-- One row of squares sharing the width. -->
+          <div role="group" :aria-label="quickLabel" class="flex gap-2">
+            <Button
+              v-for="q in quick"
+              :key="q.label"
+              size="lg"
+              :disabled="q.disabled"
+              :aria-label="q.label"
+              :class="cn('aspect-square h-auto min-w-0 flex-1 px-0 text-ink/65 [&_svg]:size-7', q.current && 'ring-2 ring-accent ring-inset')"
+              @pointerdown="quickDown(q)"
+              @pointerup="quickUp"
+              @pointercancel="quickUp"
+              @pointerleave="quickUp"
+              @contextmenu.prevent
+              @click="quickTap(q, $event)"
+            >
+              <Emoji v-if="q.emoji" :emoji="q.emoji" decorative class="size-7" />
+              <component :is="q.icon" v-else-if="q.icon" aria-hidden="true" />
+            </Button>
+          </div>
+          <p v-if="quickHint" class="mt-2 text-xs text-ink/65">{{ quickHint }}</p>
+        </div>
+        <!-- Links go themselves; the drawer closes as they do. -->
+        <ActionList
+          v-for="(g, n) in drawerGroups"
+          @click.capture="(e: MouseEvent) => (e.target as HTMLElement).closest('a[href]') && close()"
+          :key="n"
+          :items="g"
+          :label="title ?? t('ui.contextMenu.title')"
+          :link-component="linkComponent"
+          :chevron="false"
+          @select="drawerSelect"
+        />
+      </template>
+    </div>
+  </Drawer>
 </template>

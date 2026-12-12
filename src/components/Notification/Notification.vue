@@ -143,10 +143,6 @@ function onRowClick(event: MouseEvent) {
         cn(
           'shrink-0',
           !oneLine && '-mt-1 -mr-1.5',
-          // Touch screens: the button's 44px, but drawn where the 28px one
-          // is: the extra hangs over the edges (invisibly), so the × stays
-          // level with the title and the card no taller.
-          oneLine ? 'pointer-coarse:-my-2 pointer-coarse:-mr-2' : 'pointer-coarse:-mt-3 pointer-coarse:-mr-3.5 pointer-coarse:-mb-3'
         )
       "
       data-dismiss

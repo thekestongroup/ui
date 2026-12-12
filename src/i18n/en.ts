@@ -182,6 +182,12 @@ export const en = {
       expand: 'Expand sidebar',
       collapse: 'Collapse sidebar'
     },
+    contextMenu: {
+      /** The drawer's name when press and hold opens it on a phone. */
+      title: 'Options',
+      /** Back from a second level (e.g. Mute's) to the first. */
+      back: 'Back'
+    },
     drawer: {
       /** The handle, at the lower height. */
       taller: 'Make taller',

@@ -22,7 +22,8 @@ import Slideover from '../Slideover/Slideover.vue'
  *   `collapsible` is false).
  * - Narrow screens: the sidebar is hidden and the menu button opens it in a
  *   Slideover from the left, whose title bar is the header's height. Choosing
- *   an item, or the screen becoming wide, closes it.
+ *   an item, or the screen becoming wide, closes it. Swiping right from the
+ *   screen's left edge opens it too, and swiping left on it closes it.
  * - The page itself scrolls (not an inner box), so the header stays at the
  *   top (sticky), the sidebar stays put below it, and mobile browsers can
  *   hide their address bar while scrolling.
@@ -122,6 +123,50 @@ onMounted(() => {
   wide.addEventListener('change', onWide)
 })
 onBeforeUnmount(() => wide?.removeEventListener('change', onWide))
+
+// Phones: swiping right from the screen's left edge opens the menu, and
+// swiping left on it closes it, like a phone app's side menu. (In a phone's
+// browser, rather than a home screen app, that edge is the browser's own
+// back gesture, which comes first.)
+const EDGE = 24
+let swipe: { x: number; y: number; opening: boolean; decided?: boolean } | undefined
+function swipeStart(e: TouchEvent) {
+  const t = e.touches[0]
+  swipe = undefined
+  if (!t || e.touches.length > 1 || wide?.matches) return
+  if (!menuOpen.value && t.clientX <= EDGE) swipe = { x: t.clientX, y: t.clientY, opening: true }
+  else if (menuOpen.value && (e.target as HTMLElement).closest?.('[role="dialog"]')) swipe = { x: t.clientX, y: t.clientY, opening: false }
+}
+function swipeMove(e: TouchEvent) {
+  const t = e.touches[0]
+  if (!swipe || !t) return
+  const x = t.clientX - swipe.x
+  const y = t.clientY - swipe.y
+  if (!swipe.decided) {
+    if (Math.abs(x) < 10 && Math.abs(y) < 10) return
+    // Sideways, the right way: ours. Anything else: the page's.
+    if (Math.abs(x) < Math.abs(y) * 1.5 || (swipe.opening ? x < 0 : x > 0)) return void (swipe = undefined)
+    swipe.decided = true
+  }
+  if (e.cancelable) e.preventDefault()
+  if (Math.abs(x) > 40) {
+    menuOpen.value = swipe.opening
+    swipe = undefined
+  }
+}
+const swipeEnd = () => (swipe = undefined)
+onMounted(() => {
+  window.addEventListener('touchstart', swipeStart, { passive: true })
+  window.addEventListener('touchmove', swipeMove, { passive: false })
+  window.addEventListener('touchend', swipeEnd)
+  window.addEventListener('touchcancel', swipeEnd)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('touchstart', swipeStart)
+  window.removeEventListener('touchmove', swipeMove)
+  window.removeEventListener('touchend', swipeEnd)
+  window.removeEventListener('touchcancel', swipeEnd)
+})
 
 // "Skip to content" target. Unique, in case two shells are on one page (e.g. Storybook docs).
 const uid = useId()

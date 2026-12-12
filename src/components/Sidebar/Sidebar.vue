@@ -243,7 +243,7 @@ const fade = 'transition-opacity duration-150 motion-reduce:transition-none'
 // The same height, radius, focus ring and hover / press tints as a md ghost
 // Button, so items and buttons in the footer line up.
 const itemBase = [
-  'flex h-9.5 pointer-coarse:h-11 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
+  'flex h-9.5 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
   'cursor-pointer transition [&_svg]:size-4 [&_svg]:shrink-0',
   // Inset, so the ring isn't clipped by the scrolling body.
   'outline-2 -outline-offset-2 outline-transparent forced-colors:not-focus-visible:outline-0',

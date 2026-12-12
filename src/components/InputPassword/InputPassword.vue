@@ -78,7 +78,7 @@ const statusText = computed(() => props.statusText ?? (capsLock.value ? t('ui.in
 // Same square end segment as InputNumber's + button, so the field reads
 // [ password | 👁 ]. Pressing it keeps focus (and the caret) in the input.
 const toggle = [
-  'flex w-9 pointer-coarse:w-11 shrink-0 -my-2 -mr-3 self-stretch items-center justify-center',
+  'flex w-9 shrink-0 -my-2 -mr-3 self-stretch items-center justify-center',
   'bg-surface rounded-r border-l border-ink/10 cursor-pointer transition',
   'not-disabled:hover:bg-surface-hover not-disabled:active:bg-surface-pressed [&_svg]:opacity-100!',
   'outline-none focus-visible:bg-surface-hover disabled:cursor-not-allowed'

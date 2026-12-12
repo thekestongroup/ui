@@ -344,7 +344,8 @@ const sides: Record<NonNullable<SlideoverProps['side']>, string> = {
 }
 
 const panel = [
-  'fixed z-50 flex flex-col bg-surface text-ink border-ink/10 shadow-xl outline-none',
+  // Above the page, so lighter than it and its cards; what's on it lighter again.
+  'fixed z-50 flex flex-col bg-surface-elevated text-ink border-ink/10 shadow-xl outline-none [--color-surface:var(--color-surface-raised)]',
   // Reduced motion: fade instead of sliding.
   'motion-reduce:data-[state=open]:animate-fade-in motion-reduce:data-[state=closed]:animate-fade-out'
 ]
@@ -375,7 +376,7 @@ const panel = [
         <slot name="content" :close="closePanel">
           <header
             v-if="title || description || close || steps || $slots.header || $slots.title"
-            :class="cn('flex flex-col gap-4 border-b border-ink/10 px-6 py-4', ui?.header)"
+            :class="cn('flex flex-col gap-4 border-b border-ink/10 px-6 py-4 pointer-coarse:select-none', ui?.header)"
           >
             <!-- Finished steps can be picked to go back to them. -->
             <Progress

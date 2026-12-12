@@ -419,7 +419,7 @@ const content = computed(() => cn(
 // corners), text 12px from the edge, tinted when highlighted. A description adds lines below;
 // the icon and tick stay level with the label (h-5 slots, top-aligned).
 const item = [
-  'relative flex min-h-8 pointer-coarse:min-h-11 cursor-pointer items-start gap-2 px-3 py-1.5 text-sm outline-none select-none',
+  'relative flex min-h-8 cursor-pointer items-start gap-2 px-3 py-1.5 text-sm outline-none select-none',
   'data-highlighted:bg-selected',
   'data-disabled:cursor-not-allowed data-disabled:opacity-40'
 ]

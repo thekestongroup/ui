@@ -106,7 +106,11 @@ function onOpenAutoFocus(event: Event) {
 // Not modal: focus isn't put back anywhere when it closes (the page decides,
 // e.g. back to the message box).
 function onCloseAutoFocus(event: Event) {
-  if (!props.modal) event.preventDefault()
+  if (!props.modal) return event.preventDefault()
+  // Something chosen in it moved focus elsewhere (e.g. Reply, into a
+  // message box): it stays there, not back on what opened the drawer.
+  const a = typeof document !== 'undefined' ? document.activeElement : null
+  if (a && a !== document.body && !a.closest('[role="dialog"]')) event.preventDefault()
 }
 
 // ── Dragging the handle ─────────────────────────────────────────────────────
@@ -244,7 +248,7 @@ const portalTarget = () =>
   typeof props.portal === 'string' || props.portal instanceof HTMLElement ? props.portal : undefined
 
 const panel = [
-  'fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col rounded-t-xl border-t border-ink/10 bg-surface-elevated text-ink shadow-xl outline-none',
+  'fixed inset-x-0 bottom-0 z-50 flex max-h-dvh flex-col rounded-t-xl border-t border-ink/10 bg-surface-elevated text-ink shadow-xl outline-none [--color-surface:var(--color-surface-raised)]',
   'pb-[env(safe-area-inset-bottom)]',
   // Holding a finger on it (to drag, or on a button) doesn't select its text
   // or bring up the phone's menu; text boxes in it still work as usual.

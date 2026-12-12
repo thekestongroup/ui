@@ -34,6 +34,8 @@ export interface ActionListItem {
   note?: string
   /** Something that can't be undone, e.g. Delete: red. */
   danger?: boolean
+  /** Show (or hide) this row's arrow, whatever the list's `chevron`. */
+  chevron?: boolean
 }
 
 /**
@@ -119,7 +121,7 @@ const rowPadding = computed(() => (props.inset ? 'px-4 sm:px-6' : 'px-3'))
 
 // The whole row presses; hover and press tint it, focus rings it inside the box.
 const row = [
-  'flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left text-ink no-underline transition-colors',
+  'flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 text-left text-ink no-underline transition-colors select-none [-webkit-touch-callout:none]',
   'not-disabled:hover:bg-hover not-disabled:active:bg-pressed aria-[current=true]:bg-selected',
   'outline-2 -outline-offset-2 outline-transparent focus-visible:outline-focus',
   // Disabled rows fade, except their note, which often says why (e.g. "Not
@@ -161,7 +163,7 @@ const row = [
              value), read with the row's name. -->
         <span v-if="item.note" data-note :class="['shrink-0 text-xs text-ink/65', inset ? 'self-center' : 'self-start']">{{ item.note }}</span>
         <Spinner v-if="item.loading" size="sm" />
-        <ChevronRight v-else-if="chevron && !item.disabled && !item.disabledReason" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
+        <ChevronRight v-else-if="(item.chevron ?? chevron) && !item.disabled && !item.disabledReason" class="size-4 shrink-0 text-ink/55" aria-hidden="true" />
       </component>
       </Tooltip>
       <div v-if="$slots.after" :class="['shrink-0 empty:hidden', inset ? 'pr-4 sm:pr-6' : 'pr-3']">
