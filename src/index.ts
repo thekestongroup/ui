@@ -4,11 +4,11 @@
 // at the end of its group.
 
 export { cn } from './lib/cn'
-export { initTheme, useTheme } from './lib/theme'
+export { colorThemes, colorThemeSwatches, initTheme, useTheme } from './lib/theme'
 export { reloadOnStaleBuild } from './lib/staleBuild'
 export type { ChartPoint, ChartSeries } from './lib/chart'
 export type { StaleBuildRouter } from './lib/staleBuild'
-export type { Theme } from './lib/theme'
+export type { ColorTheme, ColorThemeSwatch, Theme } from './lib/theme'
 
 // Layout
 export { default as AppShell } from './components/AppShell/AppShell.vue'

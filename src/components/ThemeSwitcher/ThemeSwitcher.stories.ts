@@ -6,7 +6,7 @@ const meta = {
   component: ThemeSwitcher,
   tags: ["autodocs"],
   args: { hideLabel: false, disabled: false },
-  decorators: [() => ({ template: '<div class="max-w-80"><story /></div>' })],
+  decorators: [() => ({ template: '<div class="max-w-lg"><story /></div>' })],
 } satisfies Meta<typeof ThemeSwitcher>;
 
 export default meta;
@@ -29,3 +29,13 @@ export const Segmented: Story = { args: { appearance: "segmented", hideLabel: tr
  * for screen readers): the smallest, as in the Footer.
  */
 export const Icons: Story = { args: { appearance: "icons", hideLabel: true } };
+
+/** Mode toggle paired with full colour theme preview cards. */
+export const WithPalettes: Story = {
+  args: { appearance: "segmented", hideLabel: true, showPalettes: true, paletteLayout: "cards" },
+};
+
+/** Compact swatch row used inside narrow menus like Header. */
+export const CompactSwatches: Story = {
+  args: { appearance: "icons", hideLabel: true, showPalettes: true, paletteLayout: "swatches" },
+};

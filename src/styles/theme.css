@@ -20,6 +20,7 @@
 @import "@fontsource/lato/400-italic.css";
 @import "@fontsource/lato/700.css";
 @import "@fontsource/lato/700-italic.css";
+@import "./palettes.css";
 
 /*
  * Twemoji for every emoji, everywhere: buttons, titles, menus, toasts,
