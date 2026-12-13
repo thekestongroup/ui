@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import EmojiText from '../EmojiText/EmojiText.vue'
 import { useI18n } from 'vue-i18n'
-import { computed, nextTick, ref, useId, watch, type Component, type HTMLAttributes } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch, type Component, type HTMLAttributes } from 'vue'
 import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import Badge, { type BadgeProps } from '../Badge/Badge.vue'
@@ -247,11 +247,74 @@ function select(item: SidebarItem, event: MouseEvent) {
 // - section headings fade into a divider of the same height.
 const fade = 'transition-opacity duration-150 motion-reduce:transition-none'
 
+const innerRef = ref<HTMLElement>()
+const borderRef = ref<HTMLElement>()
+const animating = ref(false)
+let clipAnim: Animation | undefined
+let borderAnim: Animation | undefined
+
+watch(collapsed, (isCollapsed) => {
+  if (
+    typeof window === 'undefined' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    typeof innerRef.value?.animate !== 'function' ||
+    typeof borderRef.value?.animate !== 'function'
+  ) {
+    animating.value = false
+    return
+  }
+  clipAnim?.cancel()
+  borderAnim?.cancel()
+  animating.value = true
+  void nextTick(() => {
+    const inner = innerRef.value
+    const border = borderRef.value
+    if (!inner || !border) {
+      animating.value = false
+      return
+    }
+    const timing: KeyframeAnimationOptions = {
+      duration: 250,
+      easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      fill: 'forwards'
+    }
+    const nextClip = inner.animate(
+      isCollapsed
+        ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 12.5rem 0 0)' }]
+        : [{ clipPath: 'inset(0 12.5rem 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      timing
+    )
+    const nextBorder = border.animate(
+      isCollapsed
+        ? [{ transform: 'translate3d(calc(16rem - 1px), 0, 0)' }, { transform: 'translate3d(calc(3.5rem - 1px), 0, 0)' }]
+        : [{ transform: 'translate3d(calc(3.5rem - 1px), 0, 0)' }, { transform: 'translate3d(calc(16rem - 1px), 0, 0)' }],
+      timing
+    )
+    clipAnim = nextClip
+    borderAnim = nextBorder
+    void nextClip.finished
+      .then(() => {
+        if (clipAnim !== nextClip) return
+        clipAnim = undefined
+        borderAnim = undefined
+        nextClip.cancel()
+        nextBorder.cancel()
+        animating.value = false
+      })
+      .catch(() => undefined)
+  })
+})
+
+onBeforeUnmount(() => {
+  clipAnim?.cancel()
+  borderAnim?.cancel()
+})
+
 // The same height, radius, focus ring and hover / press tints as a md ghost
 // Button, so items and buttons in the footer line up.
 const itemBase = [
   'flex h-9.5 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
-  'cursor-pointer transition [&_svg]:size-4 [&_svg]:shrink-0',
+  'cursor-pointer transition-colors [&_svg]:size-4 [&_svg]:shrink-0',
   // Inset, so the ring isn't clipped by the scrolling body.
   'outline-2 -outline-offset-2 outline-transparent forced-colors:not-focus-visible:outline-0',
   'focus-visible:outline-focus',
@@ -270,12 +333,19 @@ const itemActiveParent = 'font-bold text-accent-fg'
   <aside
     :data-collapsed="collapsed || undefined"
     :class="cn(
-      'flex h-full shrink-0 flex-col border-r border-ink/10 bg-surface text-ink',
-      'w-64 transition-[width] duration-300 ease-out motion-reduce:transition-none',
-      collapsed && 'w-14',
+      'relative z-10 flex h-full shrink-0 flex-col bg-surface text-ink',
+      !animating && 'border-r border-ink/10',
+      collapsed ? 'w-14' : 'w-64',
       props.class
     )"
   >
+    <div
+      ref="innerRef"
+      :class="cn(
+        'flex min-h-0 flex-1 flex-col bg-surface',
+        animating ? 'absolute inset-y-0 left-0 z-20 h-full w-64 will-change-[clip-path]' : 'w-full'
+      )"
+    >
     <div
       v-if="$slots.header"
       :class="cn('flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b border-ink/10 px-4', ui?.header)"
@@ -388,5 +458,11 @@ const itemActiveParent = 'font-bold text-accent-fg'
         <PanelLeftClose v-else />
       </Button>
     </div>
+    </div>
+    <div
+      ref="borderRef"
+      aria-hidden="true"
+      :class="cn('pointer-events-none absolute inset-y-0 left-0 z-30 w-px bg-ink/10', !animating && 'hidden')"
+    />
   </aside>
 </template>

@@ -111,17 +111,22 @@ function fit() {
 // Watched for size changes whenever it's there: the toolbar may only appear
 // after the page has loaded (e.g. once its actions arrive).
 let observer: ResizeObserver | undefined
-onMounted(() => {
-  observer = new ResizeObserver(() => fit())
-  if (fitArea.value) observer.observe(fitArea.value)
-  fit()
-})
-watch(fitArea, (el, old) => {
-  if (old) observer?.unobserve(old)
-  if (el) {
-    observer?.observe(el)
-    nextTick(fit)
+function syncObserver() {
+  if (!props.toolbar?.length || !fitArea.value) {
+    observer?.disconnect()
+    return
   }
+  observer ??= new ResizeObserver(() => fit())
+  observer.observe(fitArea.value)
+}
+onMounted(() => {
+  syncObserver()
+  if (props.toolbar?.length) fit()
+})
+watch([fitArea, () => props.toolbar?.length ?? 0], ([el, len], [oldEl]) => {
+  if (oldEl && oldEl !== el) observer?.unobserve(oldEl)
+  syncObserver()
+  if (el && len) nextTick(fit)
 })
 onBeforeUnmount(() => observer?.disconnect())
 watch(
