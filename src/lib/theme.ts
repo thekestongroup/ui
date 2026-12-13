@@ -10,7 +10,7 @@ import { readonly, ref, type Ref } from 'vue'
  */
 export type Theme = 'light' | 'dark' | 'system'
 
-export const colorThemes = ['default', 'midnight', 'ocean', 'forest', 'sunset', 'rose', 'monochrome'] as const
+export const colorThemes = ['default', 'midnight', 'ocean', 'forest', 'sunset', 'rose', 'pink', 'purple', 'monochrome'] as const
 export type ColorTheme = (typeof colorThemes)[number]
 
 export interface ColorThemeSwatch {
@@ -63,6 +63,20 @@ export const colorThemeSwatches: readonly ColorThemeSwatch[] = [
     bg: 'light-dark(#fcf2f5, #1a0b11)',
     surface: 'light-dark(#ffffff, #26121a)',
     accent: '#be123c',
+    accentContrast: '#ffffff'
+  },
+  {
+    id: 'pink',
+    bg: 'light-dark(#fdf2f7, #190a12)',
+    surface: 'light-dark(#ffffff, #26101c)',
+    accent: '#c81e6e',
+    accentContrast: '#ffffff'
+  },
+  {
+    id: 'purple',
+    bg: 'light-dark(#f6f2fd, #120a1f)',
+    surface: 'light-dark(#ffffff, #1d1130)',
+    accent: 'light-dark(#7e22ce, #8b35db)',
     accentContrast: '#ffffff'
   },
   {

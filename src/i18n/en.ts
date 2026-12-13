@@ -153,10 +153,13 @@ export const en = {
     languageSwitcher: { label: 'Language' },
     themeSwitcher: {
       label: 'Appearance',
+      mode: 'Mode',
       light: 'Light',
       dark: 'Dark',
       system: 'Match device',
       systemShort: 'System',
+      more: 'More',
+      slideoverDescription: 'Choose light or dark mode and a colour theme. Shared across every Keston app.',
       palette: 'Theme',
       palettes: {
         default: 'Default',
@@ -165,6 +168,8 @@ export const en = {
         forest: 'Forest',
         sunset: 'Sunset',
         rose: 'Rose',
+        pink: 'Pink',
+        purple: 'Purple',
         monochrome: 'Monochrome'
       }
     },

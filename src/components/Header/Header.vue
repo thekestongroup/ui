@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, type Component, type HTMLAttributes } from 'vue'
+import { computed, ref, type Component, type HTMLAttributes } from 'vue'
 import { ArrowLeftRight, LogOut, Menu, Settings } from '@lucide/vue'
 import { cn } from '../../lib/cn'
 import Avatar from '../Avatar/Avatar.vue'
 import Button from '../Button/Button.vue'
 import { initials as toInitials } from '../../lib/initials'
 import Popover from '../Popover/Popover.vue'
+import AppearanceSlideover from '../ThemeSwitcher/AppearanceSlideover.vue'
 import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher.vue'
-import ColorThemePicker from '../ThemeSwitcher/ColorThemePicker.vue'
 
 export interface HeaderUser {
   name: string
@@ -144,6 +144,12 @@ defineSlots<{
 
 // "Ben Smith" → "BS", "Ben" → "B".
 const initials = computed(() => toInitials(props.user?.name ?? ''))
+
+const appearanceOpen = ref(false)
+const openAppearance = (closeMenu: () => void) => {
+  closeMenu()
+  appearanceOpen.value = true
+}
 
 // The avatar button's name. When it shows initials (no picture), they are
 // its visible text, so the name starts with them, for voice control ("click
@@ -298,12 +304,9 @@ function runAction(action: HeaderUserAction, close: () => void) {
 
               <slot name="account-menu" :close="close" />
 
-              <div v-if="themePicker && !$slots['account-menu']" class="flex flex-col gap-2.5 border-t border-ink/10 p-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold text-ink/65">{{ t('ui.themeSwitcher.label') }}</span>
-                  <ThemeSwitcher hide-label appearance="icons" />
-                </div>
-                <ColorThemePicker hide-label layout="swatches" />
+              <div v-if="themePicker && !$slots['account-menu']" class="flex items-center justify-between gap-2 border-t border-ink/10 p-3">
+                <span class="text-xs font-bold text-ink/65">{{ t('ui.themeSwitcher.label') }}</span>
+                <ThemeSwitcher hide-label appearance="icons" :more-slideover="false" @more="openAppearance(close)" />
               </div>
 
               <!-- Switch account and Sign out share the row equally, with the
@@ -336,5 +339,6 @@ function runAction(action: HeaderUserAction, close: () => void) {
         <Button v-else-if="signIn" size="sm" variant="primary" @click="emit('sign-in')">{{ t('ui.header.signIn') }}</Button>
       </slot>
     </div>
+    <AppearanceSlideover v-if="themePicker && user" v-model:open="appearanceOpen" />
   </header>
 </template>

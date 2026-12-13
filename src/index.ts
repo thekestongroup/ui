@@ -105,6 +105,8 @@ export { default as CheckboxGroup } from './components/CheckboxGroup/CheckboxGro
 export type { CheckboxGroupProps, CheckboxOption, CheckboxGroupValue } from './components/CheckboxGroup/CheckboxGroup.vue'
 export { default as LanguageSwitcher } from './components/LanguageSwitcher/LanguageSwitcher.vue'
 export type { LanguageSwitcherProps } from './components/LanguageSwitcher/LanguageSwitcher.vue'
+export { default as AppearanceSlideover } from './components/ThemeSwitcher/AppearanceSlideover.vue'
+export type { AppearanceSlideoverProps } from './components/ThemeSwitcher/AppearanceSlideover.vue'
 export { default as ThemeSwitcher } from './components/ThemeSwitcher/ThemeSwitcher.vue'
 export type { ThemeSwitcherProps } from './components/ThemeSwitcher/ThemeSwitcher.vue'
 export { default as CardSelect } from './components/CardSelect/CardSelect.vue'

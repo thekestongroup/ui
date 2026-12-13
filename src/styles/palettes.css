@@ -122,3 +122,41 @@
   --color-control-pressed: light-dark(color-mix(in oklab, #ffffff 90%, #09090b), rgb(250 250 250 / 0.14));
   --color-autofill: light-dark(color-mix(in oklab, #18181b 8%, #ffffff), color-mix(in oklab, #fafafa 14%, #121212));
 }
+
+:root[data-color-theme="pink"],
+[data-color-theme="pink"] {
+  --color-ink: light-dark(#240d18, #fdf2f8);
+  --color-background: light-dark(#fdf2f7, #190a12);
+  --color-surface: light-dark(#ffffff, #26101c);
+  --color-surface-base: light-dark(#ffffff, #26101c);
+  --color-surface-elevated: light-dark(#ffffff, #2c1321);
+  --color-surface-raised: light-dark(#ffffff, #3a1a2c);
+  --color-surface-muted: light-dark(#f7dceb, #472136);
+  --color-accent: light-dark(#c81e6e, #c81e6e);
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: light-dark(#b01760, #f9a8d4);
+  --color-focus: light-dark(#c81e6e, #f9a8d4);
+  --color-control: light-dark(#ffffff, rgb(253 242 248 / 0.07));
+  --color-control-hover: light-dark(color-mix(in oklab, #ffffff 95%, #240d18), rgb(253 242 248 / 0.11));
+  --color-control-pressed: light-dark(color-mix(in oklab, #ffffff 90%, #240d18), rgb(253 242 248 / 0.15));
+  --color-autofill: light-dark(color-mix(in oklab, #c81e6e 9%, #ffffff), color-mix(in oklab, #f9a8d4 14%, #26101c));
+}
+
+:root[data-color-theme="purple"],
+[data-color-theme="purple"] {
+  --color-ink: light-dark(#1a0f2b, #f7f3ff);
+  --color-background: light-dark(#f6f2fd, #120a1f);
+  --color-surface: light-dark(#ffffff, #1d1130);
+  --color-surface-base: light-dark(#ffffff, #1d1130);
+  --color-surface-elevated: light-dark(#ffffff, #221438);
+  --color-surface-raised: light-dark(#ffffff, #2c1b47);
+  --color-surface-muted: light-dark(#eadffd, #362257);
+  --color-accent: light-dark(#7e22ce, #8b35db);
+  --color-accent-contrast: #ffffff;
+  --color-accent-fg: light-dark(#6b21a8, #d8b4fe);
+  --color-focus: light-dark(#7e22ce, #d8b4fe);
+  --color-control: light-dark(#ffffff, rgb(247 243 255 / 0.07));
+  --color-control-hover: light-dark(color-mix(in oklab, #ffffff 95%, #1a0f2b), rgb(247 243 255 / 0.11));
+  --color-control-pressed: light-dark(color-mix(in oklab, #ffffff 90%, #1a0f2b), rgb(247 243 255 / 0.15));
+  --color-autofill: light-dark(color-mix(in oklab, #7e22ce 9%, #ffffff), color-mix(in oklab, #d8b4fe 14%, #1d1130));
+}

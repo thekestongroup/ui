@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, type HTMLAttributes } from 'vue'
+import { computed, ref, type HTMLAttributes } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Monitor, Moon, Sun } from '@lucide/vue'
+import { Monitor, Moon, Plus, Sun } from '@lucide/vue'
 import { cn } from '../../lib/cn'
+import Button from '../Button/Button.vue'
 import SegmentedControl from '../SegmentedControl/SegmentedControl.vue'
 import Select from '../Select/Select.vue'
+import AppearanceSlideover from './AppearanceSlideover.vue'
 import ColorThemePicker from './ColorThemePicker.vue'
 import { useTheme, type Theme } from '../../lib/theme'
 
@@ -29,16 +31,39 @@ export interface ThemeSwitcherProps {
   showPalettes?: boolean
   /** How to lay out colour themes when `showPalettes` is enabled. */
   paletteLayout?: 'cards' | 'swatches'
+  /**
+   * Show a "+ More" button next to the mode control that opens the Appearance
+   * slideover (or emits `more`). Defaults to true when `appearance === 'icons'`
+   * and `showPalettes` is false.
+   */
+  more?: boolean
+  /**
+   * Manage the built-in AppearanceSlideover automatically when "+ More" is
+   * clicked. Set to false when a parent (such as Header) mounts its own
+   * AppearanceSlideover outside a closing Popover.
+   */
+  moreSlideover?: boolean
   class?: HTMLAttributes['class']
 }
 
 const props = withDefaults(defineProps<ThemeSwitcherProps>(), {
   appearance: 'select',
   showPalettes: false,
-  paletteLayout: 'cards'
+  paletteLayout: 'cards',
+  more: undefined,
+  moreSlideover: true
 })
+const emit = defineEmits<{ more: [] }>()
 const { t } = useI18n()
 const { theme, setTheme } = useTheme()
+const moreOpen = ref(false)
+
+const showMore = computed(() => !props.showPalettes && (props.more ?? props.appearance === 'icons'))
+
+const onMore = () => {
+  if (props.moreSlideover) moreOpen.value = true
+  emit('more')
+}
 
 const options = computed(() => [
   { label: t('ui.themeSwitcher.light'), value: 'light', icon: Sun },
@@ -79,6 +104,24 @@ const model = computed({
       :disabled="disabled"
     />
     <ColorThemePicker :layout="paletteLayout" :disabled="disabled" />
+  </div>
+  <div v-else-if="showMore" :class="cn('flex items-end gap-2', props.class)">
+    <SegmentedControl
+      v-model="model"
+      size="sm"
+      :icon-only="appearance === 'icons'"
+      :label="label ?? t('ui.themeSwitcher.label')"
+      :hide-label="hideLabel"
+      :options="options"
+      :disabled="disabled"
+    />
+    <Button size="sm" variant="basic" :disabled="disabled" @click="onMore">
+      <template #leading>
+        <Plus />
+      </template>
+      {{ t('ui.themeSwitcher.more') }}
+    </Button>
+    <AppearanceSlideover v-if="moreSlideover" v-model:open="moreOpen" />
   </div>
   <SegmentedControl
     v-else-if="appearance !== 'select'"
