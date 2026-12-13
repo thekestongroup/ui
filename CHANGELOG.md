@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.40.1
+
+### Patch Changes
+
+- 504143c: Use GPU-composited `translate3d` keyframes and layout containment on `Slideover`, replace `Sidebar`'s width transition with clip-path + border transform animation paired with a FLIP glide in `AppShell`, and avoid redundant `ResizeObserver` work in `PageHeader` and `AudioPlayer`.
+
 ## 0.40.0
 
 ### Minor Changes
