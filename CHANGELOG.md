@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.39.0
+
+### Minor Changes
+
+- 4ff2af2: Add Pink and Purple colour themes, show a "+ More" button next to the Light / Dark / System icons in Header and Footer, and add `AppearanceSlideover` for full mode and colour theme selection.
+
 ## 0.38.0
 
 ### Minor Changes
