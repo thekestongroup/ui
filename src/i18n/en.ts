@@ -151,7 +151,23 @@ export const en = {
     confirmDialog: { confirm: 'Confirm', cancel: 'Cancel' },
     asyncState: { error: "Couldn't load this", retry: 'Try again' },
     languageSwitcher: { label: 'Language' },
-    themeSwitcher: { label: 'Appearance', light: 'Light', dark: 'Dark', system: 'Match device', systemShort: 'System' },
+    themeSwitcher: {
+      label: 'Appearance',
+      light: 'Light',
+      dark: 'Dark',
+      system: 'Match device',
+      systemShort: 'System',
+      palette: 'Theme',
+      palettes: {
+        default: 'Default',
+        midnight: 'Midnight',
+        ocean: 'Ocean',
+        forest: 'Forest',
+        sunset: 'Sunset',
+        rose: 'Rose',
+        monochrome: 'Monochrome'
+      }
+    },
     notifications: {
       title: 'Notifications',
       region: 'Notification',

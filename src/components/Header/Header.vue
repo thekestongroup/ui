@@ -7,6 +7,8 @@ import Avatar from '../Avatar/Avatar.vue'
 import Button from '../Button/Button.vue'
 import { initials as toInitials } from '../../lib/initials'
 import Popover from '../Popover/Popover.vue'
+import ThemeSwitcher from '../ThemeSwitcher/ThemeSwitcher.vue'
+import ColorThemePicker from '../ThemeSwitcher/ColorThemePicker.vue'
 
 export interface HeaderUser {
   name: string
@@ -97,6 +99,8 @@ export interface HeaderProps {
    * header isn't inside the element that scrolls.
    */
   sticky?: boolean
+  /** Show the built-in Light/Dark mode and colour theme picker inside the account menu. */
+  themePicker?: boolean
   class?: HTMLAttributes['class']
   /** Extra classes for the parts. */
   ui?: {
@@ -115,7 +119,8 @@ const props = withDefaults(defineProps<HeaderProps>(), {
   linkComponent: 'a',
   userActions: () => ['account-settings', 'switch-account', 'log-out'],
   signIn: true,
-  sticky: true
+  sticky: true,
+  themePicker: true
 })
 
 const emit = defineEmits<{
@@ -292,6 +297,14 @@ function runAction(action: HeaderUserAction, close: () => void) {
               </div>
 
               <slot name="account-menu" :close="close" />
+
+              <div v-if="themePicker && !$slots['account-menu']" class="flex flex-col gap-2.5 border-t border-ink/10 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-ink/65">{{ t('ui.themeSwitcher.label') }}</span>
+                  <ThemeSwitcher hide-label appearance="icons" />
+                </div>
+                <ColorThemePicker hide-label layout="swatches" />
+              </div>
 
               <!-- Switch account and Sign out share the row equally, with the
                    same 12px around them on every side, like the rest of the menu. -->
