@@ -9,8 +9,8 @@ import Tooltip from '../Tooltip/Tooltip.vue'
 
 /**
  * Picks one of Keston UI's shared colour themes (Default, Midnight, Ocean,
- * Forest, Sunset, Rose, Monochrome). Works in both card-preview and compact
- * swatch-row layouts.
+ * Forest, Sunset, Rose, Pink, Purple, Monochrome). Works in both card-preview
+ * and compact swatch-row layouts.
  */
 export interface ColorThemePickerProps {
   /** Accessible group label. Defaults to "Theme". */
@@ -77,7 +77,7 @@ const nameOf = (id: ColorTheme) => t(`ui.themeSwitcher.palettes.${id}`)
       :disabled="disabled"
       orientation="horizontal"
       loop
-      class="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      class="grid grid-cols-2 gap-2 sm:grid-cols-3"
     >
       <RadioGroupItem
         v-for="swatch in colorThemeSwatches"

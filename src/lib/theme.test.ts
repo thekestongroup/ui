@@ -55,6 +55,16 @@ describe('colorThemes', () => {
     expect(dataset.colorTheme).toBe('midnight')
     expect(storage.get('keston-color-theme')).toBe('midnight')
 
+    setColorTheme('pink')
+    expect(colorTheme.value).toBe('pink')
+    expect(dataset.colorTheme).toBe('pink')
+    expect(storage.get('keston-color-theme')).toBe('pink')
+
+    setColorTheme('purple')
+    expect(colorTheme.value).toBe('purple')
+    expect(dataset.colorTheme).toBe('purple')
+    expect(storage.get('keston-color-theme')).toBe('purple')
+
     setColorTheme('default')
     expect(colorTheme.value).toBe('default')
     expect(dataset.colorTheme).toBeUndefined()
