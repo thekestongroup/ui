@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.38.0
+
+### Minor Changes
+
+- 0f88478: Add shared full colour themes (`default`, `midnight`, `ocean`, `forest`, `sunset`, `rose`, `monochrome`), palette selection in `ThemeSwitcher`, and a built-in theme & palette picker in `Header`'s account menu.
+
 ## 0.37.0
 
 ### Minor Changes
