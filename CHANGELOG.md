@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.40.0
+
+### Minor Changes
+
+- bf89a9f: Hide `AppLauncher` automatically when running inside an installed PWA standalone window (`hideInPwa` defaults to `true`), and export `isStandaloneDisplay` and `useStandalone`.
+
 ## 0.39.0
 
 ### Minor Changes
