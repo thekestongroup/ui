@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, useId, type HTMLAttributes } from
 import { Menu } from '@lucide/vue'
 import { TooltipProvider } from 'reka-ui'
 import { cn } from '../../lib/cn'
+import { useStandalone } from '../../lib/pwa'
 import AppLauncher, { type AppLauncherProps } from '../AppLauncher/AppLauncher.vue'
 import Button from '../Button/Button.vue'
 import Footer, { type FooterProps } from '../Footer/Footer.vue'
@@ -176,6 +177,13 @@ const sidebarId = `${uid}-sidebar`
 const image = (i: HeaderProps['logo']) => (typeof i === 'string' ? { light: i, dark: undefined } : i)
 const brandLogo = computed(() => image(props.header?.logo))
 const brandLockup = computed(() => image(props.header?.lockup))
+
+const standalone = useStandalone()
+const showLauncher = computed(() => {
+  if (!props.launcher) return false
+  const hideInPwa = props.launcher === true || props.launcher.hideInPwa !== false
+  return !(standalone.value && hideInPwa)
+})
 </script>
 
 <template>
@@ -203,7 +211,7 @@ const brandLockup = computed(() => image(props.header?.lockup))
       :user="user"
       :user-actions="userActions"
       :sign-in="signIn"
-      :ui="{ ...header?.ui, menu: cn('lg:hidden', launcher && 'ml-0', header?.ui?.menu) }"
+      :ui="{ ...header?.ui, menu: cn('lg:hidden', showLauncher && 'ml-0', header?.ui?.menu) }"
       @menu="menuOpen = true"
       @account-settings="emit('account-settings')"
       @switch-account="emit('switch-account')"
@@ -211,7 +219,7 @@ const brandLockup = computed(() => image(props.header?.lockup))
       @sign-in="emit('sign-in')"
     >
       <!-- First in the header, to the left of the menu / collapse button. -->
-      <template v-if="launcher" #start>
+      <template v-if="showLauncher" #start>
         <!-- The other apps sign in as the same account (login_hint). -->
         <AppLauncher align="start" :login-hint="user?.email" v-bind="launcher === true ? {} : launcher" class="-ml-2.5" />
       </template>
@@ -225,7 +233,7 @@ const brandLockup = computed(() => image(props.header?.lockup))
           :aria-label="collapsed ? (attention ? t('ui.appShell.expandSidebarNew') : t('ui.appShell.expandSidebar')) : t('ui.appShell.collapseSidebar')"
           :aria-expanded="!collapsed"
           :aria-controls="sidebarId"
-          :class="cn('relative max-lg:hidden', launcher ? 'ml-0' : '-ml-2.5')"
+          :class="cn('relative max-lg:hidden', showLauncher ? 'ml-0' : '-ml-2.5')"
           @click="collapsed = !collapsed"
         >
           <Menu />

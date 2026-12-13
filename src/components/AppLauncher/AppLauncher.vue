@@ -23,8 +23,9 @@ const builtInIcons: Record<string, AppLauncherImage> = {
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { AppWindow, Check, LayoutGrid } from '@lucide/vue'
-import type { Component, HTMLAttributes } from 'vue'
+import { computed, type Component, type HTMLAttributes } from 'vue'
 import { cn } from '../../lib/cn'
+import { useStandalone } from '../../lib/pwa'
 import Button from '../Button/Button.vue'
 import Popover from '../Popover/Popover.vue'
 import { kestonApps } from './apps'
@@ -66,11 +67,15 @@ export interface AppLauncherProps {
    * which. AppShell passes its `user`'s email.
    */
   loginHint?: string
+  /** Hide the launcher when running inside an installed PWA standalone window. Default true. */
+  hideInPwa?: boolean
   class?: HTMLAttributes['class']
 }
 
 const { t } = useI18n()
-const props = withDefaults(defineProps<AppLauncherProps>(), { apps: () => kestonApps, align: 'end' })
+const props = withDefaults(defineProps<AppLauncherProps>(), { apps: () => kestonApps, align: 'end', hideInPwa: true })
+const standalone = useStandalone()
+const hidden = computed(() => props.hideInPwa && standalone.value)
 
 // The other apps that sign in get ?login_hint=email; the current one, and
 // sites that don't sign in (the design system), don't.
@@ -100,7 +105,7 @@ function componentOf(app: AppLauncherApp): Component {
 </script>
 
 <template>
-  <Popover :content="{ align }" :ui="{ content: 'w-64 overflow-hidden py-1' }">
+  <Popover v-if="!hidden" :content="{ align }" :ui="{ content: 'w-64 overflow-hidden py-1' }">
     <Button variant="ghost" square :aria-label="label ?? t('ui.appLauncher.label')" :class="props.class">
       <LayoutGrid />
     </Button>

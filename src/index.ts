@@ -206,4 +206,5 @@ export type { KestonI18nOptions, Messages, UiMessages } from './i18n'
 // Helpers
 export { age, daysToBirthday, formatDate, formatDateTime, toDate } from './lib/dates'
 export type { DateInput } from './lib/dates'
+export { isStandaloneDisplay, useStandalone } from './lib/pwa'
 export { useNow } from './lib/useNow'
