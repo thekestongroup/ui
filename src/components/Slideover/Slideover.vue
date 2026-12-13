@@ -305,7 +305,7 @@ async function goTo(index: number) {
     field.focus()
     return
   }
-  if (focusInStep || fromSegment) body.value?.closest<HTMLElement>('[role=dialog]')?.focus()
+  if (focusInStep || fromSegment) body.value?.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true })
   announcement.value = stepText.value
 }
 
@@ -376,7 +376,7 @@ function onOpenAutoFocus(event: Event) {
 
   if (props.initialFocus === 'none') {
     event.preventDefault()
-    panel.focus()
+    panel.focus({ preventScroll: true })
     return
   }
 
@@ -396,7 +396,7 @@ function onOpenAutoFocus(event: Event) {
   // as usual, ring and all.
   if (!lastInputWasKeyboard()) {
     event.preventDefault()
-    panel.focus()
+    panel.focus({ preventScroll: true })
   }
 }
 
@@ -415,7 +415,7 @@ const sides: Record<NonNullable<SlideoverProps['side']>, string> = {
 
 const panel = [
   // Above the page, so lighter than it and its cards; what's on it lighter again.
-  'fixed z-50 flex flex-col bg-surface-elevated text-ink border-ink/10 shadow-xl outline-none [--color-surface:var(--color-surface-raised)]',
+  'fixed z-50 flex flex-col bg-surface-elevated text-ink border-ink/10 shadow-lg outline-none will-change-transform [contain:layout_style_paint] overscroll-contain [--color-surface:var(--color-surface-raised)]',
   // Reduced motion: fade instead of sliding.
   'motion-reduce:data-[state=open]:animate-fade-in motion-reduce:data-[state=closed]:animate-fade-out'
 ]
@@ -431,7 +431,7 @@ const panel = [
       <DialogOverlay
         v-if="overlay"
         :class="cn(
-          'fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out',
+          'fixed inset-0 z-50 touch-none overscroll-contain bg-black/40 will-change-[opacity] [contain:strict] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out',
           ui?.overlay
         )"
       />
@@ -555,6 +555,7 @@ const panel = [
         <!-- Closing with unsaved changes. Inside the panel, so it stacks above
              it and Escape closes only this. Keep editing is the safe choice. -->
         <ConfirmDialog
+          v-if="unsavedChanges || confirmingDiscard"
           v-model:open="confirmingDiscard"
           danger
           :title="t('ui.slideover.discardTitle')"

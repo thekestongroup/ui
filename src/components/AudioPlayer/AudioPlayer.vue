@@ -547,7 +547,10 @@ let resize: ResizeObserver | undefined
 watch(rail, (el) => {
   resize?.disconnect()
   if (!el || typeof ResizeObserver === 'undefined') return
-  resize ??= new ResizeObserver(([e]) => (railWidth.value = e?.contentRect.width ?? 0))
+  resize ??= new ResizeObserver(([e]) => {
+    const w = Math.round(e?.contentRect.width ?? 0)
+    if (railWidth.value !== w) railWidth.value = w
+  })
   resize.observe(el)
 })
 onBeforeUnmount(() => resize?.disconnect())

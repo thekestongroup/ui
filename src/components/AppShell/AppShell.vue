@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { computed, onBeforeUnmount, onMounted, useId, type HTMLAttributes } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, type HTMLAttributes } from 'vue'
 import { Menu } from '@lucide/vue'
 import { TooltipProvider } from 'reka-ui'
 import { cn } from '../../lib/cn'
@@ -184,6 +184,32 @@ const showLauncher = computed(() => {
   const hideInPwa = props.launcher === true || props.launcher.hideInPwa !== false
   return !(standalone.value && hideInPwa)
 })
+
+const mainRef = ref<HTMLElement>()
+let mainAnim: Animation | undefined
+
+watch(
+  collapsed,
+  () => {
+    if (typeof window === 'undefined' || !wide?.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const child = mainRef.value?.firstElementChild as HTMLElement | null
+    if (!child) return
+    const before = child.getBoundingClientRect()
+    void nextTick(() => {
+      const after = child.getBoundingClientRect()
+      if (Math.abs(before.width - after.width) < 2 && Math.abs(before.left - after.left) > 1 && typeof child.animate === 'function') {
+        mainAnim?.cancel()
+        mainAnim = child.animate(
+          [{ transform: `translate3d(${before.left - after.left}px, 0, 0)` }, { transform: 'translate3d(0, 0, 0)' }],
+          { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+        )
+      }
+    })
+  },
+  { flush: 'pre' }
+)
+
+onBeforeUnmount(() => mainAnim?.cancel())
 </script>
 
 <template>
@@ -316,7 +342,7 @@ const showLauncher = computed(() => {
 
       <!-- The page, and under it the footer: the page grows, so the footer is at the bottom of a short page. -->
       <div class="flex min-w-0 flex-1 flex-col">
-        <main :id="mainId" tabindex="-1" :class="cn('min-w-0 flex-1 outline-none', ui?.main)">
+        <main ref="mainRef" :id="mainId" tabindex="-1" :class="cn('min-w-0 flex-1 outline-none', ui?.main)">
           <slot />
         </main>
         <Footer v-if="footer" v-bind="{ linkComponent, ...footer }" />
