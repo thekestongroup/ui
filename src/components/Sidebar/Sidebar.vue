@@ -247,82 +247,136 @@ function select(item: SidebarItem, event: MouseEvent) {
 // - section headings fade into a divider of the same height.
 const fade = 'transition-opacity duration-150 motion-reduce:transition-none'
 
+const asideRef = ref<HTMLElement>()
 const innerRef = ref<HTMLElement>()
-const borderRef = ref<HTMLElement>()
+const surfaceRef = ref<HTMLElement>()
 const animating = ref(false)
-let clipAnim: Animation | undefined
-let borderAnim: Animation | undefined
+let activeAnims: Animation[] = []
+let animToken = 0
 
-watch(collapsed, (isCollapsed) => {
-  if (
-    typeof window === 'undefined' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    typeof innerRef.value?.animate !== 'function' ||
-    typeof borderRef.value?.animate !== 'function'
-  ) {
-    animating.value = false
-    return
+function cancelAnims() {
+  for (const anim of activeAnims) anim.cancel()
+  activeAnims = []
+}
+
+function currentOffset(el: HTMLElement): number | null {
+  const transform = getComputedStyle(el).transform
+  if (!transform || transform === 'none') return null
+  if (typeof DOMMatrixReadOnly === 'function') {
+    const x = new DOMMatrixReadOnly(transform).m41
+    return Number.isFinite(x) ? x : null
   }
-  clipAnim?.cancel()
-  borderAnim?.cancel()
-  animating.value = true
-  void nextTick(() => {
-    const inner = innerRef.value
-    const border = borderRef.value
-    if (!inner || !border) {
+  const match = transform.match(/matrix\(([^)]+)\)/)
+  if (!match) return null
+  const x = Number.parseFloat(match[1]!.split(',')[4] ?? '')
+  return Number.isFinite(x) ? x : null
+}
+
+watch(
+  collapsed,
+  (isCollapsed) => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof innerRef.value?.animate !== 'function' ||
+      typeof surfaceRef.value?.animate !== 'function'
+    ) {
+      cancelAnims()
       animating.value = false
       return
     }
-    const timing: KeyframeAnimationOptions = {
-      duration: 250,
-      easing: 'cubic-bezier(0.2, 0, 0, 1)',
-      fill: 'forwards'
-    }
-    const nextClip = inner.animate(
-      isCollapsed
-        ? [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 12.5rem 0 0)' }]
-        : [{ clipPath: 'inset(0 12.5rem 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
-      timing
-    )
-    const nextBorder = border.animate(
-      isCollapsed
-        ? [{ transform: 'translate3d(calc(16rem - 1px), 0, 0)' }, { transform: 'translate3d(calc(3.5rem - 1px), 0, 0)' }]
-        : [{ transform: 'translate3d(calc(3.5rem - 1px), 0, 0)' }, { transform: 'translate3d(calc(16rem - 1px), 0, 0)' }],
-      timing
-    )
-    clipAnim = nextClip
-    borderAnim = nextBorder
-    void nextClip.finished
-      .then(() => {
-        if (clipAnim !== nextClip) return
-        clipAnim = undefined
-        borderAnim = undefined
-        nextClip.cancel()
-        nextBorder.cancel()
+    const liveTx = animating.value && surfaceRef.value ? currentOffset(surfaceRef.value) : null
+    const beforeWidth = asideRef.value?.getBoundingClientRect().width ?? 0
+    const token = ++animToken
+    animating.value = true
+
+    void nextTick(() => {
+      if (token !== animToken) return
+      const aside = asideRef.value
+      const inner = innerRef.value
+      const surface = surfaceRef.value
+      if (!aside || !inner || !surface) {
+        cancelAnims()
         animating.value = false
-      })
-      .catch(() => undefined)
-  })
-})
+        return
+      }
+      const afterWidth = aside.getBoundingClientRect().width
+      const delta = Math.abs(beforeWidth - afterWidth)
+      if (delta < 1) {
+        cancelAnims()
+        animating.value = false
+        return
+      }
+      const toTx = isCollapsed ? -delta : 0
+      const fromTx = liveTx !== null ? Math.max(-delta, Math.min(0, liveTx)) : isCollapsed ? 0 : -delta
+      const travel = Math.abs(toTx - fromTx)
+      if (travel < 0.5) {
+        cancelAnims()
+        animating.value = false
+        return
+      }
+      cancelAnims()
+      const duration = Math.max(80, Math.round((250 * travel) / delta))
+      const timing: KeyframeAnimationOptions = {
+        duration,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+        fill: 'forwards'
+      }
+      const slideTargets = [
+        surface,
+        ...inner.querySelectorAll<HTMLElement>('[data-sidebar-active-bg], [data-sidebar-slide]')
+      ]
+      const slideKeyframes: Keyframe[] = [
+        { transform: `translate3d(${fromTx}px, 0, 0)` },
+        { transform: `translate3d(${toTx}px, 0, 0)` }
+      ]
+      const clipKeyframes: Keyframe[] = [
+        { clipPath: `inset(0px ${-fromTx}px 0px 0px)` },
+        { clipPath: `inset(0px ${-toTx}px 0px 0px)` }
+      ]
+      const nextAnims = [
+        inner.animate(clipKeyframes, timing),
+        ...slideTargets.map((el) => el.animate(slideKeyframes, timing))
+      ]
+      const lead = nextAnims[0]!
+      if (lead.startTime !== null) {
+        for (const anim of nextAnims) anim.startTime = lead.startTime
+      }
+      activeAnims = nextAnims
+      void lead.finished
+        .then(() => {
+          if (token !== animToken) return
+          animating.value = false
+          void nextTick(() => {
+            if (token !== animToken) return
+            cancelAnims()
+          })
+        })
+        .catch(() => undefined)
+    })
+  },
+  { flush: 'pre' }
+)
 
 onBeforeUnmount(() => {
-  clipAnim?.cancel()
-  borderAnim?.cancel()
+  animToken++
+  cancelAnims()
 })
 
 // The same height, radius, focus ring and hover / press tints as a md ghost
 // Button, so items and buttons in the footer line up.
 const itemBase = [
-  'flex h-9.5 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
+  'group/item relative isolate flex h-9.5 w-full items-center gap-3 overflow-hidden rounded px-3 text-left text-sm whitespace-nowrap select-none',
   'cursor-pointer transition-colors [&_svg]:size-4 [&_svg]:shrink-0',
   // Inset, so the ring isn't clipped by the scrolling body.
   'outline-2 -outline-offset-2 outline-transparent forced-colors:not-focus-visible:outline-0',
   'focus-visible:outline-focus',
-  'not-aria-disabled:not-disabled:hover:bg-hover not-aria-disabled:not-disabled:active:bg-pressed',
   'disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
 ]
 
-const itemActive = 'bg-accent/10 font-bold text-accent-fg not-aria-disabled:not-disabled:hover:bg-accent/15'
+const itemHover = 'not-aria-disabled:not-disabled:hover:bg-hover not-aria-disabled:not-disabled:active:bg-pressed'
+
+const itemActive = 'font-bold text-accent-fg'
 
 // A parent of the current page: bold accent text, no fill, so it reads as
 // "you are in here" without looking like the page itself.
@@ -331,26 +385,40 @@ const itemActiveParent = 'font-bold text-accent-fg'
 
 <template>
   <aside
+    ref="asideRef"
     :data-collapsed="collapsed || undefined"
     :class="cn(
-      'relative z-10 flex h-full shrink-0 flex-col bg-surface text-ink',
-      !animating && 'border-r border-ink/10',
+      'relative z-10 flex h-full shrink-0 flex-col text-ink',
+      animating ? 'bg-transparent [clip-path:inset(0_-100vw_0_0)]' : 'border-r border-ink/10 bg-surface',
       collapsed ? 'w-14' : 'w-64',
       props.class
     )"
   >
     <div
+      ref="surfaceRef"
+      aria-hidden="true"
+      :class="cn(
+        'pointer-events-none absolute inset-y-0 left-0 z-0 h-full w-64 border-r border-ink/10 bg-surface will-change-transform',
+        !animating && 'hidden'
+      )"
+    />
+    <div
       ref="innerRef"
       :class="cn(
-        'flex min-h-0 flex-1 flex-col bg-surface',
-        animating ? 'absolute inset-y-0 left-0 z-20 h-full w-64 will-change-[clip-path]' : 'w-full'
+        'flex min-h-0 flex-1 flex-col',
+        animating ? 'absolute inset-y-0 left-0 z-10 h-full w-[calc(16rem-1px)] will-change-[clip-path]' : 'w-full'
       )"
     >
     <div
       v-if="$slots.header"
-      :class="cn('flex h-12 shrink-0 items-center gap-2 overflow-hidden border-b border-ink/10 px-4', ui?.header)"
+      :class="cn('relative flex h-12 shrink-0 items-center gap-2 overflow-hidden px-4', ui?.header)"
     >
       <slot name="header" :collapsed="collapsed" />
+      <div
+        aria-hidden="true"
+        data-sidebar-slide
+        :class="cn('pointer-events-none absolute inset-x-0 bottom-0 border-b border-ink/10', animating && 'will-change-transform')"
+      />
     </div>
 
     <nav
@@ -361,7 +429,7 @@ const itemActiveParent = 'font-bold text-accent-fg'
         !($slots.footer || collapsible) && 'pb-[calc(0.5rem+env(safe-area-inset-bottom))]',
         // Collapsed, a scrollbar would take a third of the 40px strip and cut
         // the icons off, so it's hidden (the list still scrolls).
-        collapsed && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        (collapsed || animating) && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         ui?.body
       )"
     >
@@ -369,12 +437,12 @@ const itemActiveParent = 'font-bold text-accent-fg'
         <div :key="levelKey" :data-level="levelKey" class="flex min-h-full flex-col gap-4">
           <!-- Inside a nested item: ‹ and its label, back to the level above.
                The divider under it keeps the list's gap-4 rhythm with sections. -->
-          <div v-if="current" class="-mb-2 flex flex-col gap-1 border-b border-ink/10 pb-2">
+          <div v-if="current" class="relative -mb-2 flex flex-col gap-1 pb-2">
             <button
               type="button"
               data-back
               :title="collapsed ? t('ui.sidebar.backFrom', { name: current.label }) : undefined"
-              :class="cn(itemBase, 'font-bold', ui?.item)"
+              :class="cn(itemBase, itemHover, 'font-bold', ui?.item)"
               @click="goBack"
             >
               <ChevronLeft aria-hidden="true" />
@@ -382,6 +450,12 @@ const itemActiveParent = 'font-bold text-accent-fg'
                 <span class="sr-only">Back from </span><EmojiText :text="current.label" :jumbo="false" />
               </span>
             </button>
+            <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden">
+              <div
+                data-sidebar-slide
+                :class="cn('w-full border-b border-ink/10', animating && 'will-change-transform')"
+              />
+            </div>
           </div>
 
           <div v-for="(section, s) in allSections" :key="s" :class="cn('flex flex-col gap-1', s === firstBottom && 'mt-auto')">
@@ -396,8 +470,13 @@ const itemActiveParent = 'font-bold text-accent-fg'
               </div>
               <div
                 aria-hidden="true"
-                :class="cn('absolute inset-x-2 top-1/2 border-t border-ink/10', fade, !collapsed && 'opacity-0')"
-              />
+                :class="cn('pointer-events-none absolute inset-x-2 top-1/2 overflow-hidden', fade, !collapsed && 'opacity-0')"
+              >
+                <div
+                  data-sidebar-slide
+                  :class="cn('w-full border-t border-ink/10', animating && 'will-change-transform')"
+                />
+              </div>
             </div>
 
             <ul class="flex flex-col gap-1" :aria-labelledby="section.label ? `${uid}-section-${s}` : undefined">
@@ -409,9 +488,19 @@ const itemActiveParent = 'font-bold text-accent-fg'
                   :data-parent="item.children?.length ? item.label : undefined"
                   :aria-current="item.active ? 'page' : undefined"
                   :title="collapsed ? item.label : undefined"
-                  :class="cn(itemBase, item.active && itemActive, activeParents.has(item.label) && itemActiveParent, ui?.item)"
+                  :class="cn(itemBase, !item.active && itemHover, item.active && itemActive, activeParents.has(item.label) && itemActiveParent, ui?.item)"
                   @click="select(item, $event)"
                 >
+                  <span
+                    v-if="item.active"
+                    aria-hidden="true"
+                    data-sidebar-active-bg
+                    :class="cn(
+                      'pointer-events-none absolute inset-0 -z-10 rounded bg-accent/10 transition-colors',
+                      !item.disabled && 'group-hover/item:bg-accent/15 group-active/item:bg-accent/20',
+                      animating && 'will-change-transform'
+                    )"
+                  />
                   <slot name="item" :item="item" :active="!!item.active" :collapsed="collapsed">
                     <component :is="item.icon" v-if="item.icon" aria-hidden="true" />
                     <span :class="cn('min-w-0 flex-1 truncate', fade, collapsed && 'opacity-0')">
@@ -442,8 +531,13 @@ const itemActiveParent = 'font-bold text-accent-fg'
 
     <div
       v-if="$slots.footer || collapsible"
-      :class="cn('flex shrink-0 flex-col gap-1 overflow-hidden border-t border-ink/10 p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]', ui?.footer)"
+      :class="cn('relative flex shrink-0 flex-col gap-1 overflow-hidden p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]', ui?.footer)"
     >
+      <div
+        aria-hidden="true"
+        data-sidebar-slide
+        :class="cn('pointer-events-none absolute inset-x-0 top-0 border-t border-ink/10', animating && 'will-change-transform')"
+      />
       <slot name="footer" :collapsed="collapsed" />
       <Button
         v-if="collapsible"
@@ -459,10 +553,5 @@ const itemActiveParent = 'font-bold text-accent-fg'
       </Button>
     </div>
     </div>
-    <div
-      ref="borderRef"
-      aria-hidden="true"
-      :class="cn('pointer-events-none absolute inset-y-0 left-0 z-30 w-px bg-ink/10', !animating && 'hidden')"
-    />
   </aside>
 </template>
