@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.40.2
+
+### Patch Changes
+
+- 6a01bda: Keep the active sidebar item highlight, dividers, and border synchronized on the GPU compositor when collapsing or expanding the sidebar.
+
 ## 0.40.1
 
 ### Patch Changes
