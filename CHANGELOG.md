@@ -1,5 +1,11 @@
 # @thekestongroup/ui
 
+## 0.41.0
+
+### Minor Changes
+
+- ece008c: Header: smaller text. The title and anything in the header (like nav links) are now 14px rather than 16px, to match its buttons. The height is unchanged.
+
 ## 0.40.2
 
 ### Patch Changes
