@@ -191,7 +191,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
 <template>
   <header
     :class="cn(
-      'flex h-12 shrink-0 items-center gap-2 border-b border-ink/10 bg-surface px-4 text-ink',
+      'flex h-12 shrink-0 items-center gap-2 border-b border-ink/10 bg-surface px-4 text-sm text-ink',
       sticky && 'sticky top-0 z-40',
       props.class
     )"
@@ -222,7 +222,7 @@ function runAction(action: HeaderUserAction, close: () => void) {
       :is="titleLink ? linkComponent : 'span'"
       v-if="title || lockup || $slots.title"
       v-bind="titleLink"
-      :class="cn('flex min-w-0 items-center gap-2 text-base font-bold', titleLink && titleLinkClass, ui?.title)"
+      :class="cn('flex min-w-0 items-center gap-2 text-sm font-bold', titleLink && titleLinkClass, ui?.title)"
     >
       <slot name="title">
         <template v-if="lockupImage">
