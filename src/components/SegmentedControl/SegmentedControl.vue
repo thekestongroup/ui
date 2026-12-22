@@ -73,9 +73,11 @@ const itemSize = computed(() => (props.iconOnly ? `${sizes[props.size].icon} jus
            step above the track in light and dark). Keyed off aria-checked,
            not data-state, which the Tooltip's trigger sets to its own. -->
       <!-- Icons only: the name in a tooltip (on hover and keyboard focus),
-           as well as for screen readers. -->
+           as well as for screen readers. type: the Tooltip's trigger clears
+           the button's own, and then it would submit the form it's in. -->
       <Tooltip v-for="option in options" :key="option.value" :text="option.label" :disabled="!iconOnly" side="top">
         <RadioGroupItem
+          type="button"
           :value="option.value"
           :disabled="option.disabled"
           :aria-label="iconOnly ? option.label : undefined"
