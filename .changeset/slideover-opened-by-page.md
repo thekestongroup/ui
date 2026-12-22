@@ -2,4 +2,4 @@
 '@thekestongroup/ui': patch
 ---
 
-Slideover: opens again when the page opens it with `v-model:open` (it failed with reka-ui 2.12).
+Slideover: no error when the page opens it with `v-model:open` (in development it stopped the panel opening).
