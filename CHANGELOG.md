@@ -1,5 +1,12 @@
 # @thekestongroup/ui
 
+## 0.41.1
+
+### Patch Changes
+
+- e096642: SegmentedControl: choosing an option no longer submits the form it's in.
+- e096642: Slideover: no error when the page opens it with `v-model:open` (in development it stopped the panel opening).
+
 ## 0.41.0
 
 ### Minor Changes
