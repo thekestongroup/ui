@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { List, LayoutGrid, Monitor, Moon, Sun } from "@lucide/vue";
+import { expect } from "storybook/test";
 import { ref } from "vue";
 import SegmentedControl from "./SegmentedControl.vue";
 
@@ -53,5 +54,23 @@ export const Plain: Story = {
       { label: "Week", value: "week" },
       { label: "Term", value: "term", disabled: true },
     ],
+  },
+};
+
+/** In a form, choosing an option only chooses it: the form isn't sent. */
+export const InAForm: Story = {
+  render: (args) => ({
+    components: { SegmentedControl },
+    setup: () => ({ args, value: ref("light"), sent: ref(false) }),
+    template: `
+      <form @submit.prevent="sent = true">
+        <SegmentedControl v-bind="args" v-model="value" />
+        <p class="mt-2 text-sm text-ink/65">{{ sent ? "Sent" : "Not sent" }}</p>
+      </form>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("radio", { name: "Dark" }));
+    await expect(canvas.getByRole("radio", { name: "Dark" })).toBeChecked();
+    await expect(canvas.getByText("Not sent")).toBeVisible();
   },
 };

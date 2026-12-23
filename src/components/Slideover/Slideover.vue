@@ -166,7 +166,8 @@ const axis = () => (props.side === 'left' || props.side === 'right' ? 'x' : 'y')
 const sign = () => (props.side === 'right' || props.side === 'bottom' ? 1 : -1)
 function setTranslate(d: number | undefined) {
   const el = contentRef.value?.$el
-  if (!el) return
+  // While it's closed, $el is only a placeholder comment, with no style.
+  if (!(el instanceof HTMLElement)) return
   el.style.translate = d === undefined ? '' : axis() === 'x' ? `${d}px 0` : `0 ${d}px`
 }
 function onSwipeStart(e: TouchEvent) {

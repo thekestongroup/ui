@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { expect, screen } from "storybook/test";
 import { computed, reactive, ref } from "vue";
 import Button from "../Button/Button.vue";
 import Input from "../Input/Input.vue";
@@ -43,6 +44,25 @@ type Story = StoryObj<typeof meta>;
 
 /** Playground: use the controls below. Slides in from the right by default. */
 export const Default: Story = {};
+
+/** Opened by the page (`v-model:open`), with no trigger of its own in the slot. */
+export const OpenedByThePage: Story = {
+  render: (args) => ({
+    components: { Slideover, Button },
+    setup: () => ({ args, open: ref(false) }),
+    template: `
+      <Button @click="open = true">Open from the page</Button>
+      <Slideover v-bind="args" v-model:open="open">
+        <template #body>
+          <p class="text-sm text-ink/65">Nothing new.</p>
+        </template>
+      </Slideover>`,
+  }),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Open from the page" }));
+    await expect(await screen.findByRole("dialog", { name: "Notifications" })).toBeVisible();
+  },
+};
 
 /** Editing a record without leaving the page, with Cancel / Save in the footer. */
 export const EditStudent: Story = {
